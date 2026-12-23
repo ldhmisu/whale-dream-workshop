@@ -1,0 +1,5 @@
+# Bundle layer: mounts the Whale Dream Workshop plugin.
+- insert:
+    - id: whale-dream-workshop
+      name: 'whale-dream-workshop'
+      config: {}
