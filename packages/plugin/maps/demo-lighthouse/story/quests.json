@@ -1,0 +1,52 @@
+{
+  "schema": "wdw-quests@1",
+  "quests": {
+    "q.gate": {
+      "name": { "zh": "打开闸门", "en": "Open the Gate" },
+      "text": {
+        "zh": "两名失落守卫守着通往灯塔的闸门。",
+        "en": "Two lost guards hold the gate that leads to the lighthouse."
+      },
+      "giver": "u.apprentice",
+      "objectives": [
+        { "kind": "kill", "tag": "gate", "text": { "zh": "击败闸门守卫", "en": "Defeat the gate guards" } }
+      ],
+      "rewards": [{ "item": "item.potion", "count": 1 }]
+    },
+    "q.captain": {
+      "name": { "zh": "熄灯之人", "en": "The One Who Put Out the Light" },
+      "text": {
+        "zh": "闸门后面，熄灯船长正等着。",
+        "en": "Behind the gate the Captain is waiting."
+      },
+      "requires": ["q.gate"],
+      "objectives": [
+        { "kind": "kill", "tag": "boss", "text": { "zh": "击败熄灯船长", "en": "Defeat the Captain" } }
+      ],
+      "rewards": [{ "item": "item.potion", "count": 2 }]
+    },
+    "q.light": {
+      "name": { "zh": "重燃灯塔", "en": "Relight the Lighthouse" },
+      "text": {
+        "zh": "船长倒下了。去灯塔脚下，把灯点起来。",
+        "en": "The Captain has fallen. Go to the foot of the lighthouse and light it."
+      },
+      "requires": ["q.captain"],
+      "objectives": [
+        { "kind": "reach", "region": "r.lighthouse", "text": { "zh": "走到灯塔脚下", "en": "Reach the lighthouse" } }
+      ]
+    },
+    "q.oil": {
+      "name": { "zh": "找回灯油", "en": "Recover the Lamp Oil" },
+      "text": {
+        "zh": "学徒的灯油被潮泥拖走了，就在这附近。",
+        "en": "The ooze dragged the apprentice's lamp oil away. It is close by."
+      },
+      "giver": "u.apprentice",
+      "objectives": [
+        { "kind": "pickup", "item": "item.oil", "text": { "zh": "捡起灯油", "en": "Pick up the lamp oil" } }
+      ],
+      "rewards": [{ "item": "item.potion", "count": 1 }]
+    }
+  }
+}

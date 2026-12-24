@@ -1,0 +1,17 @@
+{
+  "name": "@wdw/client",
+  "version": "0.0.1",
+  "private": true,
+  "description": "PixiJS view, input, HUD and the panel the DSH page loads.",
+  "type": "module",
+  "exports": { ".": "./src/index.tsx" },
+  "dependencies": {
+    "@wdw/mapkit": "workspace:*",
+    "@wdw/protocol": "workspace:*",
+    "@wdw/sim": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/react": "~18.3.1",
+    "pixi.js": "^8.24.0"
+  }
+}

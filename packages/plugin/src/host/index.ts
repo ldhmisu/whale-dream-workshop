@@ -1,10 +1,12 @@
-/** Whale Dream Workshop, Host half (M0): page channel and LAN room. */
+/** Whale Dream Workshop, Host half: the page channel, the LAN room, and the map files. */
 import Schema from '@deepseek-ai/schemastery'
 import { defineTool } from '@deepseek-ai/dsh-tools'
+import { readFile } from 'node:fs/promises'
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import type { Duplex } from 'node:stream'
-import { LanRoom } from './lan-room.ts'
-import { PAGE_PATH, PageChannel } from './page-channel.ts'
+import { fileURLToPath } from 'node:url'
+import type { MapFiles } from '@wdw/mapkit'
+import { LanRoom, PAGE_PATH, PageChannel } from '@wdw/server'
 
 export const name = 'whale-dream-workshop'
 export const inject = ['webServer', 'tools']
@@ -22,7 +24,11 @@ export const Config: Schema<Config> = Schema.object({
 })
 
 interface WebServer {
-  register(route: { kind: 'exact'; path: string; handler: (request: IncomingMessage, response: ServerResponse) => void }): () => void
+  register(route: {
+    kind: 'exact'
+    path: string
+    handler: (request: IncomingMessage, response: ServerResponse) => void | Promise<void>
+  }): () => void
   registerUpgrade(route: { path: string; handler: (request: IncomingMessage, socket: Duplex, head: Buffer) => void }): () => void
 }
 
@@ -30,6 +36,54 @@ interface HostContext {
   webServer: WebServer
   tools: { register(tool: unknown): () => void }
   effect(callback: () => (() => void | Promise<void>) | void, label?: string): unknown
+}
+
+/** Maps ship inside the package: `lib/index.js` sits one directory above them. */
+const MAPS_DIR = fileURLToPath(new URL('../maps', import.meta.url))
+const MAP_ID = /^[a-z0-9-]+$/
+const MAP_FILES = ['map.json', 'terrain.json', 'entities.json', 'defs/units.json', 'defs/skills.json', 'defs/items.json']
+/** Story files a map may leave out. */
+const STORY_FILES = {
+  triggers: 'triggers/triggers.json',
+  quests: 'story/quests.json',
+  dialogues: 'story/dialogues.json',
+} as const
+
+async function readStoryFile<T>(path: string): Promise<T | undefined> {
+  try {
+    return JSON.parse(await readFile(path, 'utf8')) as T
+  } catch (cause) {
+    if ((cause as NodeJS.ErrnoException).code === 'ENOENT') return undefined
+    throw cause
+  }
+}
+
+/** The files of a map directory as one document, or null when there is no such map. */
+async function readMap(id: string): Promise<MapFiles | null> {
+  if (!MAP_ID.test(id)) return null
+  try {
+    const [map, terrain, entities, units, skills, items] = await Promise.all(
+      MAP_FILES.map(file => readFile(`${MAPS_DIR}/${id}/${file}`, 'utf8')),
+    )
+    const triggers = await readStoryFile<NonNullable<MapFiles['triggers']>>(`${MAPS_DIR}/${id}/${STORY_FILES.triggers}`)
+    const quests = await readStoryFile<NonNullable<MapFiles['quests']>>(`${MAPS_DIR}/${id}/${STORY_FILES.quests}`)
+    const dialogues = await readStoryFile<NonNullable<MapFiles['dialogues']>>(`${MAPS_DIR}/${id}/${STORY_FILES.dialogues}`)
+    return {
+      map: JSON.parse(map!) as MapFiles['map'],
+      terrain: JSON.parse(terrain!) as MapFiles['terrain'],
+      entities: JSON.parse(entities!) as MapFiles['entities'],
+      defs: {
+        units: JSON.parse(units!) as MapFiles['defs']['units'],
+        skills: JSON.parse(skills!) as MapFiles['defs']['skills'],
+        items: JSON.parse(items!) as MapFiles['defs']['items'],
+      },
+      ...(triggers === undefined ? {} : { triggers }),
+      ...(quests === undefined ? {} : { quests }),
+      ...(dialogues === undefined ? {} : { dialogues }),
+    }
+  } catch {
+    return null
+  }
 }
 
 export function apply(ctx: HostContext, config: Config): void {
@@ -42,10 +96,10 @@ export function apply(ctx: HostContext, config: Config): void {
       version: __WDW_VERSION__,
       onChange: () => channel?.publish(),
     })
-    channel = new PageChannel(room)
+    channel = new PageChannel(room, readMap)
     const live = channel
 
-    // Both routes keep the web server's default admission: a signed-in page of this Host only.
+    // Every route keeps the web server's default admission: a signed-in page of this Host only.
     const disposers = [
       ctx.webServer.register({
         kind: 'exact',

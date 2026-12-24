@@ -1,0 +1,9 @@
+{
+  "name": "@wdw/sim",
+  "version": "0.0.1",
+  "private": true,
+  "description": "Deterministic simulation: entities, combat, pathfinding and the trigger interpreter.",
+  "type": "module",
+  "exports": { ".": "./src/index.ts" },
+  "dependencies": { "@wdw/mapkit": "workspace:*" }
+}

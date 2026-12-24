@@ -1,0 +1,20 @@
+{
+  "schema": "wdw-map@1",
+  "id": "demo-lighthouse",
+  "name": { "zh": "示范：熄灯的灯塔", "en": "Demo: The Darkened Lighthouse" },
+  "size": { "w": 32, "h": 20 },
+  "seed": 20261223,
+  "party": { "max": 4, "heroes": ["unit.hero.guardian"] },
+  "spawns": [{ "id": "start", "x": 4, "y": 10 }],
+  "rules": {
+    "win": {
+      "kind": "all-of",
+      "of": [
+        { "kind": "kill", "tag": "boss" },
+        { "kind": "reach", "region": "r.lighthouse" }
+      ]
+    },
+    "lose": { "kind": "party-wiped" }
+  },
+  "env": { "palette": "dawn", "music": "calm" }
+}

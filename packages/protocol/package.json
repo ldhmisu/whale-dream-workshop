@@ -1,0 +1,9 @@
+{
+  "name": "@wdw/protocol",
+  "version": "0.0.1",
+  "private": true,
+  "description": "Wire messages shared by the room, the page and the Host relay.",
+  "type": "module",
+  "exports": { ".": "./src/index.ts" },
+  "dependencies": { "@wdw/mapkit": "workspace:*" }
+}

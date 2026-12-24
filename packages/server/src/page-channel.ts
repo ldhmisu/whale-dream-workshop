@@ -1,13 +1,14 @@
 /**
  * The page channel: one WebSocket between a DSH page and this machine's Host.
  *
- * It carries LAN room control and, when the page cannot reach another machine
- * directly, a relay to that machine's room.
+ * It carries map files, LAN room control and, when the page cannot reach
+ * another machine directly, a relay to that machine's room.
  */
 import { WebSocket, WebSocketServer } from 'ws'
 import type { IncomingMessage } from 'node:http'
 import type { Duplex } from 'node:stream'
-import { decode, encode, type HostToPage, type PageToHost } from '../shared/protocol.ts'
+import type { MapFiles } from '@wdw/mapkit'
+import { decode, encode, PROTOCOL_VERSION, type HostToPage, type PageToHost } from '@wdw/protocol'
 import { ROOM_PATH, type LanRoom } from './lan-room.ts'
 
 export const PAGE_PATH = '/wdw/ws'
@@ -30,7 +31,10 @@ export class PageChannel {
   private readonly sockets = new WebSocketServer({ noServer: true, maxPayload: 256 * 1024 })
   private readonly relays = new Map<WebSocket, WebSocket>()
 
-  constructor(private readonly room: LanRoom) {
+  constructor(
+    private readonly room: LanRoom,
+    private readonly readMap: (id: string) => Promise<MapFiles | null>,
+  ) {
     this.sockets.on('connection', page => this.accept(page))
   }
 
@@ -51,6 +55,7 @@ export class PageChannel {
     const send = (message: HostToPage): void => {
       if (page.readyState === page.OPEN) page.send(encode(message))
     }
+    send({ t: 'hello', v: PROTOCOL_VERSION })
     send({ t: 'lan', state: this.room.state() })
     page.on('message', (data, isBinary) => {
       const message = isBinary ? null : decode<PageToHost>(data.toString())
@@ -58,6 +63,8 @@ export class PageChannel {
       switch (message.t) {
         case 'ping':
           return send({ t: 'pong', id: message.id })
+        case 'map':
+          return void this.answerMap(message.id, message.map, send)
         case 'lan-start':
           return void this.room.start()
         case 'lan-stop':
@@ -75,6 +82,16 @@ export class PageChannel {
     })
     page.on('error', () => {})
     page.on('close', () => this.closeRelay(page))
+  }
+
+  private async answerMap(id: number, name: unknown, send: (message: HostToPage) => void): Promise<void> {
+    if (typeof name !== 'string') return send({ t: 'map', id, error: 'invalid map name' })
+    try {
+      const files = await this.readMap(name)
+      send(files === null ? { t: 'map', id, error: `no such map "${name}"` } : { t: 'map', id, files })
+    } catch (cause) {
+      send({ t: 'map', id, error: cause instanceof Error ? cause.message : String(cause) })
+    }
   }
 
   private openRelay(page: WebSocket, raw: string, send: (message: HostToPage) => void): void {

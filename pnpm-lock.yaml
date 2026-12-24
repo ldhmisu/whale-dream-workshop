@@ -11,24 +11,82 @@ importers:
       '@types/node':
         specifier: ^22.0.0
         version: 22.20.8
-      '@types/react':
-        specifier: ~18.3.1
-        version: 18.3.33
       '@types/ws':
         specifier: ^8.5.0
         version: 8.18.2
+      '@wdw/mapkit':
+        specifier: workspace:*
+        version: link:packages/mapkit
+      '@wdw/sim':
+        specifier: workspace:*
+        version: link:packages/sim
       esbuild:
         specifier: ^0.28.2
         version: 0.28.2
-      pixi.js:
-        specifier: ^8.24.0
-        version: 8.24.0
       typescript:
         specifier: ^5.6.0
         version: 5.9.3
       ws:
         specifier: ^8.23.4
         version: 8.23.4
+
+  packages/client:
+    dependencies:
+      '@wdw/mapkit':
+        specifier: workspace:*
+        version: link:../mapkit
+      '@wdw/protocol':
+        specifier: workspace:*
+        version: link:../protocol
+      '@wdw/sim':
+        specifier: workspace:*
+        version: link:../sim
+    devDependencies:
+      '@types/react':
+        specifier: ~18.3.1
+        version: 18.3.33
+      pixi.js:
+        specifier: ^8.24.0
+        version: 8.24.0
+
+  packages/mapkit: {}
+
+  packages/plugin:
+    devDependencies:
+      '@wdw/mapkit':
+        specifier: workspace:*
+        version: link:../mapkit
+      '@wdw/server':
+        specifier: workspace:*
+        version: link:../server
+
+  packages/protocol:
+    dependencies:
+      '@wdw/mapkit':
+        specifier: workspace:*
+        version: link:../mapkit
+
+  packages/server:
+    dependencies:
+      '@wdw/mapkit':
+        specifier: workspace:*
+        version: link:../mapkit
+      '@wdw/protocol':
+        specifier: workspace:*
+        version: link:../protocol
+      ws:
+        specifier: ^8.23.4
+        version: 8.23.4
+    devDependencies:
+      '@types/ws':
+        specifier: ^8.5.0
+        version: 8.18.2
+
+  packages/sim:
+    dependencies:
+      '@wdw/mapkit':
+        specifier: workspace:*
+        version: link:../mapkit
 
 packages:
 

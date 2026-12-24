@@ -1,0 +1,27 @@
+{
+  "skill.slash": {
+    "name": { "zh": "重斩", "en": "Heavy Slash" },
+    "cooldown": 40,
+    "range": 1,
+    "target": "unit",
+    "effects": [{ "kind": "damage", "amount": 20, "scalePpm": 10000 }]
+  },
+  "skill.mend": {
+    "name": { "zh": "自我修复", "en": "Mend" },
+    "cooldown": 120,
+    "range": 0,
+    "target": "self",
+    "effects": [{ "kind": "heal", "amount": 45 }]
+  },
+  "skill.shockwave": {
+    "name": { "zh": "震荡波", "en": "Shockwave" },
+    "cooldown": 100,
+    "range": 0,
+    "target": "aoe",
+    "radius": 2,
+    "effects": [
+      { "kind": "damage", "amount": 15, "scalePpm": 5000 },
+      { "kind": "buff", "buff": "slow", "ticks": 60 }
+    ]
+  }
+}

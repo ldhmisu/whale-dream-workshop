@@ -1,0 +1,25 @@
+{
+  "schema": "wdw-entities@1",
+  "units": {
+    "u.apprentice": { "def": "unit.apprentice", "x": 6, "y": 12, "dialogue": "d.intro" },
+    "u.slime-1": { "def": "unit.slime", "x": 9, "y": 9, "level": 1 },
+    "u.slime-2": { "def": "unit.slime", "x": 11, "y": 11, "level": 1 },
+    "u.guard-1": { "def": "unit.guard", "x": 17, "y": 8, "level": 2, "tag": ["gate"] },
+    "u.guard-2": { "def": "unit.guard", "x": 20, "y": 10, "level": 2, "tag": ["gate"] },
+    "u.boss": { "def": "unit.captain", "x": 24, "y": 8, "level": 3, "tag": ["boss"], "dormant": true }
+  },
+  "items": {
+    "i.potion-1": { "def": "item.potion", "x": 6, "y": 7, "count": 1 },
+    "i.potion-2": { "def": "item.potion", "x": 14, "y": 12, "count": 1 },
+    "i.blade": { "def": "item.blade", "x": 13, "y": 6, "count": 1 },
+    "i.oil": { "def": "item.oil", "x": 12, "y": 9, "count": 1 }
+  },
+  "structures": {
+    "s.gate": { "def": "struct.gate", "x": 21, "y": 9, "tag": ["gate-wall"] },
+    "s.lighthouse": { "def": "struct.lighthouse", "x": 27, "y": 5, "tag": ["lighthouse"] }
+  },
+  "regions": {
+    "r.beach": { "rect": [2, 2, 8, 4] },
+    "r.lighthouse": { "rect": [25, 4, 30, 7] }
+  }
+}

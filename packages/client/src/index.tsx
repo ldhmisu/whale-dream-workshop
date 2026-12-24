@@ -1,18 +1,25 @@
-/** Whale Dream Workshop, Client half (M0): the sidebar entry and the main panel it opens. */
+/** Whale Dream Workshop, Client half: the game view with its HUD, and the networking tools. */
 import * as React from 'react'
-import type { LanState } from '../shared/protocol.ts'
+import { loadMap, type LoadedMap, type LocalizedText, type Objective } from '@wdw/mapkit'
+import type { LanState } from '@wdw/protocol'
+import { TICKS_PER_SECOND, type SaveFile, type SimEvent } from '@wdw/sim'
+import { createGameView, type GameView } from './game.ts'
 import { NS, en, zh, type Key } from './i18n.ts'
 import {
   HostLink, connectDirect, connectRelay, connectRoom, probe, roomUrl,
   type RoomConnection, type RoomHandlers, type Transport,
 } from './net.ts'
-import { createStage, type Stage } from './stage.ts'
+import { createSimHost, type SimHost } from './sim-host.ts'
 import { css } from './styles.ts'
 
 type T = (key: Key, params?: Record<string, unknown>) => string
 
 /** The id shared by the sidebar entry and the main panel it selects. */
 const PANEL_ID = 'wdw'
+/** The one map shipped with M1. */
+const MAP_ID = 'demo-lighthouse'
+const SAVE_KEY = `wdw:save:${MAP_ID}`
+const LANGUAGE = (navigator.language ?? 'zh').toLowerCase().startsWith('en') ? 'en' : 'zh'
 
 /**
  * The browser services this plugin uses. Declared locally because the host's
@@ -49,34 +56,279 @@ function reasonOf(cause: unknown): string {
   return cause instanceof Error ? cause.message : String(cause)
 }
 
-/** The game view: a PixiJS canvas that lives as long as the panel is mounted. */
-function StageView({ t }: { t: T }): React.ReactElement {
-  const host = React.useRef<HTMLDivElement>(null)
+function nameOf(text: LocalizedText | undefined, fallback: string): string {
+  return text?.[LANGUAGE] ?? text?.zh ?? text?.en ?? fallback
+}
+
+/** The name of a placed unit, from the id a quest or dialogue line points at. */
+function speakerOf(map: LoadedMap, placement: string | undefined): string {
+  if (placement === undefined) return ''
+  const placed = map.placements.units.find(unit => unit.id === placement)
+  return placed === undefined ? placement : nameOf(map.units[placed.def]?.name, placed.def)
+}
+
+function objectiveText(objective: Objective): string {
+  if (objective.text !== undefined) return nameOf(objective.text, '')
+  if (objective.kind === 'kill') return objective.tag
+  if (objective.kind === 'reach') return objective.region
+  if (objective.kind === 'pickup') return objective.item
+  return objective.dialogue
+}
+
+/** One line of the battle log, or null for events too frequent to write down. */
+function describe(t: T, map: LoadedMap, event: SimEvent): string | null {
+  if (event.t === 'death') return t('logDeath', { name: nameOf(map.units[event.def]?.name, event.def) })
+  if (event.t === 'pickup') return t('logPickup', { name: nameOf(map.items[event.item]?.name, event.item), count: event.count })
+  if (event.t === 'cast') return t('logCast', { name: nameOf(map.skills[event.skill]?.name, event.skill) })
+  if (event.t === 'status') return t(event.status === 'won' ? 'gameWon' : 'gameLost')
+  if (event.t === 'quest') {
+    return t(event.state === 'done' ? 'logQuestDone' : 'logQuestStart', { name: nameOf(map.quests[event.quest]?.name, event.quest) })
+  }
+  if (event.t === 'dialogue') {
+    const node = map.dialogues[event.dialogue]?.nodes[event.node]
+    return node === undefined ? null : t('logTalk', { name: speakerOf(map, node.speaker) })
+  }
+  return null
+}
+
+interface HudProps {
+  t: T
+  map: LoadedMap
+  sim: SimHost
+  view: GameView | null
+}
+
+/** Hero, skills, bag, battle log, and the save buttons under the game view. */
+function Hud({ t, map, sim, view }: HudProps): React.ReactElement {
+  const snapshot = React.useSyncExternalStore(sim.subscribe, sim.snapshot)
+  const log = React.useSyncExternalStore(sim.subscribe, sim.log)
+  const failure = React.useSyncExternalStore(sim.subscribe, sim.failure)
+  const [notice, setNotice] = React.useState<string | null>(null)
+  const hero = snapshot?.entities.find(entity => entity.id === snapshot.hero)
+  const skills = hero === undefined ? [] : map.units[hero.def]?.skills ?? []
+
+  const save = async (): Promise<void> => {
+    try {
+      const file = await sim.save()
+      localStorage.setItem(SAVE_KEY, JSON.stringify(file))
+      setNotice(t('gameSaved', { tick: file.tick }))
+    } catch (cause) {
+      setNotice(t('gameSaveFailed', { reason: reasonOf(cause) }))
+    }
+  }
+
+  const load = (): void => {
+    const raw = localStorage.getItem(SAVE_KEY)
+    if (raw === null) {
+      setNotice(t('gameNoSave'))
+      return
+    }
+    try {
+      sim.restart(JSON.parse(raw) as SaveFile)
+      setNotice(null)
+    } catch (cause) {
+      setNotice(t('gameLoadFailed', { reason: reasonOf(cause) }))
+    }
+  }
+
+  const lines = log
+    .map(entry => ({ id: entry.id, text: describe(t, map, entry.event) }))
+    .filter((line): line is { id: number; text: string } => line.text !== null)
+    .reverse()
+
+  const open = snapshot?.story.dialogue ?? null
+  const node = open === null ? undefined : map.dialogues[open.id]?.nodes[open.node]
+  const quests = (snapshot?.story.quests ?? []).filter(quest => quest.state !== 'locked')
+  const choose = (option?: number): void => {
+    if (hero !== undefined) sim.send({ t: 'choose', actor: hero.id, ...(option === undefined ? {} : { option }) })
+  }
+
+  return (
+    <section className="wdw-card wdw-hud">
+      <div className="wdw-card-head">
+        <h2 className="wdw-card-title">{nameOf(map.name, map.id)}</h2>
+        <div className="wdw-row">
+          <button type="button" className="wdw-button" onClick={() => { void save() }}>{t('gameSave')}</button>
+          <button type="button" className="wdw-button" onClick={load}>{t('gameLoad')}</button>
+          <button type="button" className="wdw-button" onClick={() => { sim.restart(); setNotice(null) }}>
+            {t('gameRestart')}
+          </button>
+        </div>
+      </div>
+      {hero !== undefined && (
+        <div className="wdw-hp">
+          <span>{nameOf(map.units[hero.def]?.name, hero.def)}</span>
+          <div className="wdw-bar"><span style={{ width: `${(hero.hp / hero.maxHp) * 100}%` }} /></div>
+          <span className="wdw-hp-text">{hero.hp} / {hero.maxHp}</span>
+        </div>
+      )}
+      <div className="wdw-slots">
+        {skills.map((id, index) => {
+          const left = hero?.cooldowns?.[id] ?? 0
+          return (
+            <button
+              key={id}
+              type="button"
+              className="wdw-slot"
+              disabled={view === null || left > 0}
+              onClick={() => { view?.cast(id) }}
+            >
+              <span className="wdw-slot-key">{index + 1}</span>
+              {nameOf(map.skills[id]?.name, id)}
+              {left > 0 && <span className="wdw-slot-note">{t('gameCooldown', { seconds: (left / TICKS_PER_SECOND).toFixed(1) })}</span>}
+            </button>
+          )
+        })}
+        {(hero?.inventory ?? []).map(entry => (
+          <button
+            key={entry.def}
+            type="button"
+            className="wdw-slot"
+            data-kind="item"
+            disabled={view === null || map.items[entry.def]?.type !== 'consumable'}
+            onClick={() => { view?.use(entry.def) }}
+          >
+            {nameOf(map.items[entry.def]?.name, entry.def)} ×{entry.count}
+          </button>
+        ))}
+      </div>
+      {node !== undefined && open !== null && (
+        <div className="wdw-dialogue">
+          <b>{speakerOf(map, node.speaker)}</b>
+          <p>{nameOf(node.text, '')}</p>
+          <div className="wdw-row">
+            {(node.options ?? []).length === 0
+              ? (
+                <button type="button" className="wdw-button" data-kind="primary" onClick={() => { choose() }}>
+                  {t('dialogueContinue')}
+                </button>
+              )
+              : (node.options ?? []).map((option, index) => (
+                <button key={index} type="button" className="wdw-button" onClick={() => { choose(index) }}>
+                  {nameOf(option.text, '')}
+                </button>
+              ))}
+          </div>
+        </div>
+      )}
+      <div className="wdw-quests">
+        <h3 className="wdw-card-title">{t('questTitle')}</h3>
+        {quests.length === 0
+          ? <p className="wdw-muted">{t('questEmpty')}</p>
+          : (
+            <ul className="wdw-quest-list">
+              {quests.map(quest => {
+                const def = map.quests[quest.id]
+                if (def === undefined) return null
+                return (
+                  <li key={quest.id} data-state={quest.state}>
+                    <div className="wdw-quest-head">
+                      <b>{nameOf(def.name, quest.id)}</b>
+                      <span>{quest.state === 'done' ? t('questDone') : t('questActive')}</span>
+                    </div>
+                    <ul className="wdw-objectives">
+                      {def.objectives.map((objective, index) => (
+                        <li key={index} data-done={quest.objectives[index] === true ? 'yes' : 'no'}>
+                          {objectiveText(objective)}
+                        </li>
+                      ))}
+                    </ul>
+                  </li>
+                )
+              })}
+            </ul>
+          )}
+      </div>
+      {snapshot?.status === 'won' && <p className="wdw-notice" data-tone="good">{t('gameWon')}</p>}
+      {snapshot?.status === 'lost' && <p className="wdw-notice" data-tone="error">{t('gameLost')}</p>}
+      {failure !== null && <p className="wdw-notice" data-tone="error">{t('gameFailed', { reason: failure })}</p>}
+      {notice !== null && <p className="wdw-notice">{notice}</p>}
+      <ul className="wdw-log">
+        {lines.length === 0
+          ? <li>{t('gameLogEmpty')}</li>
+          : lines.map(line => <li key={line.id}>{line.text}</li>)}
+      </ul>
+    </section>
+  )
+}
+
+interface Session {
+  map: LoadedMap
+  sim: SimHost
+}
+
+/** The game: loads the map, runs the simulation in a worker, and draws it. */
+function PlayView({ t, link }: { t: T; link: HostLink }): React.ReactElement {
+  const stage = React.useRef<HTMLDivElement>(null)
+  const [session, setSession] = React.useState<Session | null>(null)
+  const [view, setView] = React.useState<GameView | null>(null)
   const [failure, setFailure] = React.useState<string | null>(null)
+  const [attempt, setAttempt] = React.useState(0)
+  const failed = React.useRef(false)
+
+  // A load that failed while the channel was down gets one more try per reopening.
+  React.useEffect(() => {
+    let last = link.status
+    return link.subscribe(() => {
+      const now = link.status
+      if (now === last) return
+      last = now
+      if (now !== 'open' || !failed.current) return
+      failed.current = false
+      setAttempt(count => count + 1)
+    })
+  }, [link])
 
   React.useEffect(() => {
-    const element = host.current
-    if (element === null) return undefined
-    let stage: Stage | undefined
     let disposed = false
-    void createStage(element).then(created => {
-      if (disposed) created.destroy()
-      else stage = created
+    let sim: SimHost | undefined
+    setFailure(null)
+    void (async () => {
+      const map = loadMap(await link.map(MAP_ID))
+      if (disposed) return
+      sim = createSimHost(map)
+      setSession({ map, sim })
+    })().catch((cause: unknown) => {
+      if (disposed) return
+      failed.current = true
+      setFailure(reasonOf(cause))
+    })
+    return () => {
+      disposed = true
+      sim?.destroy()
+    }
+  }, [link, attempt])
+
+  React.useEffect(() => {
+    const element = stage.current
+    if (session === null || element === null) return undefined
+    let created: GameView | undefined
+    let disposed = false
+    void createGameView(element, session.map, session.sim).then(started => {
+      if (disposed) started.destroy()
+      else {
+        created = started
+        setView(started)
+      }
     }, (cause: unknown) => {
       if (!disposed) setFailure(reasonOf(cause))
     })
     return () => {
       disposed = true
-      stage?.destroy()
+      created?.destroy()
+      setView(null)
     }
-  }, [])
+  }, [session])
 
   return (
     <>
-      <div className="wdw-stage" ref={host} tabIndex={0} role="application" aria-label={t('stageLabel')}>
-        {failure !== null && <p className="wdw-stage-note">{t('stageFailed', { reason: failure })}</p>}
+      <div className="wdw-stage" ref={stage} tabIndex={0} role="application" aria-label={t('stageLabel')}>
+        {failure !== null
+          ? <p className="wdw-stage-note">{t('gameFailed', { reason: failure })}</p>
+          : session === null && <p className="wdw-stage-note">{t('gameLoading')}</p>}
       </div>
-      <p className="wdw-hint">{t('stageHint')}</p>
+      <p className="wdw-hint">{t('gameHint')}</p>
+      {session !== null && <Hud t={t} map={session.map} sim={session.sim} view={view} />}
     </>
   )
 }
@@ -458,17 +710,16 @@ function Panel({ t, link }: PanelProps): React.ReactElement {
       <div className="wdw-inner">
         <h1 className="wdw-title">{t('title')}</h1>
         <p className="wdw-subtitle">{t('subtitle')}</p>
-        <div className="wdw-layout">
-          <div>
-            <StageView t={t} />
-          </div>
+        <PlayView t={t} link={link} />
+        <details className="wdw-more">
+          <summary>{t('netSection')}</summary>
           <div className="wdw-side">
             <HostCard t={t} link={link} />
             <LanCard t={t} link={link} />
             <JoinCard t={t} link={link} />
             <CheckCard t={t} link={link} />
           </div>
-        </div>
+        </details>
       </div>
     </div>
   )

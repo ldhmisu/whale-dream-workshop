@@ -1,0 +1,35 @@
+{
+  "schema": "wdw-triggers@1",
+  "triggers": [
+    {
+      "id": "t.start",
+      "event": { "kind": "start" },
+      "actions": [
+        { "kind": "quest", "quest": "q.gate", "state": "active" }
+      ]
+    },
+    {
+      "id": "t.gate-open",
+      "event": { "kind": "kill", "tag": "gate" },
+      "actions": [
+        { "kind": "remove", "tag": "gate-wall" },
+        { "kind": "spawn", "tag": "boss" },
+        { "kind": "quest", "quest": "q.captain", "state": "active" }
+      ]
+    },
+    {
+      "id": "t.captain-down",
+      "event": { "kind": "quest", "quest": "q.captain", "state": "done" },
+      "actions": [
+        { "kind": "quest", "quest": "q.light", "state": "active" }
+      ]
+    },
+    {
+      "id": "t.oil-found",
+      "event": { "kind": "pickup", "item": "item.oil" },
+      "actions": [
+        { "kind": "flag", "flag": "oil-found", "value": true }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,162 @@
+{
+  "base.humanoid": {
+    "name": {
+      "zh": "人形",
+      "en": "Humanoid"
+    },
+    "stats": {
+      "hp": 60,
+      "atk": 8,
+      "def": 2,
+      "speed": 3,
+      "range": 1,
+      "attackInterval": 20
+    },
+    "faction": "neutral",
+    "ai": "none"
+  },
+  "unit.hero.guardian": {
+    "base": "base.humanoid",
+    "name": {
+      "zh": "守灯人",
+      "en": "The Keeper"
+    },
+    "stats": {
+      "hp": 150,
+      "atk": 12,
+      "def": 3,
+      "speed": 4,
+      "range": 1,
+      "attackInterval": 14
+    },
+    "skills": [
+      "skill.slash",
+      "skill.mend",
+      "skill.shockwave"
+    ],
+    "faction": "party",
+    "art": {
+      "palette": "keeper"
+    }
+  },
+  "unit.slime": {
+    "base": "base.humanoid",
+    "name": {
+      "zh": "潮泥",
+      "en": "Tide Ooze"
+    },
+    "stats": {
+      "hp": 30,
+      "atk": 5,
+      "def": 0,
+      "speed": 2,
+      "range": 1,
+      "attackInterval": 20
+    },
+    "faction": "hostile",
+    "ai": "guard",
+    "art": {
+      "palette": "ooze"
+    }
+  },
+  "unit.guard": {
+    "base": "base.humanoid",
+    "name": {
+      "zh": "失落守卫",
+      "en": "Lost Guard"
+    },
+    "stats": {
+      "hp": 70,
+      "atk": 10,
+      "def": 2,
+      "speed": 3,
+      "range": 1,
+      "attackInterval": 18
+    },
+    "faction": "hostile",
+    "ai": "guard",
+    "art": {
+      "palette": "rust"
+    }
+  },
+  "unit.captain": {
+    "base": "base.humanoid",
+    "name": {
+      "zh": "熄灯船长",
+      "en": "The Captain Who Put Out the Light"
+    },
+    "stats": {
+      "hp": 180,
+      "atk": 14,
+      "def": 4,
+      "speed": 3,
+      "range": 1,
+      "attackInterval": 20
+    },
+    "faction": "hostile",
+    "ai": "chase",
+    "art": {
+      "palette": "captain"
+    }
+  },
+  "struct.lighthouse": {
+    "base": "base.humanoid",
+    "name": {
+      "zh": "灯塔",
+      "en": "Lighthouse"
+    },
+    "stats": {
+      "hp": 400,
+      "atk": 0,
+      "def": 10,
+      "speed": 0,
+      "range": 0,
+      "attackInterval": 20
+    },
+    "faction": "neutral",
+    "structure": true,
+    "art": {
+      "palette": "stone"
+    }
+  },
+  "unit.apprentice": {
+    "base": "base.humanoid",
+    "name": {
+      "zh": "灯塔学徒",
+      "en": "Lighthouse Apprentice"
+    },
+    "stats": {
+      "hp": 60,
+      "atk": 0,
+      "def": 0,
+      "speed": 0,
+      "range": 0,
+      "attackInterval": 20
+    },
+    "faction": "party",
+    "ai": "none",
+    "art": {
+      "palette": "apprentice"
+    }
+  },
+  "struct.gate": {
+    "base": "base.humanoid",
+    "name": {
+      "zh": "闸门",
+      "en": "Gate"
+    },
+    "stats": {
+      "hp": 200,
+      "atk": 0,
+      "def": 10,
+      "speed": 0,
+      "range": 0,
+      "attackInterval": 20
+    },
+    "faction": "neutral",
+    "structure": true,
+    "art": {
+      "palette": "gate"
+    }
+  }
+}

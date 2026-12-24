@@ -1,0 +1,8 @@
+{
+  "name": "@wdw/mapkit",
+  "version": "0.0.1",
+  "private": true,
+  "description": "Map schema, loader, validator and walking rules.",
+  "type": "module",
+  "exports": { ".": "./src/index.ts" }
+}

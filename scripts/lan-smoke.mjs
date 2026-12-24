@@ -10,7 +10,7 @@ const root = new URL('..', import.meta.url).pathname
 const out = `${root}.cache/smoke/units.mjs`
 await build({
   absWorkingDir: root,
-  stdin: { contents: "export * from './src/host/lan-room.ts'\nexport * from './src/host/page-channel.ts'\n", resolveDir: root, loader: 'ts' },
+  stdin: { contents: "export * from './packages/server/src/lan-room.ts'\nexport * from './packages/server/src/page-channel.ts'\nexport * from './packages/protocol/src/index.ts'\n", resolveDir: root, loader: 'ts' },
   outfile: out,
   bundle: true,
   platform: 'node',
@@ -18,7 +18,7 @@ await build({
   banner: { js: "import { createRequire as __cr } from 'node:module';\nconst require = __cr(import.meta.url);" },
   logLevel: 'silent',
 })
-const { LanRoom, PageChannel, parseRoomUrl, PAGE_PATH } = await import(pathToFileURL(out).href)
+const { LanRoom, PageChannel, parseRoomUrl, PAGE_PATH, PROTOCOL_VERSION } = await import(pathToFileURL(out).href)
 const { WebSocket } = await import('ws')
 
 /** Open a socket and collect its JSON messages. */
@@ -70,7 +70,7 @@ const a = open(`${base}?code=${started.code}`)
 const b = open(`${base}?code=${started.code.toLowerCase()}`)
 await Promise.all([a.opened, b.opened])
 const welcome = await a.next(m => m.t === 'welcome')
-assert.equal(welcome.v, 1)
+assert.equal(welcome.v, PROTOCOL_VERSION)
 a.socket.send(JSON.stringify({ t: 'ping', id: 7 }))
 assert.equal((await a.next(m => m.t === 'pong')).id, 7)
 a.socket.send(JSON.stringify({ t: 'say', text: 'hello' }))

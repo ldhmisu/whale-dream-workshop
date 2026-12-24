@@ -1,0 +1,34 @@
+{
+  "name": "whale-dream-workshop",
+  "version": "0.0.1",
+  "private": true,
+  "description": "Whale Dream Workshop: a co-op 2D RPG with AI-made maps, running inside DeepSeek Harness. M2 build.",
+  "type": "module",
+  "main": "lib/index.js",
+  "icon": "./icon.svg",
+  "exports": {
+    ".": "./lib/index.js",
+    "./client": "./client.js",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": ["lib", "client.js", "cordis.patch.yml", "locale/*.json", "icon.svg", "maps"],
+  "engines": { "dsh": "^0.3.0-rc.4" },
+  "peerDependencies": {
+    "@deepseek-ai/dsh-tools": "^0.3.0-rc.4",
+    "@deepseek-ai/schemastery": "^3.18.1"
+  },
+  "devDependencies": {
+    "@wdw/mapkit": "workspace:*",
+    "@wdw/server": "workspace:*"
+  },
+  "dsh": {
+    "bundle": { "patch": "./cordis.patch.yml" },
+    "client": {
+      "platform": "web",
+      "inject": ["@deepseek-ai/dsh-client-locale"]
+    }
+  }
+}

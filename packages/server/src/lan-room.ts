@@ -9,7 +9,7 @@ import { createServer, type Server } from 'node:http'
 import { randomInt, timingSafeEqual } from 'node:crypto'
 import { networkInterfaces } from 'node:os'
 import { WebSocketServer, type WebSocket } from 'ws'
-import { PROTOCOL_VERSION, decode, encode, type LanState, type PeerToRoom, type RoomToPeer } from '../shared/protocol.ts'
+import { PROTOCOL_VERSION, decode, encode, type LanState, type PeerToRoom, type RoomToPeer } from '@wdw/protocol'
 
 export const ROOM_PATH = '/wdw/room'
 const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'

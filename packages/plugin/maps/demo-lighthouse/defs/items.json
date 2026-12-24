@@ -1,0 +1,32 @@
+{
+  "item.potion": {
+    "name": {
+      "zh": "灯油药剂",
+      "en": "Lamp-oil Tonic"
+    },
+    "type": "consumable",
+    "effects": [
+      {
+        "kind": "heal",
+        "amount": 50
+      }
+    ]
+  },
+  "item.blade": {
+    "name": {
+      "zh": "守灯人的旧剑",
+      "en": "The Keeper's Old Blade"
+    },
+    "type": "equipment",
+    "equip": {
+      "atk": 4
+    }
+  },
+  "item.oil": {
+    "name": {
+      "zh": "灯油",
+      "en": "Lamp Oil"
+    },
+    "type": "quest"
+  }
+}

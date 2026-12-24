@@ -1,6 +1,7 @@
 /** Wire messages shared by the LAN room, the page, and the Host relay. */
+import type { MapFiles } from '@wdw/mapkit'
 
-export const PROTOCOL_VERSION = 1
+export const PROTOCOL_VERSION = 2
 
 /** Messages a LAN room sends to a connected peer. */
 export type RoomToPeer =
@@ -28,6 +29,7 @@ export interface LanState {
 /** Messages the page sends to its own Host over /wdw/ws. */
 export type PageToHost =
   | { t: 'ping'; id: number }
+  | { t: 'map'; id: number; map: string }
   | { t: 'lan-start' }
   | { t: 'lan-stop' }
   | { t: 'relay-open'; url: string }
@@ -36,7 +38,9 @@ export type PageToHost =
 
 /** Messages the Host sends to its own page over /wdw/ws. */
 export type HostToPage =
+  | { t: 'hello'; v: number }
   | { t: 'pong'; id: number }
+  | { t: 'map'; id: number; files?: MapFiles; error?: string }
   | { t: 'lan'; state: LanState }
   | { t: 'relay-open' }
   | { t: 'relay-msg'; data: string }

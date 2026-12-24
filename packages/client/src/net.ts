@@ -1,16 +1,24 @@
 /** Page-side networking: the channel to this machine's Host, and room connections. */
-import { decode, encode, type HostToPage, type LanState, type PageToHost, type PeerToRoom, type RoomToPeer } from '../shared/protocol.ts'
+import type { MapFiles } from '@wdw/mapkit'
+import { decode, encode, type HostToPage, type LanState, type PageToHost, type PeerToRoom, type RoomToPeer } from '@wdw/protocol'
 
 export type LinkStatus = 'connecting' | 'open' | 'closed'
 
 const EMPTY_LAN: LanState = { running: false, port: null, code: null, addresses: [], peers: 0, error: null }
+/** How long to wait before reopening a channel the Host dropped. */
+const RECONNECT_MS = 1000
 
-/** WebSocket URL of a Host route, for both the Web page and the Desktop shell. */
-export function hostSocketUrl(path: string): string {
+/** HTTP URL of a Host route, for both the Web page and the Desktop shell. */
+export function hostHttpUrl(path: string): string {
   // Desktop serves the page from its own scheme and publishes the Host's HTTP origin here.
   const transport = (globalThis as { __DSH_TRANSPORT__?: { streamBaseUrl?: string } }).__DSH_TRANSPORT__
   const base = transport?.streamBaseUrl ?? document.baseURI
-  const url = new URL(path.replace(/^\/+/, ''), base.endsWith('/') ? base : `${base}/`)
+  return new URL(path.replace(/^\/+/, ''), base.endsWith('/') ? base : `${base}/`).href
+}
+
+/** WebSocket URL of a Host route, for both the Web page and the Desktop shell. */
+export function hostSocketUrl(path: string): string {
+  const url = new URL(hostHttpUrl(path))
   url.protocol = url.protocol === 'https:' ? 'wss:' : 'ws:'
   return url.href
 }
@@ -22,9 +30,14 @@ export class HostLink {
   private socket: WebSocket | undefined
   private readonly listeners = new Set<() => void>()
   private readonly pings = new Map<number, (ms: number) => void>()
+  private readonly maps = new Map<number, (result: MapFiles | Error) => void>()
   private relay: ((message: HostToPage) => void) | undefined
+  private announced = false
   private nextPing = 1
+  private nextMap = 1
   private version = 0
+  private retry: ReturnType<typeof setTimeout> | undefined
+  private stopped = true
 
   subscribe = (listener: () => void): (() => void) => {
     this.listeners.add(listener)
@@ -40,6 +53,7 @@ export class HostLink {
   }
 
   connect(): void {
+    this.stopped = false
     if (this.socket !== undefined) return
     let socket: WebSocket
     try {
@@ -51,6 +65,7 @@ export class HostLink {
     }
     this.socket = socket
     this.status = 'connecting'
+    this.announced = false
     this.changed()
     socket.onopen = () => {
       if (this.socket !== socket) return
@@ -61,11 +76,16 @@ export class HostLink {
       if (this.socket !== socket) return
       const message = decode<HostToPage>(event.data)
       if (message === null) return
-      if (message.t === 'lan') {
+      if (message.t === 'hello') {
+        this.announced = true
+        this.changed()
+      } else if (message.t === 'lan') {
         this.lan = message.state
         this.changed()
       } else if (message.t === 'pong') {
         this.pings.get(message.id)?.(0)
+      } else if (message.t === 'map') {
+        this.maps.get(message.id)?.(message.files !== undefined ? message.files : new Error(message.error ?? 'no such map'))
       } else {
         this.relay?.(message)
       }
@@ -76,11 +96,25 @@ export class HostLink {
       this.status = 'closed'
       this.lan = EMPTY_LAN
       this.relay?.({ t: 'relay-closed', reason: 'local channel closed' })
+      for (const fail of this.maps.values()) fail(new Error('local channel closed'))
+      this.maps.clear()
       this.changed()
+      // The Host drops every page socket when the plugin is reloaded; keep the panel usable.
+      if (!this.stopped && this.retry === undefined) {
+        this.retry = setTimeout(() => {
+          this.retry = undefined
+          this.connect()
+        }, RECONNECT_MS)
+      }
     }
   }
 
   close(): void {
+    this.stopped = true
+    if (this.retry !== undefined) {
+      clearTimeout(this.retry)
+      this.retry = undefined
+    }
     const socket = this.socket
     this.socket = undefined
     this.status = 'closed'
@@ -112,6 +146,56 @@ export class HostLink {
         clearTimeout(timer)
         this.pings.delete(id)
         reject(new Error('not connected'))
+      }
+    })
+  }
+
+  /** Ask the Host for the files of a map, waiting for the channel to open first. */
+  async map(name: string, timeoutMs = 8000): Promise<MapFiles> {
+    if (this.status !== 'open') {
+      await new Promise<void>((resolve, reject) => {
+        const timer = setTimeout(() => {
+          off()
+          reject(new Error('the local channel is not connected'))
+        }, timeoutMs)
+        const off = this.subscribe(() => {
+          if (this.status !== 'open') return
+          clearTimeout(timer)
+          off()
+          resolve()
+        })
+      })
+    }
+    if (!this.announced) {
+      await new Promise<void>((resolve, reject) => {
+        const timer = setTimeout(() => {
+          off()
+          reject(new Error('this Host is running an older build of the plugin; restart the app to load the new one'))
+        }, 1500)
+        const off = this.subscribe(() => {
+          if (!this.announced) return
+          clearTimeout(timer)
+          off()
+          resolve()
+        })
+      })
+    }
+    const id = this.nextMap++
+    return await new Promise<MapFiles>((resolve, reject) => {
+      const timer = setTimeout(() => {
+        this.maps.delete(id)
+        reject(new Error('timeout'))
+      }, timeoutMs)
+      this.maps.set(id, result => {
+        clearTimeout(timer)
+        this.maps.delete(id)
+        if (result instanceof Error) reject(result)
+        else resolve(result)
+      })
+      if (!this.send({ t: 'map', id, map: name })) {
+        clearTimeout(timer)
+        this.maps.delete(id)
+        reject(new Error('the local channel is not connected'))
       }
     })
   }

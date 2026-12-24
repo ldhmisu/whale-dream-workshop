@@ -1,3 +1,6 @@
+packages:
+  - packages/*
+
 # Peers such as @deepseek-ai/schemastery and @deepseek-ai/dsh-tools must come
 # from the running DSH installation, so they are never installed here.
 autoInstallPeers: false

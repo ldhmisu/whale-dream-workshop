@@ -1,0 +1,14 @@
+{
+  "name": "@wdw/server",
+  "version": "0.0.1",
+  "private": true,
+  "description": "Rooms and the page channel; embeddable in the Host or run on its own.",
+  "type": "module",
+  "exports": { ".": "./src/index.ts" },
+  "dependencies": {
+    "@wdw/mapkit": "workspace:*",
+    "@wdw/protocol": "workspace:*",
+    "ws": "^8.23.4"
+  },
+  "devDependencies": { "@types/ws": "^8.5.0" }
+}

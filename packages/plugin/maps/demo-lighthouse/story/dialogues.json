@@ -1,0 +1,35 @@
+{
+  "schema": "wdw-dialogues@1",
+  "dialogues": {
+    "d.intro": {
+      "nodes": {
+        "start": {
+          "speaker": "u.apprentice",
+          "text": {
+            "zh": "守灯人！熄灯船长占了灯塔，还把闸门落锁了。",
+            "en": "Keeper! The Captain has taken the lighthouse and dropped the gate."
+          },
+          "options": [
+            { "text": { "zh": "我这就去开路。", "en": "I will clear the way." }, "next": "oil" },
+            { "text": { "zh": "有什么我先能做的？", "en": "Is there anything I can do first?" }, "next": "oil" }
+          ]
+        },
+        "oil": {
+          "speaker": "u.apprentice",
+          "text": {
+            "zh": "灯油被潮泥拖走了，就在这附近。",
+            "en": "The ooze dragged our lamp oil off. It is close by."
+          },
+          "actions": [{ "kind": "quest", "quest": "q.oil", "state": "active" }],
+          "options": [
+            { "text": { "zh": "交给我。", "en": "Leave it to me." } },
+            {
+              "text": { "zh": "先收下这个。", "en": "Take this first." },
+              "actions": [{ "kind": "give", "item": "item.potion", "count": 1 }]
+            }
+          ]
+        }
+      }
+    }
+  }
+}
