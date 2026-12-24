@@ -1,15 +1,17 @@
-/** Whale Dream Workshop, Host half: the page channel, the LAN room, and the map files. */
+/** Whale Dream Workshop, Host half: the page channel, the LAN room, the map files and the agent tools. */
 import Schema from '@deepseek-ai/schemastery'
 import { defineTool } from '@deepseek-ai/dsh-tools'
-import { readFile } from 'node:fs/promises'
+import { readFileSync } from 'node:fs'
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import type { Duplex } from 'node:stream'
 import { fileURLToPath } from 'node:url'
-import type { MapFiles } from '@wdw/mapkit'
 import { LanRoom, PAGE_PATH, PageChannel } from '@wdw/server'
+import { MapStore, userMapsDir } from './maps.ts'
+import { MapService } from './service.ts'
+import { mapTool, playtestTool, storyTool } from './tools.ts'
 
 export const name = 'whale-dream-workshop'
-export const inject = ['webServer', 'tools']
+export const inject = ['webServer', 'tools', 'skills']
 
 export interface Config {
   lanPort: number
@@ -35,56 +37,19 @@ interface WebServer {
 interface HostContext {
   webServer: WebServer
   tools: { register(tool: unknown): () => void }
+  skills: {
+    register(skill: { name: string; description: string; whenToUse?: string; content: string; source: string }): () => void
+  }
   effect(callback: () => (() => void | Promise<void>) | void, label?: string): unknown
 }
 
-/** Maps ship inside the package: `lib/index.js` sits one directory above them. */
+interface LanArgs {
+  action: 'status' | 'start' | 'stop'
+}
+
+/** Maps and the design skill ship inside the package: `lib/index.js` sits one directory above them. */
 const MAPS_DIR = fileURLToPath(new URL('../maps', import.meta.url))
-const MAP_ID = /^[a-z0-9-]+$/
-const MAP_FILES = ['map.json', 'terrain.json', 'entities.json', 'defs/units.json', 'defs/skills.json', 'defs/items.json']
-/** Story files a map may leave out. */
-const STORY_FILES = {
-  triggers: 'triggers/triggers.json',
-  quests: 'story/quests.json',
-  dialogues: 'story/dialogues.json',
-} as const
-
-async function readStoryFile<T>(path: string): Promise<T | undefined> {
-  try {
-    return JSON.parse(await readFile(path, 'utf8')) as T
-  } catch (cause) {
-    if ((cause as NodeJS.ErrnoException).code === 'ENOENT') return undefined
-    throw cause
-  }
-}
-
-/** The files of a map directory as one document, or null when there is no such map. */
-async function readMap(id: string): Promise<MapFiles | null> {
-  if (!MAP_ID.test(id)) return null
-  try {
-    const [map, terrain, entities, units, skills, items] = await Promise.all(
-      MAP_FILES.map(file => readFile(`${MAPS_DIR}/${id}/${file}`, 'utf8')),
-    )
-    const triggers = await readStoryFile<NonNullable<MapFiles['triggers']>>(`${MAPS_DIR}/${id}/${STORY_FILES.triggers}`)
-    const quests = await readStoryFile<NonNullable<MapFiles['quests']>>(`${MAPS_DIR}/${id}/${STORY_FILES.quests}`)
-    const dialogues = await readStoryFile<NonNullable<MapFiles['dialogues']>>(`${MAPS_DIR}/${id}/${STORY_FILES.dialogues}`)
-    return {
-      map: JSON.parse(map!) as MapFiles['map'],
-      terrain: JSON.parse(terrain!) as MapFiles['terrain'],
-      entities: JSON.parse(entities!) as MapFiles['entities'],
-      defs: {
-        units: JSON.parse(units!) as MapFiles['defs']['units'],
-        skills: JSON.parse(skills!) as MapFiles['defs']['skills'],
-        items: JSON.parse(items!) as MapFiles['defs']['items'],
-      },
-      ...(triggers === undefined ? {} : { triggers }),
-      ...(quests === undefined ? {} : { quests }),
-      ...(dialogues === undefined ? {} : { dialogues }),
-    }
-  } catch {
-    return null
-  }
-}
+const SKILL_FILE = fileURLToPath(new URL('../skills/wdw-map-design/SKILL.md', import.meta.url))
 
 export function apply(ctx: HostContext, config: Config): void {
   ctx.effect(() => {
@@ -96,7 +61,9 @@ export function apply(ctx: HostContext, config: Config): void {
       version: __WDW_VERSION__,
       onChange: () => channel?.publish(),
     })
-    channel = new PageChannel(room, readMap)
+    const store = new MapStore(MAPS_DIR, userMapsDir())
+    const service = new MapService(store)
+    channel = new PageChannel(room, { read: id => store.read(id), list: () => store.list() })
     const live = channel
 
     // Every route keeps the web server's default admission: a signed-in page of this Host only.
@@ -120,7 +87,7 @@ export function apply(ctx: HostContext, config: Config): void {
         handler: (request, socket, head) => live.upgrade(request, socket, head),
       }),
       // The same room operations the panel's buttons run, for the agent.
-      ctx.tools.register(defineTool({
+      ctx.tools.register(defineTool<LanArgs, string>({
         name: 'wdw_lan',
         description: 'Whale Dream Workshop LAN room on this machine. "start" opens a listener that other machines on the local network can join with the returned room code; "stop" closes it and releases the port; "status" reports the current state. Returns JSON: running, port, code, addresses, peers, error.',
         parameters: {
@@ -135,6 +102,17 @@ export function apply(ctx: HostContext, config: Config): void {
           return JSON.stringify(state)
         },
       })),
+      // Map authoring: one service behind all three tools.
+      ctx.tools.register(mapTool(service)),
+      ctx.tools.register(storyTool(service)),
+      ctx.tools.register(playtestTool(service)),
+      ctx.skills.register({
+        name: 'wdw-map-design',
+        description: 'Design a Whale Dream Workshop map from a one-line brief: build it from the template, validate it, playtest it headlessly, and fix what the run finds.',
+        whenToUse: 'The user asks for a new map, a longer or harder map, a themed map, or a change to quests, dialogues or numbers in an existing map.',
+        content: readFileSync(SKILL_FILE, 'utf8'),
+        source: 'bundled',
+      }),
     ]
 
     return async () => {
@@ -142,5 +120,5 @@ export function apply(ctx: HostContext, config: Config): void {
       await live.close()
       await room.stop()
     }
-  }, 'whale-dream-workshop: page channel and LAN room')
+  }, 'whale-dream-workshop: page channel, LAN room and map tools')
 }

@@ -1,4 +1,6 @@
 export { Simulation } from './sim.ts'
+export { playtest } from './bot.ts'
+export type { PlaytestOptions, PlaytestReport, Stuck } from './bot.ts'
 export {
   CHASE_AGGRO, CHASE_LEASH, GUARD_AGGRO, GUARD_LEASH, MAX_STEP, PICKUP_RANGE, PPM, TALK_RANGE, TILE,
   TICKS_PER_SECOND,

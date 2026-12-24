@@ -8,11 +8,17 @@ import { WebSocket, WebSocketServer } from 'ws'
 import type { IncomingMessage } from 'node:http'
 import type { Duplex } from 'node:stream'
 import type { MapFiles } from '@wdw/mapkit'
-import { decode, encode, PROTOCOL_VERSION, type HostToPage, type PageToHost } from '@wdw/protocol'
+import { decode, encode, PROTOCOL_VERSION, type HostToPage, type MapEntry, type PageToHost } from '@wdw/protocol'
 import { ROOM_PATH, type LanRoom } from './lan-room.ts'
 
 export const PAGE_PATH = '/wdw/ws'
 const RELAY_CONNECT_TIMEOUT_MS = 5000
+
+/** The maps this Host serves to its own page. */
+export interface PageMaps {
+  read(id: string): Promise<MapFiles | null>
+  list(): Promise<MapEntry[]>
+}
 
 /** Accept only a room URL: ws or wss, the room path, nothing else. */
 export function parseRoomUrl(raw: string): URL | null {
@@ -33,7 +39,7 @@ export class PageChannel {
 
   constructor(
     private readonly room: LanRoom,
-    private readonly readMap: (id: string) => Promise<MapFiles | null>,
+    private readonly maps?: PageMaps,
   ) {
     this.sockets.on('connection', page => this.accept(page))
   }
@@ -65,6 +71,8 @@ export class PageChannel {
           return send({ t: 'pong', id: message.id })
         case 'map':
           return void this.answerMap(message.id, message.map, send)
+        case 'maps':
+          return void this.answerMaps(message.id, send)
         case 'lan-start':
           return void this.room.start()
         case 'lan-stop':
@@ -87,10 +95,18 @@ export class PageChannel {
   private async answerMap(id: number, name: unknown, send: (message: HostToPage) => void): Promise<void> {
     if (typeof name !== 'string') return send({ t: 'map', id, error: 'invalid map name' })
     try {
-      const files = await this.readMap(name)
+      const files = await this.maps?.read(name) ?? null
       send(files === null ? { t: 'map', id, error: `no such map "${name}"` } : { t: 'map', id, files })
     } catch (cause) {
       send({ t: 'map', id, error: cause instanceof Error ? cause.message : String(cause) })
+    }
+  }
+
+  private async answerMaps(id: number, send: (message: HostToPage) => void): Promise<void> {
+    try {
+      send({ t: 'maps', id, maps: await this.maps?.list() ?? [] })
+    } catch (cause) {
+      send({ t: 'maps', id, error: cause instanceof Error ? cause.message : String(cause) })
     }
   }
 

@@ -72,6 +72,17 @@ export const css = `
 .wdw-result[data-result="skip"], .wdw-result[data-result="run"] { color: var(--dsw-alias-label-secondary); }
 .wdw-progress { height: 3px; margin-top: 10px; border-radius: 2px; overflow: hidden; background: var(--dsw-alias-border-l1); }
 .wdw-progress > span { display: block; height: 100%; background: var(--dsw-alias-brand-primary); transition: width 0.2s; }
+.wdw-maps { margin-bottom: 12px; }
+.wdw-tool { display: flex; flex-direction: column; gap: 8px; font-size: 13px; }
+.wdw-tool-note { margin: 0; color: var(--dsw-alias-label-secondary); font-size: 13px; }
+.wdw-tool-text { margin: 0; padding: 8px 10px; max-height: 240px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; border-radius: 8px; border: 1px solid var(--dsw-alias-border-l1); background: var(--dsw-alias-bg-base); font-size: 13px; }
+.wdw-tool-text[data-error="yes"] { border-color: var(--dsw-alias-state-error-primary); }
+.wdw-preview { display: block; max-width: 100%; height: auto; border-radius: 8px; border: 1px solid var(--dsw-alias-border-l1); image-rendering: pixelated; }
+.wdw-verdict { font-size: 13px; }
+.wdw-verdict[data-verdict="pass"] { color: var(--dsw-alias-state-success-primary); }
+.wdw-verdict[data-verdict="fail"] { color: var(--dsw-alias-state-error-primary); }
+.wdw-tool-problems { margin: 0; padding: 0 0 0 16px; font-size: 13px; color: var(--dsw-alias-label-secondary); }
+.wdw-tool-problems li { overflow-wrap: anywhere; }
 @media (max-width: 900px) {
   .wdw-panel { padding: 16px; }
 }

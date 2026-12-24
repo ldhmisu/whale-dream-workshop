@@ -1,7 +1,19 @@
 /** Wire messages shared by the LAN room, the page, and the Host relay. */
-import type { MapFiles } from '@wdw/mapkit'
+import type { LocalizedText, MapFiles } from '@wdw/mapkit'
 
-export const PROTOCOL_VERSION = 2
+export const PROTOCOL_VERSION = 3
+
+/** One map as the picker lists it. */
+export type MapSource = 'bundled' | 'user'
+
+export interface MapEntry {
+  id: string
+  name: LocalizedText
+  /** Where the map is read from: shipped with the plugin, or made on this machine. */
+  source: MapSource
+  w: number
+  h: number
+}
 
 /** Messages a LAN room sends to a connected peer. */
 export type RoomToPeer =
@@ -30,6 +42,7 @@ export interface LanState {
 export type PageToHost =
   | { t: 'ping'; id: number }
   | { t: 'map'; id: number; map: string }
+  | { t: 'maps'; id: number }
   | { t: 'lan-start' }
   | { t: 'lan-stop' }
   | { t: 'relay-open'; url: string }
@@ -41,6 +54,7 @@ export type HostToPage =
   | { t: 'hello'; v: number }
   | { t: 'pong'; id: number }
   | { t: 'map'; id: number; files?: MapFiles; error?: string }
+  | { t: 'maps'; id: number; maps?: MapEntry[]; error?: string }
   | { t: 'lan'; state: LanState }
   | { t: 'relay-open' }
   | { t: 'relay-msg'; data: string }

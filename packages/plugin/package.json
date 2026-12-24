@@ -2,7 +2,7 @@
   "name": "whale-dream-workshop",
   "version": "0.0.1",
   "private": true,
-  "description": "Whale Dream Workshop: a co-op 2D RPG with AI-made maps, running inside DeepSeek Harness. M2 build.",
+  "description": "Whale Dream Workshop: a co-op 2D RPG with AI-made maps, running inside DeepSeek Harness.",
   "type": "module",
   "main": "lib/index.js",
   "icon": "./icon.svg",
@@ -14,7 +14,7 @@
     "./locale/*.json": "./locale/*.json",
     "./icon": "./icon.svg"
   },
-  "files": ["lib", "client.js", "cordis.patch.yml", "locale/*.json", "icon.svg", "maps"],
+  "files": ["lib", "client.js", "cordis.patch.yml", "locale/*.json", "icon.svg", "maps", "skills"],
   "engines": { "dsh": "^0.3.0-rc.4" },
   "peerDependencies": {
     "@deepseek-ai/dsh-tools": "^0.3.0-rc.4",
@@ -22,13 +22,19 @@
   },
   "devDependencies": {
     "@wdw/mapkit": "workspace:*",
-    "@wdw/server": "workspace:*"
+    "@wdw/protocol": "workspace:*",
+    "@wdw/server": "workspace:*",
+    "@wdw/sim": "workspace:*"
   },
   "dsh": {
     "bundle": { "patch": "./cordis.patch.yml" },
     "client": {
       "platform": "web",
-      "inject": ["@deepseek-ai/dsh-client-locale"]
+      "inject": [
+        "@deepseek-ai/dsh-client-locale",
+        "@deepseek-ai/dsh-client-ui-layout",
+        "@deepseek-ai/dsh-client-ui-tool"
+      ]
     }
   }
 }

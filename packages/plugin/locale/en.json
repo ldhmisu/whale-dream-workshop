@@ -1,4 +1,6 @@
 {
-  "name": "Whale Dream Workshop",
-  "description": "Whale Dream Workshop technical preview: a sidebar entry, a 2D canvas in the main panel, and a check of the local channel and LAN play. Game content has not been built yet."
+  "meta": {
+    "title": "Whale Dream Workshop",
+    "description": "A co-op 2D RPG inside DeepSeek Harness: the agent builds a map from one sentence, validates it, playtests it headlessly, and you play it from the chat."
+  }
 }

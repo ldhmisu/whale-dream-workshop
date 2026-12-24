@@ -1,6 +1,6 @@
 /** Page-side networking: the channel to this machine's Host, and room connections. */
 import type { MapFiles } from '@wdw/mapkit'
-import { decode, encode, type HostToPage, type LanState, type PageToHost, type PeerToRoom, type RoomToPeer } from '@wdw/protocol'
+import { decode, encode, type HostToPage, type LanState, type MapEntry, type PageToHost, type PeerToRoom, type RoomToPeer } from '@wdw/protocol'
 
 export type LinkStatus = 'connecting' | 'open' | 'closed'
 
@@ -30,11 +30,13 @@ export class HostLink {
   private socket: WebSocket | undefined
   private readonly listeners = new Set<() => void>()
   private readonly pings = new Map<number, (ms: number) => void>()
-  private readonly maps = new Map<number, (result: MapFiles | Error) => void>()
+  private readonly pendingMaps = new Map<number, (result: MapFiles | Error) => void>()
+  private readonly pendingLists = new Map<number, (result: MapEntry[] | Error) => void>()
   private relay: ((message: HostToPage) => void) | undefined
   private announced = false
   private nextPing = 1
   private nextMap = 1
+  private nextList = 1
   private version = 0
   private retry: ReturnType<typeof setTimeout> | undefined
   private stopped = true
@@ -85,7 +87,9 @@ export class HostLink {
       } else if (message.t === 'pong') {
         this.pings.get(message.id)?.(0)
       } else if (message.t === 'map') {
-        this.maps.get(message.id)?.(message.files !== undefined ? message.files : new Error(message.error ?? 'no such map'))
+        this.pendingMaps.get(message.id)?.(message.files !== undefined ? message.files : new Error(message.error ?? 'no such map'))
+      } else if (message.t === 'maps') {
+        this.pendingLists.get(message.id)?.(message.maps !== undefined ? message.maps : new Error(message.error ?? 'no map list'))
       } else {
         this.relay?.(message)
       }
@@ -96,8 +100,10 @@ export class HostLink {
       this.status = 'closed'
       this.lan = EMPTY_LAN
       this.relay?.({ t: 'relay-closed', reason: 'local channel closed' })
-      for (const fail of this.maps.values()) fail(new Error('local channel closed'))
-      this.maps.clear()
+      for (const fail of this.pendingMaps.values()) fail(new Error('local channel closed'))
+      this.pendingMaps.clear()
+      for (const fail of this.pendingLists.values()) fail(new Error('local channel closed'))
+      this.pendingLists.clear()
       this.changed()
       // The Host drops every page socket when the plugin is reloaded; keep the panel usable.
       if (!this.stopped && this.retry === undefined) {
@@ -150,8 +156,8 @@ export class HostLink {
     })
   }
 
-  /** Ask the Host for the files of a map, waiting for the channel to open first. */
-  async map(name: string, timeoutMs = 8000): Promise<MapFiles> {
+  /** Wait until the channel is open and this Host has announced the current build. */
+  private async ready(timeoutMs: number): Promise<void> {
     if (this.status !== 'open') {
       await new Promise<void>((resolve, reject) => {
         const timer = setTimeout(() => {
@@ -180,21 +186,49 @@ export class HostLink {
         })
       })
     }
+  }
+
+  /** Ask the Host for the files of a map, waiting for the channel to open first. */
+  async map(name: string, timeoutMs = 8000): Promise<MapFiles> {
+    await this.ready(timeoutMs)
     const id = this.nextMap++
     return await new Promise<MapFiles>((resolve, reject) => {
       const timer = setTimeout(() => {
-        this.maps.delete(id)
+        this.pendingMaps.delete(id)
         reject(new Error('timeout'))
       }, timeoutMs)
-      this.maps.set(id, result => {
+      this.pendingMaps.set(id, result => {
         clearTimeout(timer)
-        this.maps.delete(id)
+        this.pendingMaps.delete(id)
         if (result instanceof Error) reject(result)
         else resolve(result)
       })
       if (!this.send({ t: 'map', id, map: name })) {
         clearTimeout(timer)
-        this.maps.delete(id)
+        this.pendingMaps.delete(id)
+        reject(new Error('the local channel is not connected'))
+      }
+    })
+  }
+
+  /** Ask the Host which maps this machine has. */
+  async maps(timeoutMs = 8000): Promise<MapEntry[]> {
+    await this.ready(timeoutMs)
+    const id = this.nextList++
+    return await new Promise<MapEntry[]>((resolve, reject) => {
+      const timer = setTimeout(() => {
+        this.pendingLists.delete(id)
+        reject(new Error('timeout'))
+      }, timeoutMs)
+      this.pendingLists.set(id, result => {
+        clearTimeout(timer)
+        this.pendingLists.delete(id)
+        if (result instanceof Error) reject(result)
+        else resolve(result)
+      })
+      if (!this.send({ t: 'maps', id })) {
+        clearTimeout(timer)
+        this.pendingLists.delete(id)
         reject(new Error('the local channel is not connected'))
       }
     })

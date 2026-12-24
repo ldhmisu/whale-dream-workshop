@@ -18,15 +18,36 @@ declare module '@deepseek-ai/schemastery' {
 }
 
 declare module '@deepseek-ai/dsh-tools' {
-  interface ToolSpec {
+  /** One property of a tool's parameter object, in the author's schema DSL. */
+  export interface ParameterSpec {
+    type: 'string' | 'number' | 'integer' | 'boolean' | 'null' | 'array' | 'object' | 'json'
+    description?: string
+    enum?: readonly (string | number)[]
+    required?: true
+    items?: ParameterSpec
+    properties?: Record<string, ParameterSpec>
+    additionalProperties?: boolean
+  }
+
+  export interface TextBlock {
+    type: 'text'
+    text: string
+  }
+
+  export interface ToolSpec<Args, Value> {
     name: string
     description: string
-    parameters: Record<string, { type: 'string'; enum?: readonly string[]; required?: true; description?: string }>
+    parameters: Record<string, ParameterSpec>
     output: {
-      schema: { type: 'string' }
-      render(args: unknown, value: string): { type: 'text'; text: string }[]
+      schema: { type: 'json' } | { type: 'string' }
+      render(args: Args, value: Value): TextBlock[]
+      /** Replayable display metadata; it reaches the chat card as the result's `meta`. */
+      presentationMeta?(args: Args, value: Value): unknown
     }
-    execute(args: Record<string, string | undefined>): Promise<string>
+    timeoutMs?: number
+    isConcurrencySafe?(args: Args): boolean
+    execute(args: Args): Promise<Value>
   }
-  export function defineTool(spec: ToolSpec): unknown
+
+  export function defineTool<Args, Value>(spec: ToolSpec<Args, Value>): unknown
 }

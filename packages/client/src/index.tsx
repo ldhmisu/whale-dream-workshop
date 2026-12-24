@@ -1,7 +1,7 @@
 /** Whale Dream Workshop, Client half: the game view with its HUD, and the networking tools. */
 import * as React from 'react'
-import { loadMap, type LoadedMap, type LocalizedText, type Objective } from '@wdw/mapkit'
-import type { LanState } from '@wdw/protocol'
+import { loadMap, type LoadedMap, type LocalizedText, type MapPreview, type Objective, type PreviewMark } from '@wdw/mapkit'
+import type { LanState, MapEntry } from '@wdw/protocol'
 import { TICKS_PER_SECOND, type SaveFile, type SimEvent } from '@wdw/sim'
 import { createGameView, type GameView } from './game.ts'
 import { NS, en, zh, type Key } from './i18n.ts'
@@ -16,10 +16,40 @@ type T = (key: Key, params?: Record<string, unknown>) => string
 
 /** The id shared by the sidebar entry and the main panel it selects. */
 const PANEL_ID = 'wdw'
-/** The one map shipped with M1. */
-const MAP_ID = 'demo-lighthouse'
-const SAVE_KEY = `wdw:save:${MAP_ID}`
+/** The map the panel plays until a card or the picker asks for another one. */
+const DEFAULT_MAP_ID = 'demo-lighthouse'
+/** The agent tools whose results carry a map card. */
+const CARD_TOOLS = ['wdw_map', 'wdw_story', 'wdw_playtest']
 const LANGUAGE = (navigator.language ?? 'zh').toLowerCase().startsWith('en') ? 'en' : 'zh'
+
+/**
+ * The map the panel should play. A tool card asks for one from the chat, the
+ * picker asks for one from the panel; both go through this one store so the
+ * panel and the card never disagree about which map is on screen.
+ */
+const requestedListeners = new Set<() => void>()
+let requestedId = DEFAULT_MAP_ID
+let requestedVersion = 0
+
+function requestMap(id: string): void {
+  if (id === requestedId) return
+  requestedId = id
+  requestedVersion++
+  for (const listener of [...requestedListeners]) listener()
+}
+
+function subscribeRequested(listener: () => void): () => void {
+  requestedListeners.add(listener)
+  return () => { requestedListeners.delete(listener) }
+}
+
+function useRequestedMap(): string {
+  return React.useSyncExternalStore(subscribeRequested, () => requestedId)
+}
+
+function useRequestedVersion(): number {
+  return React.useSyncExternalStore(subscribeRequested, () => requestedVersion)
+}
 
 /**
  * The browser services this plugin uses. Declared locally because the host's
@@ -43,6 +73,10 @@ interface ClientContext {
   locale: {
     register(namespace: string, dictionaries: Record<string, Record<string, string>>): () => void
     bind(namespace: string): T
+  }
+  layout: {
+    /** Throws when no main panel is registered under this key. */
+    selectPanel(panelId: string | null): void
   }
   effect(setup: () => (() => void) | void, label?: string): unknown
 }
@@ -93,24 +127,26 @@ function describe(t: T, map: LoadedMap, event: SimEvent): string | null {
 
 interface HudProps {
   t: T
+  mapId: string
   map: LoadedMap
   sim: SimHost
   view: GameView | null
 }
 
 /** Hero, skills, bag, battle log, and the save buttons under the game view. */
-function Hud({ t, map, sim, view }: HudProps): React.ReactElement {
+function Hud({ t, mapId, map, sim, view }: HudProps): React.ReactElement {
   const snapshot = React.useSyncExternalStore(sim.subscribe, sim.snapshot)
   const log = React.useSyncExternalStore(sim.subscribe, sim.log)
   const failure = React.useSyncExternalStore(sim.subscribe, sim.failure)
   const [notice, setNotice] = React.useState<string | null>(null)
   const hero = snapshot?.entities.find(entity => entity.id === snapshot.hero)
   const skills = hero === undefined ? [] : map.units[hero.def]?.skills ?? []
+  const saveKey = `wdw:save:${mapId}`
 
   const save = async (): Promise<void> => {
     try {
       const file = await sim.save()
-      localStorage.setItem(SAVE_KEY, JSON.stringify(file))
+      localStorage.setItem(saveKey, JSON.stringify(file))
       setNotice(t('gameSaved', { tick: file.tick }))
     } catch (cause) {
       setNotice(t('gameSaveFailed', { reason: reasonOf(cause) }))
@@ -118,7 +154,7 @@ function Hud({ t, map, sim, view }: HudProps): React.ReactElement {
   }
 
   const load = (): void => {
-    const raw = localStorage.getItem(SAVE_KEY)
+    const raw = localStorage.getItem(saveKey)
     if (raw === null) {
       setNotice(t('gameNoSave'))
       return
@@ -260,6 +296,7 @@ interface Session {
 /** The game: loads the map, runs the simulation in a worker, and draws it. */
 function PlayView({ t, link }: { t: T; link: HostLink }): React.ReactElement {
   const stage = React.useRef<HTMLDivElement>(null)
+  const mapId = useRequestedMap()
   const [session, setSession] = React.useState<Session | null>(null)
   const [view, setView] = React.useState<GameView | null>(null)
   const [failure, setFailure] = React.useState<string | null>(null)
@@ -283,8 +320,9 @@ function PlayView({ t, link }: { t: T; link: HostLink }): React.ReactElement {
     let disposed = false
     let sim: SimHost | undefined
     setFailure(null)
+    setSession(null)
     void (async () => {
-      const map = loadMap(await link.map(MAP_ID))
+      const map = loadMap(await link.map(mapId))
       if (disposed) return
       sim = createSimHost(map)
       setSession({ map, sim })
@@ -297,7 +335,7 @@ function PlayView({ t, link }: { t: T; link: HostLink }): React.ReactElement {
       disposed = true
       sim?.destroy()
     }
-  }, [link, attempt])
+  }, [link, attempt, mapId])
 
   React.useEffect(() => {
     const element = stage.current
@@ -328,8 +366,176 @@ function PlayView({ t, link }: { t: T; link: HostLink }): React.ReactElement {
           : session === null && <p className="wdw-stage-note">{t('gameLoading')}</p>}
       </div>
       <p className="wdw-hint">{t('gameHint')}</p>
-      {session !== null && <Hud t={t} map={session.map} sim={session.sim} view={view} />}
+      {session !== null && <Hud t={t} mapId={mapId} map={session.map} sim={session.sim} view={view} />}
     </>
+  )
+}
+
+/** Every map this machine has, with the one the panel plays. */
+function MapPicker({ t, link }: PanelProps): React.ReactElement {
+  const selected = useRequestedMap()
+  const requested = useRequestedVersion()
+  const linkVersion = React.useSyncExternalStore(link.subscribe, link.snapshot)
+  const [maps, setMaps] = React.useState<MapEntry[]>([])
+  const [failure, setFailure] = React.useState<string | null>(null)
+
+  // A card may have just created the map this picker is about to show.
+  React.useEffect(() => {
+    let disposed = false
+    void link.maps().then(
+      list => {
+        if (disposed) return
+        setMaps(list)
+        setFailure(null)
+      },
+      (cause: unknown) => { if (!disposed) setFailure(reasonOf(cause)) },
+    )
+    return () => { disposed = true }
+  }, [link, requested, linkVersion])
+
+  return (
+    <section className="wdw-card wdw-maps">
+      <div className="wdw-card-head">
+        <h2 className="wdw-card-title">{t('mapTitle')}</h2>
+        <span className="wdw-muted">{t('mapCount', { count: maps.length })}</span>
+      </div>
+      <label className="wdw-field">
+        {t('mapPick')}
+        <select
+          className="wdw-input"
+          value={selected}
+          onChange={event => { requestMap(event.target.value) }}
+        >
+          {maps.map(entry => (
+            <option key={entry.id} value={entry.id}>
+              {nameOf(entry.name, entry.id)} · {entry.w}×{entry.h}{entry.source === 'bundled' ? ` · ${t('mapBundled')}` : ''}
+            </option>
+          ))}
+          {maps.some(entry => entry.id === selected) || <option key="requested" value={selected}>{selected}</option>}
+        </select>
+      </label>
+      {failure !== null && <p className="wdw-notice" data-tone="error">{t('mapListFailed', { reason: failure })}</p>}
+    </section>
+  )
+}
+
+/** What a map tool result carries for the chat card; the Host builds it in `presentationMeta`. */
+interface CardMeta {
+  kind: 'wdw-map-card'
+  tool: 'map' | 'story' | 'playtest'
+  action: string
+  id: string | null
+  problems?: string[]
+  winnable?: boolean
+  seconds?: number
+  stuck?: string
+  preview?: MapPreview
+}
+
+interface CardProps {
+  t: T
+  play: (id: string) => void
+  toolName: string
+  phase: 'preparing' | 'start' | 'result'
+  block: unknown
+}
+
+const MARK_COLORS: Record<PreviewMark, string> = {
+  spawn: '#1f6feb',
+  party: '#2ea043',
+  hostile: '#d1242f',
+  neutral: '#8b949e',
+  structure: '#8250df',
+  item: '#bf8700',
+}
+
+function cardMeta(value: unknown): CardMeta | null {
+  if (typeof value !== 'object' || value === null) return null
+  const meta = value as Partial<CardMeta>
+  return meta.kind === 'wdw-map-card' ? meta as CardMeta : null
+}
+
+function isPreview(value: unknown): value is MapPreview {
+  if (typeof value !== 'object' || value === null) return false
+  const preview = value as Partial<MapPreview>
+  return typeof preview.w === 'number' && typeof preview.h === 'number'
+    && Array.isArray(preview.ground) && Array.isArray(preview.marks)
+}
+
+function resultText(content: unknown): string {
+  if (!Array.isArray(content)) return ''
+  return content
+    .map(part => (typeof part === 'object' && part !== null && (part as { type?: unknown }).type === 'text'
+      ? String((part as { text?: unknown }).text ?? '')
+      : ''))
+    .filter(text => text !== '')
+    .join('\n')
+}
+
+/** The thumbnail a tool result carries, painted once per preview. */
+function Preview({ preview }: { preview: MapPreview }): React.ReactElement {
+  const canvas = React.useRef<HTMLCanvasElement>(null)
+  const cell = Math.min(14, Math.max(3, Math.floor(320 / preview.w)))
+
+  React.useEffect(() => {
+    const context = canvas.current?.getContext('2d')
+    if (context === null || context === undefined) return
+    for (let y = 0; y < preview.h; y++) {
+      for (let x = 0; x < preview.w; x++) {
+        context.fillStyle = preview.ground[y * preview.w + x] ?? '#202020'
+        context.fillRect(x * cell, y * cell, cell, cell)
+      }
+    }
+    for (const mark of preview.marks) {
+      context.fillStyle = MARK_COLORS[mark.kind] ?? '#000000'
+      context.fillRect(mark.x * cell, mark.y * cell, cell, cell)
+    }
+  }, [preview, cell])
+
+  return <canvas ref={canvas} className="wdw-preview" width={preview.w * cell} height={preview.h * cell} />
+}
+
+/** One map tool result in the chat: the thumbnail, what the run found, and a way into the game. */
+function MapCard({ t, play, toolName, phase, block }: CardProps): React.ReactElement {
+  if (phase !== 'result') return <p className="wdw-tool-note">{t('toolPending', { tool: toolName })}</p>
+  const result = block as { content?: unknown; isError?: boolean; meta?: unknown }
+  const text = resultText(result.content)
+  const meta = cardMeta(result.meta)
+  // A nested call settles without meta, and a call that failed has no picture to draw.
+  if (meta === null || !isPreview(meta.preview)) {
+    return <pre className="wdw-tool-text" data-error={result.isError === true ? 'yes' : 'no'}>{text}</pre>
+  }
+  const { preview, id } = meta
+  const problems = meta.problems ?? []
+  return (
+    <div className="wdw-tool">
+      <div className="wdw-card-head">
+        <b>{id ?? toolName}</b>
+        <span className="wdw-muted">{t('toolSize', { w: preview.w, h: preview.h })}</span>
+      </div>
+      <Preview preview={preview} />
+      <div className="wdw-row">
+        {meta.winnable !== undefined && (
+          <span className="wdw-verdict" data-verdict={meta.winnable ? 'pass' : 'fail'}>
+            {meta.winnable ? t('toolWinnable', { seconds: meta.seconds ?? 0 }) : t('toolStuck', { reason: meta.stuck ?? '' })}
+          </span>
+        )}
+        {problems.length > 0 && (
+          <span className="wdw-verdict" data-verdict="fail">{t('toolProblems', { count: problems.length })}</span>
+        )}
+        {id !== null && (
+          <button type="button" className="wdw-button" data-kind="primary" onClick={() => { play(id) }}>
+            {t('toolPlay')}
+          </button>
+        )}
+      </div>
+      {problems.length > 0 && (
+        <ul className="wdw-tool-problems">
+          {problems.slice(0, 5).map((problem, index) => <li key={index}>{problem}</li>)}
+          {problems.length > 5 && <li>{t('toolMore', { count: problems.length - 5 })}</li>}
+        </ul>
+      )}
+    </div>
   )
 }
 
@@ -710,6 +916,7 @@ function Panel({ t, link }: PanelProps): React.ReactElement {
       <div className="wdw-inner">
         <h1 className="wdw-title">{t('title')}</h1>
         <p className="wdw-subtitle">{t('subtitle')}</p>
+        <MapPicker t={t} link={link} />
         <PlayView t={t} link={link} />
         <details className="wdw-more">
           <summary>{t('netSection')}</summary>
@@ -746,7 +953,7 @@ function PanelIcon({ size }: { size: number }): React.ReactElement {
 }
 
 export const name = 'whale-dream-workshop'
-export const inject = ['slots', 'locale']
+export const inject = ['slots', 'locale', 'layout']
 
 export function apply(ctx: ClientContext): void {
   ctx.effect(() => ctx.locale.register(NS, { zh, en }), 'wdw: dictionaries')
@@ -767,6 +974,15 @@ export function apply(ctx: ClientContext): void {
     return () => { style.remove() }
   }, 'wdw: panel styles')
 
+  // A card asks for a map and takes the user to it; a layout without this
+  // panel still selects the map, so the failure is not worth reporting.
+  const play = (id: string): void => {
+    requestMap(id)
+    try {
+      ctx.layout.selectPanel(PANEL_ID)
+    } catch { /* no such panel in this layout */ }
+  }
+
   ctx.slots.inject('main', () => ctx.slots.register({
     name: 'main',
     key: PANEL_ID,
@@ -780,4 +996,11 @@ export function apply(ctx: ClientContext): void {
     locale: NS,
     label: () => t('nav'),
   }, PanelIcon))
+  for (const tool of CARD_TOOLS) {
+    ctx.slots.inject('tool.call.toolview', () => ctx.slots.register({
+      name: 'tool.call.toolview',
+      key: tool,
+      inject: () => ({ t, play }),
+    }, MapCard))
+  }
 }

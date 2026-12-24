@@ -56,9 +56,15 @@ importers:
       '@wdw/mapkit':
         specifier: workspace:*
         version: link:../mapkit
+      '@wdw/protocol':
+        specifier: workspace:*
+        version: link:../protocol
       '@wdw/server':
         specifier: workspace:*
         version: link:../server
+      '@wdw/sim':
+        specifier: workspace:*
+        version: link:../sim
 
   packages/protocol:
     dependencies:
