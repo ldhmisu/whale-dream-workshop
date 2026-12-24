@@ -211,13 +211,30 @@ await stranger.opened
 stranger.send({ t: 'hello', v: PROTOCOL_VERSION, name: 'stranger' })
 await stranger.next(error('in-progress'))
 
-// 8. The host ends the game and everyone is back in the lobby.
+// 8. A peer that comes back with its token takes its seat and its hero back,
+// and may number its commands from one again.
+const back = open(url)
+await back.opened
+back.send({ t: 'hello', v: PROTOCOL_VERSION, name: 'host', token: welcome.token })
+const backWelcome = await back.next(message => message.t === 'welcome')
+assert.equal(backWelcome.peerId, host.peerId, 'the same seat')
+assert.equal(backWelcome.host, true)
+const backStart = await back.next(message => message.t === 'start')
+assert.equal(backStart.party.find(seat => seat.peerId === backWelcome.peerId).heroId, myHero, 'the same hero')
+const firstBack = await back.next(message => message.t === 'snap')
+assert.equal(firstBack.ack, 0, 'the room forgot the numbering of the page that was away')
+mark = back.mark()
+back.send({ t: 'cmd', seq: 1, command: { t: 'move', actor: myHero, x: 6, y: 10 } })
+const settled = await back.next(message => message.t === 'snap' && message.ack === 1, mark)
+assert.equal(settled.ack, 1, 'the room took a command numbered from one again')
+
+// 9. The host ends the game and everyone is back in the lobby.
 mark = guest.mark()
-host.send({ t: 'stop' })
-const back = await guest.next(message => message.t === 'lobby' && message.lobby.phase === 'lobby', mark)
-assert.equal(back.lobby.peers.length, 2)
-assert.equal(back.lobby.peers.every(peer => peer.heroId === null), true)
+back.send({ t: 'stop' })
+const lobby = await guest.next(message => message.t === 'lobby' && message.lobby.phase === 'lobby', mark)
+assert.equal(lobby.lobby.peers.length, 2)
+assert.equal(lobby.lobby.peers.every(peer => peer.heroId === null), true)
 
 await room.stop()
-for (const peer of [host, guest, stranger, rude, stale]) peer.socket.terminate()
+for (const peer of [host, guest, stranger, rude, stale, back]) peer.socket.terminate()
 console.log(`lan-sync: ok (${compared} ticks replayed, ${host.snaps} snapshots, ${host.fulls} of them full)`)

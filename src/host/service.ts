@@ -7,10 +7,22 @@ import {
   type LoadedMap, type MapBrief, type MapFiles, type MapPreview, type PatchOp,
 } from '@wdw/mapkit'
 import { playtest, type PlaytestOptions, type PlaytestReport } from '@wdw/sim'
+import type { PageEditor } from '@wdw/server'
 import type { MapEntry, MapStore } from './maps.ts'
 
 /** A request the service cannot carry out; the message is meant for the caller. */
 export class MapServiceError extends Error {}
+
+/** What the page channel offers its own page: the service the agent tools use. */
+export function pageEditor(store: MapStore, service: MapService): PageEditor {
+  return {
+    patch: (id, ops) => service.patch(id, ops),
+    check: async id => (await service.check(id)).problems,
+    create: brief => service.create(brief),
+    playtest: (id, options) => service.playtest(id, options),
+    watch: (id, listener) => store.watch(id, listener),
+  }
+}
 
 export class MapService {
   constructor(private readonly store: MapStore) {}

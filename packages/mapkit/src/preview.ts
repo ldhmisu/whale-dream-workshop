@@ -33,7 +33,8 @@ function hex(color: number): string {
   return `#${color.toString(16).padStart(6, '0')}`
 }
 
-function factionOf(units: DefsFiles['units'], id: string): Faction {
+/** The faction a unit def belongs to, following `base` until it says so. */
+export function factionOf(units: DefsFiles['units'], id: string): Faction {
   let current: string | undefined = id
   for (let depth = 0; current !== undefined && depth < 16; depth++) {
     const def: UnitDef | undefined = units[current]

@@ -2,12 +2,15 @@
  * The page's side of a room: the lobby, and the game the room runs.
  *
  * The room owns the simulation. This keeps what it sends, hands it commands,
- * and checks that what it rebuilt is exactly what the room sees.
+ * and checks that what it rebuilt is exactly what the room sees. A page that
+ * loses its socket keeps its seat token and tries to take its seat back, so a
+ * dropped connection costs a pause and not a place in the game.
  */
 import { loadMap, type LoadedMap, type MapFiles } from '@wdw/mapkit'
 import { PROTOCOL_VERSION, type LobbyState, type PeerToRoom, type RoomToPeer } from '@wdw/protocol'
 import { snapshotHash, type Command, type EntityView, type Snapshot, type StoryView } from '@wdw/sim'
 import { connectRoom, type HostLink, type RoomConnection, type Transport } from './net.ts'
+import { createHeroPrediction, type HeroPrediction } from './predict.ts'
 import type { GameSim, LogEntry } from './sim-host.ts'
 
 export type RoomStatus = 'connecting' | 'lobby' | 'playing' | 'closed'
@@ -30,6 +33,8 @@ export interface NetSession extends GameSim {
   map(): LoadedMap | null
   peerId(): string | null
   host(): boolean
+  /** True while this page is trying to take its seat back after the connection dropped. */
+  reconnecting(): boolean
   /** The last thing the room refused. */
   notice(): string | null
   /** Why the session is closed, once it is. */
@@ -41,11 +46,19 @@ export interface NetSession extends GameSim {
   stop(): void
   say(text: string): void
   leave(): void
+  /** Where the local hero is drawn while its commands are still on their way, or null to draw what the room says. */
+  predict(elapsedMs: number): EntityView | null
 }
 
 const LOG_LIMIT = 40
 const CHAT_LIMIT = 60
 const EMPTY_STORY: StoryView = { quests: [], dialogue: null }
+/** How long to wait before the next attempt to take a dropped seat back. */
+const RETRY_MS = 1000
+/** How many attempts to make; the room keeps a dropped seat for a minute. */
+const MAX_RETRIES = 60
+/** Refusals that mean the room will never take this page back. */
+const FATAL = new Set(['version', 'full', 'in-progress', 'hello-first'])
 
 function reasonOf(cause: unknown): string {
   return cause instanceof Error ? cause.message : String(cause)
@@ -55,7 +68,12 @@ function reasonOf(cause: unknown): string {
 export function createNetSession(link: HostLink, url: string, name: string): NetSession {
   const listeners = new Set<() => void>()
   let version = 0
+  let attempt = 0
   let connection: RoomConnection | null = null
+  let timer: ReturnType<typeof setTimeout> | undefined
+  let retries = 0
+  let reconnecting = false
+  let refused = false
   let stopped = false
   let status: RoomStatus = 'connecting'
   let transport: Transport | null = null
@@ -65,6 +83,7 @@ export function createNetSession(link: HostLink, url: string, name: string): Net
   let notice: string | null = null
   let reason: string | null = null
   let map: LoadedMap | null = null
+  let prediction: HeroPrediction | null = null
   let heroId = 0
   let views = new Map<number, EntityView>()
   let story: StoryView = EMPTY_STORY
@@ -85,6 +104,7 @@ export function createNetSession(link: HostLink, url: string, name: string): Net
   /** Forget the game that just ended, so the next one starts from nothing. */
   const clearGame = (): void => {
     map = null
+    prediction = null
     heroId = 0
     views = new Map()
     story = EMPTY_STORY
@@ -94,13 +114,19 @@ export function createNetSession(link: HostLink, url: string, name: string): Net
   }
 
   const begin = (files: MapFiles, party: readonly { peerId: string; heroId: number }[]): void => {
+    // A page that took its seat back keeps the map it is already drawing.
+    const keep = map !== null && map.id === files.map.id ? map : null
     clearGame()
-    try {
-      map = loadMap(files)
-    } catch (cause) {
-      failure = reasonOf(cause)
-      return
+    map = keep
+    if (map === null) {
+      try {
+        map = loadMap(files)
+      } catch (cause) {
+        failure = reasonOf(cause)
+        return
+      }
     }
+    prediction = createHeroPrediction(map)
     heroId = party.find(seat => seat.peerId === peerId)?.heroId ?? 0
     status = 'playing'
   }
@@ -125,10 +151,12 @@ export function createNetSession(link: HostLink, url: string, name: string): Net
       // The room sends the whole picture every few seconds, so the next full
       // snapshot puts this page back in step; until then it shows nothing new.
       failure = `tick ${message.tick}: this page and the room disagree about the world`
+      prediction?.settle(message.ack, message.status, undefined, [])
       return
     }
     failure = null
     current = snapshot
+    prediction?.settle(message.ack, message.status, snapshot.entities.find(view => view.id === heroId), snapshot.entities)
     if (message.events.length > 0) {
       const added = message.events.map(event => ({ id: nextId++, tick: message.tick, event }))
       entries = [...entries, ...added].slice(-LOG_LIMIT)
@@ -141,6 +169,9 @@ export function createNetSession(link: HostLink, url: string, name: string): Net
         peerId = message.peerId
         token = message.token
         lobby = message.lobby
+        notice = null
+        retries = 0
+        reconnecting = false
         status = message.lobby.phase === 'playing' ? 'playing' : 'lobby'
         break
       case 'lobby':
@@ -167,6 +198,7 @@ export function createNetSession(link: HostLink, url: string, name: string): Net
         break
       case 'error':
         notice = message.message
+        if (FATAL.has(message.code)) refused = true
         break
       case 'pong':
         return
@@ -174,19 +206,41 @@ export function createNetSession(link: HostLink, url: string, name: string): Net
     changed()
   }
 
-  const closed = (why: string): void => {
+  /**
+   * The socket is gone. A page that holds a seat token tries to take its seat
+   * back; one that never had a seat was turned away and has nothing to retry for.
+   */
+  const lost = (why: string): void => {
     if (stopped) return
-    stopped = true
+    attempt += 1
     connection = null
-    status = 'closed'
-    reason = why
+    transport = null
+    prediction = null
+    if (token === null || refused || retries >= MAX_RETRIES) {
+      stopped = true
+      reconnecting = false
+      status = 'closed'
+      reason = why
+      changed()
+      return
+    }
+    retries += 1
+    reconnecting = true
+    timer = setTimeout(() => {
+      timer = undefined
+      void open()
+    }, RETRY_MS)
     changed()
   }
 
-  void (async () => {
+  const open = async (): Promise<void> => {
+    const mine = ++attempt
     try {
-      const opened = await connectRoom(link, url, { onMessage: receive, onClose: closed })
-      if (stopped) {
+      const opened = await connectRoom(link, url, {
+        onMessage: message => { if (mine === attempt) receive(message) },
+        onClose: why => { if (mine === attempt) lost(why) },
+      })
+      if (stopped || mine !== attempt) {
         opened.close()
         return
       }
@@ -195,14 +249,19 @@ export function createNetSession(link: HostLink, url: string, name: string): Net
       post({ t: 'hello', v: PROTOCOL_VERSION, name, ...(token === null ? {} : { token }) })
       changed()
     } catch (cause) {
-      closed(reasonOf(cause))
+      if (mine === attempt) lost(reasonOf(cause))
     }
-  })()
+  }
+
+  void open()
 
   return {
     send(command) {
-      if (status !== 'playing') return
-      post({ t: 'cmd', seq: ++seq, command })
+      // Nothing reaches the room while its socket is gone, and nothing is predicted for it either.
+      if (status !== 'playing' || connection === null) return
+      const next = ++seq
+      post({ t: 'cmd', seq: next, command })
+      prediction?.sent(next, command)
     },
     subscribe(listener) {
       listeners.add(listener)
@@ -218,6 +277,7 @@ export function createNetSession(link: HostLink, url: string, name: string): Net
     map: () => map,
     peerId: () => peerId,
     host: () => lobby?.peers.some(peer => peer.id === peerId && peer.host) === true,
+    reconnecting: () => reconnecting,
     notice: () => notice,
     reason: () => reason,
     chat: () => chat,
@@ -229,12 +289,19 @@ export function createNetSession(link: HostLink, url: string, name: string): Net
       const trimmed = text.trim()
       if (trimmed !== '') post({ t: 'say', text: trimmed })
     },
+    predict: elapsedMs => prediction?.step(elapsedMs) ?? null,
     leave() {
+      if (timer !== undefined) {
+        clearTimeout(timer)
+        timer = undefined
+      }
       if (stopped) return
       stopped = true
-      const open = connection
+      attempt += 1
+      const wasOpen = connection
       connection = null
-      open?.close()
+      reconnecting = false
+      wasOpen?.close()
       status = 'closed'
       changed()
     },

@@ -13,5 +13,5 @@ export { applyPatch, emptyFile, FILE_KEYS, PatchError, readPath, STORY_KEYS } fr
 export type { FileKey, PatchOp } from './patch.ts'
 export { MAP_ID, scaffoldMap } from './scaffold.ts'
 export type { Difficulty, MapBrief, ThemeId } from './scaffold.ts'
-export { previewOf, tileColor } from './preview.ts'
+export { factionOf, previewOf, tileColor } from './preview.ts'
 export type { MapPreview, PreviewMark } from './preview.ts'

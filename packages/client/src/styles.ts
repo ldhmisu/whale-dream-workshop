@@ -55,6 +55,7 @@ export const css = `
 .wdw-field { display: flex; flex-direction: column; gap: 4px; margin-top: 8px; font-size: 13px; color: var(--dsw-alias-label-secondary); }
 .wdw-input { font: inherit; font-size: 13px; height: 32px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--dsw-alias-border-l2); background: var(--dsw-alias-bg-base); color: var(--dsw-alias-label-primary); min-width: 0; width: 100%; }
 .wdw-row > .wdw-input { flex: 1 1 160px; width: auto; }
+.wdw-input:disabled { opacity: 0.55; cursor: default; }
 .wdw-notice { margin: 8px 0 0; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--dsw-alias-state-warn-primary); font-size: 13px; }
 .wdw-notice[data-tone="error"] { border-color: var(--dsw-alias-state-error-primary); }
 .wdw-notice[data-tone="good"] { border-color: var(--dsw-alias-state-success-primary); }
@@ -74,10 +75,23 @@ export const css = `
 .wdw-progress > span { display: block; height: 100%; background: var(--dsw-alias-brand-primary); transition: width 0.2s; }
 .wdw-maps { margin-bottom: 12px; }
 .wdw-room { margin-top: 12px; }
+.wdw-modes { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+.wdw-mode { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; text-align: left; font: inherit; padding: 16px; border-radius: 12px; border: 1px solid var(--dsw-alias-border-l1); background: var(--dsw-alias-bg-layer-1); color: var(--dsw-alias-label-primary); cursor: pointer; }
+.wdw-mode:hover { border-color: var(--dsw-alias-brand-primary); }
+.wdw-mode:focus-visible { outline: 2px solid var(--dsw-alias-brand-primary); outline-offset: 1px; }
+.wdw-mode svg { color: var(--dsw-alias-brand-primary); }
+.wdw-mode b { font-size: 16px; font-weight: 600; }
+.wdw-mode span { color: var(--dsw-alias-label-secondary); font-size: 13px; }
+.wdw-mode-head { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+.wdw-mode-head .wdw-mode-extra { margin-left: auto; }
+.wdw-lobby { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 12px; align-items: start; }
 .wdw-peers { margin: 10px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; font-size: 13px; }
 .wdw-peers li { display: flex; align-items: baseline; gap: 8px; }
 .wdw-peers li > span { color: var(--dsw-alias-label-secondary); font-size: 12px; }
 .wdw-peers li > span:last-child { margin-left: auto; }
+.wdw-peers li > span[data-state="ready"] { color: var(--dsw-alias-state-success-primary); }
+.wdw-peers li > span[data-state="offline"] { color: var(--dsw-alias-state-error-primary); }
+.wdw-peers li[data-empty="yes"] b { font-weight: 400; color: var(--dsw-alias-label-secondary); }
 .wdw-tool { display: flex; flex-direction: column; gap: 8px; font-size: 13px; }
 .wdw-tool-note { margin: 0; color: var(--dsw-alias-label-secondary); font-size: 13px; }
 .wdw-tool-text { margin: 0; padding: 8px 10px; max-height: 240px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; border-radius: 8px; border: 1px solid var(--dsw-alias-border-l1); background: var(--dsw-alias-bg-base); font-size: 13px; }
@@ -88,8 +102,17 @@ export const css = `
 .wdw-verdict[data-verdict="fail"] { color: var(--dsw-alias-state-error-primary); }
 .wdw-tool-problems { margin: 0; padding: 0 0 0 16px; font-size: 13px; color: var(--dsw-alias-label-secondary); }
 .wdw-tool-problems li { overflow-wrap: anywhere; }
+.wdw-editor { display: grid; grid-template-columns: minmax(220px, 280px) minmax(0, 1fr); gap: 12px; align-items: start; }
+.wdw-editor-side { display: flex; flex-direction: column; gap: 12px; }
+.wdw-editor-maps { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; }
+.wdw-editor-maps .wdw-button { width: 100%; text-align: left; overflow-wrap: anywhere; }
+.wdw-editor-main { min-width: 0; }
+.wdw-editor-canvas { max-width: 100%; overflow: auto; }
+.wdw-editor-view { display: block; border-radius: 8px; border: 1px solid var(--dsw-alias-border-l1); image-rendering: pixelated; }
+.wdw-editor-main .wdw-muted { margin-top: 8px; }
 @media (max-width: 900px) {
   .wdw-panel { padding: 16px; }
+  .wdw-editor { grid-template-columns: minmax(0, 1fr); }
 }
 @media (prefers-reduced-motion: reduce) { .wdw-progress > span { transition: none; } }
 `

@@ -1,10 +1,11 @@
 /** Whale Dream Workshop, Client half: the game view with its HUD, and the networking tools. */
 import * as React from 'react'
-import { loadMap, type LoadedMap, type LocalizedText, type MapPreview, type Objective, type PreviewMark } from '@wdw/mapkit'
+import { loadMap, type LoadedMap, type MapPreview, type Objective, type PreviewMark } from '@wdw/mapkit'
 import type { LanState, MapEntry } from '@wdw/protocol'
 import { TICKS_PER_SECOND, type SaveFile, type SimEvent } from '@wdw/sim'
 import { createGameView, type GameView } from './game.ts'
-import { NS, en, zh, type Key } from './i18n.ts'
+import { EditorPanel } from './editor.tsx'
+import { NS, en, nameOf, zh, type Key } from './i18n.ts'
 import { HostLink, connectDirect, connectRelay, probe, roomUrl } from './net.ts'
 import { createNetSession, type NetSession } from './net-session.ts'
 import { createSimHost, type GameSim, type SimHost } from './sim-host.ts'
@@ -18,7 +19,6 @@ const PANEL_ID = 'wdw'
 const DEFAULT_MAP_ID = 'demo-lighthouse'
 /** The agent tools whose results carry a map card. */
 const CARD_TOOLS = ['wdw_map', 'wdw_story', 'wdw_playtest']
-const LANGUAGE = (navigator.language ?? 'zh').toLowerCase().startsWith('en') ? 'en' : 'zh'
 
 /**
  * The map the panel should play. A tool card asks for one from the chat, the
@@ -50,14 +50,17 @@ function useRequestedVersion(): number {
 }
 
 /**
- * The room this page has joined, or null. The card that joins one and the game
- * area that plays it are far apart in the panel, so they meet in this one store.
+ * The room this page has joined, or null, and the address it was reached at.
+ * The card that joins a room and the game area that plays it are far apart in
+ * the panel, so they meet in this one store.
  */
 const roomListeners = new Set<() => void>()
 let roomSession: NetSession | null = null
+let roomAddress = ''
 
-function setRoom(session: NetSession | null): void {
+function setRoom(session: NetSession | null, address = ''): void {
   roomSession = session
+  roomAddress = address
   for (const listener of [...roomListeners]) listener()
 }
 
@@ -68,6 +71,68 @@ function subscribeRoom(listener: () => void): () => void {
 
 function useRoom(): NetSession | null {
   return React.useSyncExternalStore(subscribeRoom, () => roomSession)
+}
+
+function useRoomAddress(): string {
+  return React.useSyncExternalStore(subscribeRoom, () => roomAddress)
+}
+
+/** Leave the room this page is in and go back to the first screen. */
+function leaveRoom(session: NetSession): void {
+  session.leave()
+  setRoom(null)
+  goHome()
+}
+
+/** The ways to play, the workshop, and the first screen that offers them. */
+type Mode = 'home' | 'local' | 'lan' | 'server' | 'editor'
+const modeListeners = new Set<() => void>()
+let mode: Mode = 'home'
+/** True once a map has been chosen for local play; until then the local screen is the map list. */
+let picked = false
+
+function changedMode(): void {
+  for (const listener of [...modeListeners]) listener()
+}
+
+function subscribeMode(listener: () => void): () => void {
+  modeListeners.add(listener)
+  return () => { modeListeners.delete(listener) }
+}
+
+function useMode(): Mode {
+  return React.useSyncExternalStore(subscribeMode, () => mode)
+}
+
+function usePicked(): boolean {
+  return React.useSyncExternalStore(subscribeMode, () => picked)
+}
+
+function setMode(next: Mode): void {
+  if (mode === next) return
+  mode = next
+  changedMode()
+}
+
+function goHome(): void {
+  picked = false
+  mode = 'home'
+  changedMode()
+}
+
+/** Back to the map list, to play another map alone. */
+function showMaps(): void {
+  if (!picked) return
+  picked = false
+  changedMode()
+}
+
+/** Play a map alone, straight from wherever it was picked. */
+function playMap(id: string): void {
+  requestMap(id)
+  picked = true
+  mode = 'local'
+  changedMode()
 }
 
 /**
@@ -107,10 +172,6 @@ interface PanelProps {
 
 function reasonOf(cause: unknown): string {
   return cause instanceof Error ? cause.message : String(cause)
-}
-
-function nameOf(text: LocalizedText | undefined, fallback: string): string {
-  return text?.[LANGUAGE] ?? text?.zh ?? text?.en ?? fallback
 }
 
 /** The name of a placed unit, from the id a quest or dialogue line points at. */
@@ -418,7 +479,7 @@ function OnlineGame({ t, session, map }: { t: T; session: NetSession; map: Loade
     if (element === null) return undefined
     let created: GameView | undefined
     let disposed = false
-    void createGameView(element, map, session).then(started => {
+    void createGameView(element, map, session, { predict: elapsedMs => session.predict(elapsedMs) }).then(started => {
       if (disposed) started.destroy()
       else {
         created = started
@@ -437,29 +498,38 @@ function OnlineGame({ t, session, map }: { t: T; session: NetSession; map: Loade
   return (
     <>
       <div className="wdw-stage" ref={stage} tabIndex={0} role="application" aria-label={t('stageLabel')}>
-        {failure !== null && <p className="wdw-stage-note">{t('gameFailed', { reason: failure })}</p>}
+        {failure !== null
+          ? <p className="wdw-stage-note">{t('gameFailed', { reason: failure })}</p>
+          : session.reconnecting() && <p className="wdw-stage-note">{t('roomReconnecting')}</p>}
       </div>
       <p className="wdw-hint">{t('gameHint')}</p>
+      <div className="wdw-row">
+        {session.host() && (
+          <button type="button" className="wdw-button" onClick={() => { session.stop() }}>
+            {t('roomStop')}
+          </button>
+        )}
+        <button
+          type="button"
+          className="wdw-button"
+          onClick={() => { leaveRoom(session) }}
+        >
+          {t('joinLeave')}
+        </button>
+      </div>
       <Hud t={t} map={map} sim={session} view={view} />
     </>
   )
 }
 
-/** Solo play until a room game takes over the game area. */
-function GameArea({ t, link }: PanelProps): React.ReactElement {
-  const session = useRoom()
-  if (session === null) return <PlayView t={t} link={link} />
-  return <RoomGame t={t} link={link} session={session} />
-}
-
 function RoomGame({ t, link, session }: PanelProps & { session: NetSession }): React.ReactElement {
   React.useSyncExternalStore(session.subscribe, session.version)
   const map = session.map()
-  if (session.status() !== 'playing' || map === null) return <PlayView t={t} link={link} />
-  return <OnlineGame t={t} session={session} map={map} />
+  if (session.status() === 'playing' && map !== null) return <OnlineGame t={t} session={session} map={map} />
+  return <Lobby t={t} link={link} session={session} />
 }
 
-/** Every map this machine has, with the one the panel plays. */
+/** Every map this machine has; the game starts only once one of them is chosen. */
 function MapPicker({ t, link }: PanelProps): React.ReactElement {
   const selected = useRequestedMap()
   const requested = useRequestedVersion()
@@ -503,6 +573,11 @@ function MapPicker({ t, link }: PanelProps): React.ReactElement {
         </select>
       </label>
       {failure !== null && <p className="wdw-notice" data-tone="error">{t('mapListFailed', { reason: failure })}</p>}
+      <div className="wdw-row">
+        <button type="button" className="wdw-button" data-kind="primary" onClick={() => { playMap(selected) }}>
+          {t('mapStart')}
+        </button>
+      </div>
     </section>
   )
 }
@@ -700,16 +775,22 @@ function LanCard({ t, link }: PanelProps): React.ReactElement {
   )
 }
 
-/** Joining a room, and the lobby of the room this page is in. */
-function RoomCard({ t, link }: PanelProps): React.ReactElement {
-  const session = useRoom()
+interface JoinCardProps extends PanelProps {
+  title: string
+  note: string
+  addressLabel: string
+  addressHint: string
+  /** Whether this machine may open a room of its own from here. */
+  local: boolean
+}
+
+/** Joining a room by address; on a local network this machine may open one itself. */
+function JoinCard({ t, link, title, note, addressLabel, addressHint, local }: JoinCardProps): React.ReactElement {
   const [address, setAddress] = React.useState('')
   const [code, setCode] = React.useState('')
   const [name, setName] = React.useState(() => localStorage.getItem('wdw:name') ?? '')
   const [notice, setNotice] = React.useState<string | null>(null)
   const lan = link.lan
-
-  if (session !== null) return <RoomPanel t={t} session={session} />
 
   const join = (host: string, roomCode: string): void => {
     const url = roomUrl(host, roomCode)
@@ -725,20 +806,36 @@ function RoomCard({ t, link }: PanelProps): React.ReactElement {
     const chosen = typed === '' ? `${t('roomGuest')}${Math.floor(Math.random() * 900 + 100)}` : typed
     localStorage.setItem('wdw:name', chosen)
     setNotice(null)
-    setRoom(createNetSession(link, url, chosen))
+    setRoom(createNetSession(link, url, chosen), new URL(url).host)
+  }
+
+  const open = async (): Promise<void> => {
+    if (link.status !== 'open') {
+      setNotice(t('joinNeedHost'))
+      return
+    }
+    setNotice(null)
+    if (!lan.running) link.send({ t: 'lan-start' })
+    try {
+      const state = await link.waitLan(next => next.running && next.port !== null && next.code !== null)
+      join(`127.0.0.1:${state.port}`, state.code as string)
+    } catch {
+      setNotice(t('roomOpenFailed', { reason: link.lan.error ?? 'timeout' }))
+    }
   }
 
   return (
     <section className="wdw-card wdw-room">
       <div className="wdw-card-head">
-        <h2 className="wdw-card-title">{t('joinTitle')}</h2>
+        <h2 className="wdw-card-title">{title}</h2>
       </div>
+      <p className="wdw-muted">{note}</p>
       <label className="wdw-field">
-        {t('joinAddress')}
+        {addressLabel}
         <input
           className="wdw-input"
           value={address}
-          placeholder={t('joinAddressHint')}
+          placeholder={addressHint}
           onChange={event => { setAddress(event.target.value) }}
         />
       </label>
@@ -760,150 +857,223 @@ function RoomCard({ t, link }: PanelProps): React.ReactElement {
         <button type="button" className="wdw-button" data-kind="primary" onClick={() => { join(address, code) }}>
           {t('joinConnect')}
         </button>
-        {lan.running && lan.port !== null && lan.code !== null && (
+        {local && (lan.running && lan.port !== null && lan.code !== null ? (
           <button type="button" className="wdw-button" onClick={() => { join(`127.0.0.1:${lan.port}`, lan.code as string) }}>
             {t('roomJoinLocal')}
           </button>
-        )}
+        ) : (
+          <button type="button" className="wdw-button" onClick={() => { void open() }}>
+            {t('roomOpen')}
+          </button>
+        ))}
       </div>
     </section>
   )
 }
 
-/** The room this page is in: who is there, what the host may do, and the chat. */
-function RoomPanel({ t, session }: { t: T; session: NetSession }): React.ReactElement {
+/** The lobby of the room this page is in: who is here, what the host may do, and the chat. */
+function Lobby({ t, link, session }: PanelProps & { session: NetSession }): React.ReactElement {
   React.useSyncExternalStore(session.subscribe, session.version)
   const [draft, setDraft] = React.useState('')
+  const [copied, setCopied] = React.useState(false)
   const status = session.status()
   const lobby = session.lobby()
   const me = session.peerId()
   const host = session.host()
-  const playing = lobby?.phase === 'playing'
-  const mine = lobby?.peers.find(peer => peer.id === me)
-  const ready = mine?.ready === true
   const notice = session.notice()
   const transport = session.transport()
+  const reconnecting = session.reconnecting()
+  const address = useRoomAddress()
+  const lan = link.lan
   const open = status === 'lobby' || status === 'playing'
+  const peers = lobby?.peers ?? []
+  const playing = lobby?.phase === 'playing'
+  const waiting = peers.filter(peer => !peer.host && peer.connected && !peer.ready)
+  const ready = peers.find(peer => peer.id === me)?.ready === true
+  const map = lobby?.maps.find(entry => entry.id === lobby.mapId)
+  const empty = lobby === null ? 0 : Math.max(0, lobby.maxPeers - peers.length)
+  // Only the machine that opened the room can tell others where to find it.
+  const share = lan.running && lan.port !== null && lan.code !== null
+    ? { addresses: lan.addresses.map(item => `${item}:${lan.port}`), code: lan.code }
+    : null
 
   const say = (): void => {
     session.say(draft)
     setDraft('')
   }
 
+  const copy = async (): Promise<void> => {
+    if (share === null) return
+    try {
+      await navigator.clipboard.writeText(t('roomInvite', { address: share.addresses.join(' / '), code: share.code }))
+      setCopied(true)
+    } catch { /* the page may refuse the clipboard */ }
+  }
+
   return (
-    <section className="wdw-card wdw-room">
-      <div className="wdw-card-head">
-        <h2 className="wdw-card-title">{t('roomTitle')}</h2>
-        <span className="wdw-status">
-          <span className="wdw-dot" data-state={open ? 'open' : status} />
-          {t('logPeers', { count: lobby?.peers.filter(peer => peer.connected).length ?? 0 })}
-        </span>
-      </div>
-      {transport !== null && <p className="wdw-muted">{transport === 'direct' ? t('joinDirect') : t('joinRelay')}</p>}
-      {status === 'connecting' && <p className="wdw-muted">{t('joinConnecting')}</p>}
-      {status === 'closed' && (
-        <p className="wdw-notice" data-tone="error">{t('joinFailed', { reason: notice ?? session.reason() ?? '' })}</p>
-      )}
-      {lobby !== null && (
-        <>
-          <ul className="wdw-peers">
-            {lobby.peers.map(peer => (
-              <li key={peer.id}>
-                <b>{peer.name}</b>
-                {peer.id === me && <span>{t('roomYou')}</span>}
-                <span>
-                  {peer.host
-                    ? t('roomHost')
-                    : !peer.connected ? t('roomOffline') : peer.ready ? t('roomReady') : t('roomNotReady')}
-                </span>
+    <div className="wdw-lobby">
+      <section className="wdw-card">
+        <div className="wdw-card-head">
+          <h2 className="wdw-card-title">{t('lobbyTitle')}</h2>
+          <span className="wdw-status">
+            <span className="wdw-dot" data-state={reconnecting ? 'connecting' : open ? 'open' : status} />
+            {lobby !== null && t('roomSeats', { count: peers.length, max: lobby.maxPeers })}
+          </span>
+        </div>
+        {transport !== null && <p className="wdw-muted">{transport === 'direct' ? t('joinDirect') : t('joinRelay')}</p>}
+        {status === 'connecting' && <p className="wdw-muted">{t('joinConnecting')}</p>}
+        {reconnecting && <p className="wdw-notice">{t('roomReconnecting')}</p>}
+        {status === 'closed' && (
+          <p className="wdw-notice" data-tone="error">{t('joinFailed', { reason: notice ?? session.reason() ?? '' })}</p>
+        )}
+        {session.failure() !== null && (
+          <p className="wdw-notice" data-tone="error">{t('gameFailed', { reason: session.failure() ?? '' })}</p>
+        )}
+        {open && <p className="wdw-muted">{t('lobbyIntro')}</p>}
+        {lobby !== null && (
+          <>
+            <ul className="wdw-peers">
+              {peers.map(peer => (
+                <li key={peer.id}>
+                  <b>{peer.name}</b>
+                  {peer.id === me && <span>{t('roomYou')}</span>}
+                  <span data-state={!peer.connected ? 'offline' : peer.host || peer.ready ? 'ready' : 'waiting'}>
+                    {!peer.connected
+                      ? t('roomOffline')
+                      : peer.host ? t('roomHost') : peer.ready ? t('roomReady') : t('roomNotReady')}
+                  </span>
+                </li>
+              ))}
+              {Array.from({ length: empty }, (_, index) => (
+                <li key={`empty-${index}`} data-empty="yes"><b>{t('roomSeatEmpty')}</b></li>
+              ))}
+            </ul>
+            {host && lobby.maps.length > 0 ? (
+              <label className="wdw-field">
+                {t('roomMap')}
+                <select
+                  className="wdw-input"
+                  value={lobby.mapId ?? ''}
+                  disabled={playing || reconnecting}
+                  onChange={event => { session.pickMap(event.target.value) }}
+                >
+                  {lobby.maps.map(entry => (
+                    <option key={entry.id} value={entry.id}>{nameOf(entry.name, entry.id)} · {entry.w}×{entry.h}</option>
+                  ))}
+                </select>
+              </label>
+            ) : (
+              <dl className="wdw-facts">
+                <dt>{t('roomMap')}</dt>
+                <dd>{map === undefined ? lobby.mapId ?? '' : `${nameOf(map.name, map.id)} · ${map.w}×${map.h}`}</dd>
+              </dl>
+            )}
+          </>
+        )}
+        {share !== null ? (
+          <dl className="wdw-facts">
+            <dt>{t('lanAddress')}</dt>
+            <dd>{share.addresses.length > 0 ? share.addresses.join('  ') : t('lanNoAddress')}</dd>
+            <dt>{t('lanCode')}</dt>
+            <dd className="wdw-code">{share.code}</dd>
+          </dl>
+        ) : address !== '' && (
+          <dl className="wdw-facts">
+            <dt>{t('joinAddress')}</dt>
+            <dd>{address}</dd>
+          </dl>
+        )}
+        {share !== null && share.addresses.length > 0 && (
+          <div className="wdw-row">
+            <button type="button" className="wdw-button" onClick={() => { void copy() }}>
+              {copied ? t('roomCopied') : t('roomCopy')}
+            </button>
+          </div>
+        )}
+        {open && (
+          <div className="wdw-row">
+            {host ? (
+              <>
+                <button
+                  type="button"
+                  className="wdw-button"
+                  data-kind="primary"
+                  disabled={playing || reconnecting || waiting.length > 0}
+                  onClick={() => { session.start() }}
+                >
+                  {t('roomStart')}
+                </button>
+                {!playing && (
+                  <span className="wdw-muted">
+                    {waiting.length > 0 ? t('roomWaiting', { count: waiting.length }) : t('roomAllReady')}
+                  </span>
+                )}
+              </>
+            ) : (
+              <button
+                type="button"
+                className="wdw-button"
+                data-kind={ready ? undefined : 'primary'}
+                disabled={playing || reconnecting}
+                onClick={() => { session.setReady(!ready) }}
+              >
+                {ready ? t('roomReadyOff') : t('roomReadyOn')}
+              </button>
+            )}
+          </div>
+        )}
+        {open && notice !== null && <p className="wdw-notice" data-tone="error">{notice}</p>}
+        <div className="wdw-row">
+          <button
+            type="button"
+            className="wdw-button"
+            onClick={() => { leaveRoom(session) }}
+          >
+            {open ? t('joinLeave') : t('roomBack')}
+          </button>
+        </div>
+      </section>
+      <section className="wdw-card">
+        <div className="wdw-card-head">
+          <h2 className="wdw-card-title">{t('chatTitle')}</h2>
+        </div>
+        <ul className="wdw-log">
+          {session.chat().length === 0
+            ? <li>{t('logEmpty')}</li>
+            : session.chat().map(entry => (
+              <li key={entry.id}>
+                <b>{entry.mine ? t('logYou') : entry.name}</b>
+                {entry.text}
               </li>
             ))}
-          </ul>
-          {host && lobby.maps.length > 0 && (
-            <label className="wdw-field">
-              {t('roomMap')}
-              <select
-                className="wdw-input"
-                value={lobby.mapId ?? ''}
-                disabled={playing}
-                onChange={event => { session.pickMap(event.target.value) }}
-              >
-                {lobby.maps.map(entry => (
-                  <option key={entry.id} value={entry.id}>{nameOf(entry.name, entry.id)}</option>
-                ))}
-              </select>
-            </label>
-          )}
-        </>
-      )}
-      {open && (
-        <div className="wdw-row">
-          {host ? (
-            <>
-              <button type="button" className="wdw-button" data-kind="primary" disabled={playing} onClick={() => { session.start() }}>
-                {t('roomStart')}
-              </button>
-              {playing && (
-                <button type="button" className="wdw-button" onClick={() => { session.stop() }}>
-                  {t('roomStop')}
-                </button>
-              )}
-            </>
-          ) : (
+        </ul>
+        {open && (
+          <div className="wdw-row">
+            <input
+              className="wdw-input"
+              value={draft}
+              placeholder={t('sayPlaceholder')}
+              disabled={reconnecting}
+              onChange={event => { setDraft(event.target.value) }}
+              onKeyDown={event => {
+                if (event.key !== 'Enter') return
+                event.preventDefault()
+                say()
+              }}
+            />
             <button
               type="button"
               className="wdw-button"
-              data-kind={ready ? undefined : 'primary'}
-              disabled={playing}
-              onClick={() => { session.setReady(!ready) }}
+              data-kind="primary"
+              disabled={reconnecting || draft.trim() === ''}
+              onClick={say}
             >
-              {ready ? t('roomReadyOff') : t('roomReadyOn')}
+              {t('saySend')}
             </button>
-          )}
-        </div>
-      )}
-      {open && notice !== null && <p className="wdw-notice" data-tone="error">{notice}</p>}
-      <ul className="wdw-log">
-        {session.chat().length === 0
-          ? <li>{t('logEmpty')}</li>
-          : session.chat().map(entry => (
-            <li key={entry.id}>
-              <b>{entry.mine ? t('logYou') : entry.name}</b>
-              {entry.text}
-            </li>
-          ))}
-      </ul>
-      {open && (
-        <div className="wdw-row">
-          <input
-            className="wdw-input"
-            value={draft}
-            placeholder={t('sayPlaceholder')}
-            onChange={event => { setDraft(event.target.value) }}
-            onKeyDown={event => {
-              if (event.key !== 'Enter') return
-              event.preventDefault()
-              say()
-            }}
-          />
-          <button type="button" className="wdw-button" data-kind="primary" disabled={draft.trim() === ''} onClick={say}>
-            {t('saySend')}
-          </button>
-        </div>
-      )}
-      <div className="wdw-row">
-        <button
-          type="button"
-          className="wdw-button"
-          onClick={() => {
-            session.leave()
-            setRoom(null)
-          }}
-        >
-          {open ? t('joinLeave') : t('roomBack')}
-        </button>
-      </div>
-    </section>
+          </div>
+        )}
+      </section>
+    </div>
   )
 }
 
@@ -1025,24 +1195,175 @@ function CheckCard({ t, link }: PanelProps): React.ReactElement {
   )
 }
 
+/** A small mark for each card on the first screen. */
+function ModeIcon({ kind }: { kind: Exclude<Mode, 'home'> }): React.ReactElement {
+  return (
+    <svg
+      width={24}
+      height={24}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.7"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      {kind === 'local' && (
+        <>
+          <circle cx="12" cy="8" r="3.4" />
+          <path d="M5.2 19.6a6.8 6.8 0 0 1 13.6 0" />
+        </>
+      )}
+      {kind === 'lan' && (
+        <>
+          <rect x="3" y="4.5" width="11" height="8" rx="1.6" />
+          <rect x="10" y="11.5" width="11" height="8" rx="1.6" />
+        </>
+      )}
+      {kind === 'server' && (
+        <>
+          <rect x="4" y="4.5" width="16" height="6" rx="1.6" />
+          <rect x="4" y="13.5" width="16" height="6" rx="1.6" />
+          <path d="M8 7.5h.01M8 16.5h.01" />
+        </>
+      )}
+      {kind === 'editor' && (
+        <>
+          <rect x="3.5" y="3.5" width="17" height="17" rx="2" />
+          <path d="M3.5 9.2h17M3.5 14.8h17M9.2 3.5v17M14.8 3.5v17" />
+        </>
+      )}
+    </svg>
+  )
+}
+
+/** The first screen: the ways to play, and the workshop. */
+function Home({ t }: { t: T }): React.ReactElement {
+  const modes: { kind: Exclude<Mode, 'home'>; title: Key; note: Key }[] = [
+    { kind: 'local', title: 'modeLocal', note: 'modeLocalNote' },
+    { kind: 'lan', title: 'modeLan', note: 'modeLanNote' },
+    { kind: 'server', title: 'modeServer', note: 'modeServerNote' },
+    { kind: 'editor', title: 'editorTitle', note: 'editorSubtitle' },
+  ]
+  return (
+    <div className="wdw-modes">
+      {modes.map(entry => (
+        <button key={entry.kind} type="button" className="wdw-mode" onClick={() => { setMode(entry.kind) }}>
+          <ModeIcon kind={entry.kind} />
+          <b>{t(entry.title)}</b>
+          <span>{t(entry.note)}</span>
+        </button>
+      ))}
+    </div>
+  )
+}
+
+/** A mode screen's head: the way back to the first screen, and what else the screen offers. */
+function ModeHead({ t, title, extra }: { t: T; title: string; extra?: React.ReactNode }): React.ReactElement {
+  return (
+    <div className="wdw-mode-head">
+      <button type="button" className="wdw-button" onClick={goHome}>{t('backHome')}</button>
+      <h2 className="wdw-card-title">{title}</h2>
+      {extra}
+    </div>
+  )
+}
+
+/** Local play: the map list until a map is chosen, the game after. */
+function LocalMode({ t, link }: PanelProps): React.ReactElement {
+  const chosen = usePicked()
+  return (
+    <>
+      <ModeHead
+        t={t}
+        title={t('modeLocal')}
+        extra={chosen ? (
+          <button type="button" className="wdw-button wdw-mode-extra" onClick={showMaps}>{t('backMaps')}</button>
+        ) : undefined}
+      />
+      {chosen ? <PlayView t={t} link={link} /> : <MapPicker t={t} link={link} />}
+    </>
+  )
+}
+
+/** A room on the local network: one this machine opens, or one somebody else did. */
+function LanMode({ t, link }: PanelProps): React.ReactElement {
+  return (
+    <>
+      <ModeHead t={t} title={t('modeLan')} />
+      <JoinCard
+        t={t}
+        link={link}
+        title={t('lanTitle')}
+        note={t('modeLanNote')}
+        addressLabel={t('joinAddress')}
+        addressHint={t('joinAddressHint')}
+        local
+      />
+    </>
+  )
+}
+
+/** A room on a server somebody else runs: an address and a room code are all it takes. */
+function ServerMode({ t, link }: PanelProps): React.ReactElement {
+  return (
+    <>
+      <ModeHead t={t} title={t('modeServer')} />
+      <JoinCard
+        t={t}
+        link={link}
+        title={t('joinTitle')}
+        note={t('modeServerNote')}
+        addressLabel={t('serverAddress')}
+        addressHint={t('serverAddressHint')}
+        local={false}
+      />
+    </>
+  )
+}
+
+/** The workshop: make a map, then play it from here. */
+function EditorMode({ t, link }: PanelProps): React.ReactElement {
+  return (
+    <>
+      <ModeHead t={t} title={t('editorTitle')} />
+      <EditorPanel t={t} link={link} play={playMap} />
+    </>
+  )
+}
+
+/** What the panel shows while this page is in no room: the first screen, or the way to play that was chosen. */
+function Entry({ t, link }: PanelProps): React.ReactElement {
+  const mode = useMode()
+  if (mode === 'local') return <LocalMode t={t} link={link} />
+  if (mode === 'lan') return <LanMode t={t} link={link} />
+  if (mode === 'server') return <ServerMode t={t} link={link} />
+  if (mode === 'editor') return <EditorMode t={t} link={link} />
+  return (
+    <>
+      <Home t={t} />
+      <details className="wdw-more">
+        <summary>{t('netSection')}</summary>
+        <div className="wdw-side">
+          <HostCard t={t} link={link} />
+          <LanCard t={t} link={link} />
+          <CheckCard t={t} link={link} />
+        </div>
+      </details>
+    </>
+  )
+}
+
 function Panel({ t, link }: PanelProps): React.ReactElement {
   React.useSyncExternalStore(link.subscribe, link.snapshot)
+  const session = useRoom()
   return (
     <div className="wdw-panel">
       <div className="wdw-inner">
         <h1 className="wdw-title">{t('title')}</h1>
         <p className="wdw-subtitle">{t('subtitle')}</p>
-        <MapPicker t={t} link={link} />
-        <GameArea t={t} link={link} />
-        <RoomCard t={t} link={link} />
-        <details className="wdw-more">
-          <summary>{t('netSection')}</summary>
-          <div className="wdw-side">
-            <HostCard t={t} link={link} />
-            <LanCard t={t} link={link} />
-            <CheckCard t={t} link={link} />
-          </div>
-        </details>
+        {session === null ? <Entry t={t} link={link} /> : <RoomGame t={t} link={link} session={session} />}
       </div>
     </div>
   )
@@ -1090,10 +1411,10 @@ export function apply(ctx: ClientContext): void {
     return () => { style.remove() }
   }, 'wdw: panel styles')
 
-  // A card asks for a map and takes the user to it; a layout without this
-  // panel still selects the map, so the failure is not worth reporting.
+  // A card asks for a map and takes the user to it, alone; a layout without
+  // this panel still selects the map, so the failure is not worth reporting.
   const play = (id: string): void => {
-    requestMap(id)
+    playMap(id)
     try {
       ctx.layout.selectPanel(PANEL_ID)
     } catch { /* no such panel in this layout */ }

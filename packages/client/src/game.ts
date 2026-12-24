@@ -44,6 +44,11 @@ export interface GameView {
   destroy(): void
 }
 
+export interface GameViewOptions {
+  /** Where the local hero is drawn while its own commands are still on their way to the room. */
+  predict?: (elapsedMs: number) => EntityView | null
+}
+
 interface Actor {
   root: Container
   bar: Graphics
@@ -152,7 +157,9 @@ function drawBar(bar: Graphics, hp: number, maxHp: number): void {
 }
 
 /** Start the view inside `host`. Rejects when PixiJS cannot create a renderer. */
-export async function createGameView(host: HTMLElement, map: LoadedMap, sim: GameSim): Promise<GameView> {
+export async function createGameView(
+  host: HTMLElement, map: LoadedMap, sim: GameSim, options: GameViewOptions = {},
+): Promise<GameView> {
   const app = new Application()
   await app.init({
     width: Math.max(1, host.clientWidth),
@@ -246,6 +253,15 @@ export async function createGameView(host: HTMLElement, map: LoadedMap, sim: Gam
     for (const actor of actors.values()) {
       actor.drawX = actor.fromX + (actor.toX - actor.fromX) * blend
       actor.drawY = actor.fromY + (actor.toY - actor.fromY) * blend
+    }
+    // A predicted hero is drawn where it is going, not where the room last saw it.
+    const predicted = options.predict?.(ticker.deltaMS) ?? null
+    const mine = predicted === null ? undefined : actors.get(predicted.id)
+    if (predicted !== null && mine !== undefined) {
+      mine.fromX = mine.drawX = mine.toX = predicted.x
+      mine.fromY = mine.drawY = mine.toY = predicted.y
+    }
+    for (const actor of actors.values()) {
       actor.root.position.set((actor.drawX / TILE) * TILE_PX, (actor.drawY / TILE) * TILE_PX)
     }
     // Draw order follows depth so characters pass behind and in front of each other.

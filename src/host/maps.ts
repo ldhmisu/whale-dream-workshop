@@ -4,6 +4,7 @@
  * writes can break the demo; everything else goes to the user's own directory.
  */
 import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises'
+import { readdirSync, watch as watchPath, type FSWatcher } from 'node:fs'
 import { homedir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { MAP_ID, type MapFiles } from '@wdw/mapkit'
@@ -17,6 +18,25 @@ const STORY_FILES = {
   quests: 'story/quests.json',
   dialogues: 'story/dialogues.json',
 } as const
+
+/** An editor writing a file makes the watcher fire several times; one notice is enough. */
+const WATCH_DEBOUNCE_MS = 120
+
+/** Watch a map directory and everything under it; older Linux cannot watch a tree at once. */
+function watchMapDir(dir: string, onChange: () => void): FSWatcher[] {
+  try {
+    return [watchPath(dir, { recursive: true }, onChange)]
+  } catch {
+    const watchers: FSWatcher[] = []
+    try {
+      watchers.push(watchPath(dir, onChange))
+      for (const entry of readdirSync(dir, { withFileTypes: true })) {
+        if (entry.isDirectory()) watchers.push(watchPath(join(dir, entry.name), onChange))
+      }
+    } catch { /* the map went away while it was being watched */ }
+    return watchers
+  }
+}
 
 /** The directory of this machine's own maps, under the DSH home. */
 export function userMapsDir(): string {
@@ -33,6 +53,10 @@ async function readJson<T>(path: string): Promise<T | undefined> {
 }
 
 export class MapStore {
+  private readonly watchers = new Map<string, FSWatcher[]>()
+  private readonly listeners = new Map<string, Set<() => void>>()
+  private readonly pending = new Map<string, NodeJS.Timeout>()
+
   constructor(private readonly bundled: string, private readonly user: string) {}
 
   private dir(id: string, source: MapSource): string {
@@ -132,5 +156,48 @@ export class MapStore {
       await mkdir(dirname(path), { recursive: true })
       await writeFile(path, `${JSON.stringify(value, null, 2)}\n`, 'utf8')
     }
+    this.notify(id)
+  }
+
+  /** Tell `listener` when the files of a map change, whoever wrote them. */
+  watch(id: string, listener: () => void): () => void {
+    const listeners = this.listeners.get(id) ?? new Set<() => void>()
+    const first = listeners.size === 0
+    listeners.add(listener)
+    this.listeners.set(id, listeners)
+    if (first) void this.startWatching(id)
+    return () => {
+      const current = this.listeners.get(id)
+      if (current === undefined) return
+      current.delete(listener)
+      if (current.size > 0) return
+      this.listeners.delete(id)
+      this.stopWatching(id)
+    }
+  }
+
+  private async startWatching(id: string): Promise<void> {
+    const source = await this.sourceOf(id)
+    if (source === null || !this.listeners.has(id)) return
+    this.watchers.set(id, watchMapDir(this.dir(id, source), () => this.notify(id)))
+  }
+
+  private stopWatching(id: string): void {
+    for (const watcher of this.watchers.get(id) ?? []) watcher.close()
+    this.watchers.delete(id)
+    const timer = this.pending.get(id)
+    if (timer !== undefined) clearTimeout(timer)
+    this.pending.delete(id)
+  }
+
+  private notify(id: string): void {
+    const timer = this.pending.get(id)
+    if (timer !== undefined) clearTimeout(timer)
+    const next = setTimeout(() => {
+      this.pending.delete(id)
+      for (const listener of [...this.listeners.get(id) ?? []]) listener()
+    }, WATCH_DEBOUNCE_MS)
+    next.unref()
+    this.pending.set(id, next)
   }
 }

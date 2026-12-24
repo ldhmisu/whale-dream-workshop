@@ -1,12 +1,52 @@
 /** Page-side networking: the channel to this machine's Host, and room connections. */
-import type { MapFiles } from '@wdw/mapkit'
+import type { MapBrief, MapFiles, PatchOp } from '@wdw/mapkit'
 import { decode, encode, type HostToPage, type LanState, type MapEntry, type PageToHost, type PeerToRoom, type RoomToPeer } from '@wdw/protocol'
+import type { PlaytestReport } from '@wdw/sim'
 
 export type LinkStatus = 'connecting' | 'open' | 'closed'
 
 const EMPTY_LAN: LanState = { running: false, port: null, code: null, addresses: [], peers: 0, error: null }
 /** How long to wait before reopening a channel the Host dropped. */
 const RECONNECT_MS = 1000
+/** How long a request waits for the channel to open before it gives up. */
+const READY_MS = 8000
+
+/** What the Host wrote, and what the validator says about it. */
+export interface Saved {
+  files: MapFiles
+  problems: string[]
+}
+
+function filesOf(message: HostToPage | Error): MapFiles | Error {
+  if (message instanceof Error) return message
+  if (message.t !== 'map') return new Error('unexpected answer')
+  return message.files !== undefined ? message.files : new Error(message.error ?? 'no such map')
+}
+
+function listOf(message: HostToPage | Error): MapEntry[] | Error {
+  if (message instanceof Error) return message
+  if (message.t !== 'maps') return new Error('unexpected answer')
+  return message.maps !== undefined ? message.maps : new Error(message.error ?? 'no map list')
+}
+
+function savedOf(message: HostToPage | Error): Saved | Error {
+  if (message instanceof Error) return message
+  if (message.t !== 'saved') return new Error('unexpected answer')
+  if (message.files === undefined) return new Error(message.error ?? 'the Host could not save the map')
+  return { files: message.files, problems: message.problems ?? [] }
+}
+
+function problemsOf(message: HostToPage | Error): string[] | Error {
+  if (message instanceof Error) return message
+  if (message.t !== 'checked') return new Error('unexpected answer')
+  return message.problems ?? new Error(message.error ?? 'the Host could not check the map')
+}
+
+function reportOf(message: HostToPage | Error): PlaytestReport | Error {
+  if (message instanceof Error) return message
+  if (message.t !== 'playtested') return new Error('unexpected answer')
+  return message.report ?? new Error(message.error ?? 'the Host could not playtest the map')
+}
 
 /** HTTP URL of a Host route, for both the Web page and the Desktop shell. */
 export function hostHttpUrl(path: string): string {
@@ -30,13 +70,12 @@ export class HostLink {
   private socket: WebSocket | undefined
   private readonly listeners = new Set<() => void>()
   private readonly pings = new Map<number, (ms: number) => void>()
-  private readonly pendingMaps = new Map<number, (result: MapFiles | Error) => void>()
-  private readonly pendingLists = new Map<number, (result: MapEntry[] | Error) => void>()
+  private readonly pending = new Map<number, (message: HostToPage | Error) => void>()
   private relay: ((message: HostToPage) => void) | undefined
+  private watching: { map: string; listener: (map: string) => void } | undefined
   private announced = false
   private nextPing = 1
-  private nextMap = 1
-  private nextList = 1
+  private nextRequest = 1
   private version = 0
   private retry: ReturnType<typeof setTimeout> | undefined
   private stopped = true
@@ -80,16 +119,18 @@ export class HostLink {
       if (message === null) return
       if (message.t === 'hello') {
         this.announced = true
+        // A reconnect gives the Host a fresh socket, which watches nothing until told.
+        if (this.watching !== undefined) this.send({ t: 'watch', map: this.watching.map })
         this.changed()
       } else if (message.t === 'lan') {
         this.lan = message.state
         this.changed()
       } else if (message.t === 'pong') {
         this.pings.get(message.id)?.(0)
-      } else if (message.t === 'map') {
-        this.pendingMaps.get(message.id)?.(message.files !== undefined ? message.files : new Error(message.error ?? 'no such map'))
-      } else if (message.t === 'maps') {
-        this.pendingLists.get(message.id)?.(message.maps !== undefined ? message.maps : new Error(message.error ?? 'no map list'))
+      } else if (message.t === 'changed') {
+        if (this.watching?.map === message.map) this.watching.listener(message.map)
+      } else if (message.t === 'map' || message.t === 'maps' || message.t === 'saved' || message.t === 'checked' || message.t === 'playtested') {
+        this.pending.get(message.id)?.(message)
       } else {
         this.relay?.(message)
       }
@@ -100,10 +141,8 @@ export class HostLink {
       this.status = 'closed'
       this.lan = EMPTY_LAN
       this.relay?.({ t: 'relay-closed', reason: 'local channel closed' })
-      for (const fail of this.pendingMaps.values()) fail(new Error('local channel closed'))
-      this.pendingMaps.clear()
-      for (const fail of this.pendingLists.values()) fail(new Error('local channel closed'))
-      this.pendingLists.clear()
+      for (const answer of this.pending.values()) answer(new Error('local channel closed'))
+      this.pending.clear()
       this.changed()
       // The Host drops every page socket when the plugin is reloaded; keep the panel usable.
       if (!this.stopped && this.retry === undefined) {
@@ -125,6 +164,9 @@ export class HostLink {
     this.socket = undefined
     this.status = 'closed'
     this.relay = undefined
+    this.watching = undefined
+    for (const answer of this.pending.values()) answer(new Error('local channel closed'))
+    this.pending.clear()
     socket?.close()
   }
 
@@ -188,50 +230,73 @@ export class HostLink {
     }
   }
 
-  /** Ask the Host for the files of a map, waiting for the channel to open first. */
-  async map(name: string, timeoutMs = 8000): Promise<MapFiles> {
-    await this.ready(timeoutMs)
-    const id = this.nextMap++
-    return await new Promise<MapFiles>((resolve, reject) => {
+  /** Send one request to the Host and wait for the answer `read` makes sense of. */
+  private async ask<T>(
+    build: (id: number) => PageToHost,
+    read: (message: HostToPage | Error) => T | Error,
+    timeoutMs: number,
+  ): Promise<T> {
+    await this.ready(Math.min(timeoutMs, READY_MS))
+    const id = this.nextRequest++
+    return await new Promise<T>((resolve, reject) => {
       const timer = setTimeout(() => {
-        this.pendingMaps.delete(id)
+        this.pending.delete(id)
         reject(new Error('timeout'))
       }, timeoutMs)
-      this.pendingMaps.set(id, result => {
+      this.pending.set(id, message => {
         clearTimeout(timer)
-        this.pendingMaps.delete(id)
+        this.pending.delete(id)
+        const result = read(message)
         if (result instanceof Error) reject(result)
         else resolve(result)
       })
-      if (!this.send({ t: 'map', id, map: name })) {
+      if (!this.send(build(id))) {
         clearTimeout(timer)
-        this.pendingMaps.delete(id)
+        this.pending.delete(id)
         reject(new Error('the local channel is not connected'))
       }
     })
   }
 
+  /** Ask the Host for the files of a map, waiting for the channel to open first. */
+  async map(name: string, timeoutMs = 8000): Promise<MapFiles> {
+    return await this.ask(id => ({ t: 'map', id, map: name }), filesOf, timeoutMs)
+  }
+
   /** Ask the Host which maps this machine has. */
   async maps(timeoutMs = 8000): Promise<MapEntry[]> {
-    await this.ready(timeoutMs)
-    const id = this.nextList++
-    return await new Promise<MapEntry[]>((resolve, reject) => {
-      const timer = setTimeout(() => {
-        this.pendingLists.delete(id)
-        reject(new Error('timeout'))
-      }, timeoutMs)
-      this.pendingLists.set(id, result => {
-        clearTimeout(timer)
-        this.pendingLists.delete(id)
-        if (result instanceof Error) reject(result)
-        else resolve(result)
-      })
-      if (!this.send({ t: 'maps', id })) {
-        clearTimeout(timer)
-        this.pendingLists.delete(id)
-        reject(new Error('the local channel is not connected'))
-      }
-    })
+    return await this.ask(id => ({ t: 'maps', id }), listOf, timeoutMs)
+  }
+
+  /** Apply operations to a map; the Host saves them and answers with the new files and the validator's verdict. */
+  async edit(map: string, ops: readonly PatchOp[], timeoutMs = 8000): Promise<Saved> {
+    return await this.ask(id => ({ t: 'edit', id, map, ops: [...ops] }), savedOf, timeoutMs)
+  }
+
+  /** Build a new map from a brief. */
+  async create(brief: MapBrief, timeoutMs = 8000): Promise<Saved> {
+    return await this.ask(id => ({ t: 'create', id, brief }), savedOf, timeoutMs)
+  }
+
+  /** Validate a map without saving anything. */
+  async check(map: string, timeoutMs = 8000): Promise<string[]> {
+    return await this.ask(id => ({ t: 'check', id, map }), problemsOf, timeoutMs)
+  }
+
+  /** Play a map headlessly on the Host and get its report. */
+  async playtest(map: string, options: { maxMinutes?: number; patienceSeconds?: number } = {}, timeoutMs = 120000): Promise<PlaytestReport> {
+    return await this.ask(id => ({ t: 'playtest', id, map, ...options }), reportOf, timeoutMs)
+  }
+
+  /** Ask the Host to say when the files of a map change, whoever writes them. */
+  watch(map: string, listener: (map: string) => void): void {
+    this.watching = { map, listener }
+    this.send({ t: 'watch', map })
+  }
+
+  unwatch(): void {
+    this.watching = undefined
+    this.send({ t: 'unwatch' })
   }
 
   /** Wait until the LAN state satisfies a condition. */

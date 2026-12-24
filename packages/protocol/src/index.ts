@@ -1,6 +1,6 @@
 /** Wire messages shared by the LAN room, the page, and the Host relay. */
-import type { LocalizedText, MapFiles } from '@wdw/mapkit'
-import type { Command, EntityView, SimEvent, SimStatus, StoryView } from '@wdw/sim'
+import type { LocalizedText, MapBrief, MapFiles, PatchOp } from '@wdw/mapkit'
+import type { Command, EntityView, PlaytestReport, SimEvent, SimStatus, StoryView } from '@wdw/sim'
 
 export const PROTOCOL_VERSION = 4
 
@@ -89,6 +89,12 @@ export type PageToHost =
   | { t: 'ping'; id: number }
   | { t: 'map'; id: number; map: string }
   | { t: 'maps'; id: number }
+  | { t: 'edit'; id: number; map: string; ops: PatchOp[] }
+  | { t: 'check'; id: number; map: string }
+  | { t: 'create'; id: number; brief: MapBrief }
+  | { t: 'playtest'; id: number; map: string; maxMinutes?: number; patienceSeconds?: number }
+  | { t: 'watch'; map: string }
+  | { t: 'unwatch' }
   | { t: 'lan-start' }
   | { t: 'lan-stop' }
   | { t: 'relay-open'; url: string }
@@ -101,6 +107,10 @@ export type HostToPage =
   | { t: 'pong'; id: number }
   | { t: 'map'; id: number; files?: MapFiles; error?: string }
   | { t: 'maps'; id: number; maps?: MapEntry[]; error?: string }
+  | { t: 'saved'; id: number; files?: MapFiles; problems?: string[]; error?: string }
+  | { t: 'checked'; id: number; problems?: string[]; error?: string }
+  | { t: 'playtested'; id: number; report?: PlaytestReport; error?: string }
+  | { t: 'changed'; map: string }
   | { t: 'lan'; state: LanState }
   | { t: 'relay-open' }
   | { t: 'relay-msg'; data: string }

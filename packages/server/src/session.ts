@@ -225,11 +225,20 @@ export class RoomSession {
       clearTimeout(seat.gone)
       seat.gone = undefined
     }
+    if (seat.socket !== null && seat.socket !== peer) {
+      // The seat is taken from a socket that has not noticed yet that it is gone.
+      this.connections.delete(seat.socket)
+      seat.socket.close()
+    }
+    // Every seat may have gone while this one was away; a room without a host can never start.
+    if (![...this.seats.values()].some(other => other.host)) seat.host = true
     seat.socket = peer
     seat.name = cleanName(message.name, seat.name)
-    // A peer that has just come back has no baseline to apply changes to.
+    // A peer that has just come back has no baseline to apply changes to, and
+    // may be a fresh page that numbers its commands from one again.
     seat.sent = null
     seat.story = null
+    seat.ack = 0
     connection.seat = seat
     this.send(seat, {
       t: 'welcome',

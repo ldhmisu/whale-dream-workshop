@@ -7,7 +7,7 @@ import type { Duplex } from 'node:stream'
 import { fileURLToPath } from 'node:url'
 import { LanRoom, PAGE_PATH, PageChannel, RoomSession } from '@wdw/server'
 import { MapStore, userMapsDir } from './maps.ts'
-import { MapService } from './service.ts'
+import { MapService, pageEditor } from './service.ts'
 import { mapTool, playtestTool, storyTool } from './tools.ts'
 
 export const name = 'whale-dream-workshop'
@@ -69,7 +69,8 @@ export function apply(ctx: HostContext, config: Config): void {
       session,
       onChange: () => channel?.publish(),
     })
-    channel = new PageChannel(room, { read: id => store.read(id), list: () => store.list() })
+    // The page edits maps through the same service the agent tools use.
+    channel = new PageChannel(room, { read: id => store.read(id), list: () => store.list() }, pageEditor(store, service))
     const live = channel
 
     // Every route keeps the web server's default admission: a signed-in page of this Host only.
