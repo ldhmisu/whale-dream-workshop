@@ -28,18 +28,24 @@ export interface EditorTile {
   y: number
 }
 
+export type StrokePhase = 'start' | 'move' | 'end'
+
 export interface EditorViewOptions {
   /** The tile under the pointer, or null when the pointer is off the map. */
   onHover?: (tile: EditorTile | null) => void
+  /** A press on the map, every tile it is dragged over, and the release. */
+  onStroke?: (phase: StrokePhase, tile: EditorTile | null) => void
 }
 
 export interface EditorView {
   /** Draw these files, or nothing at all for a map without a usable size. */
   draw(files: MapFiles | null): void
+  /** Outline a rectangle of tiles, for a region that is being dragged out. */
+  setDraft(rect: Rect | null): void
   destroy(): void
 }
 
-function hex(color: number): string {
+export function hex(color: number): string {
   return `#${color.toString(16).padStart(6, '0')}`
 }
 
@@ -65,6 +71,8 @@ export function createEditorView(canvas: HTMLCanvasElement, options: EditorViewO
   let tile = MIN_TILE
   let fitted = -1
   let hovered: EditorTile | null = null
+  let draft: Rect | null = null
+  let stroking = false
 
   const fit = (): void => {
     if (size === null) return
@@ -216,6 +224,20 @@ export function createEditorView(canvas: HTMLCanvasElement, options: EditorViewO
       context.lineWidth = 2
       context.strokeRect(hovered.x * tile + 1, hovered.y * tile + 1, tile - 2, tile - 2)
     }
+
+    if (draft !== null) {
+      const [x0, y0, x1, y1] = draft
+      context.strokeStyle = COLORS.spawn
+      context.lineWidth = 2
+      context.setLineDash([6, 4])
+      context.strokeRect(
+        Math.min(x0, x1) * tile + 1,
+        Math.min(y0, y1) * tile + 1,
+        (Math.abs(x1 - x0) + 1) * tile - 2,
+        (Math.abs(y1 - y0) + 1) * tile - 2,
+      )
+      context.setLineDash([])
+    }
   }
 
   const draw = (next: MapFiles | null): void => {
@@ -260,6 +282,25 @@ export function createEditorView(canvas: HTMLCanvasElement, options: EditorViewO
     options.onHover?.(null)
   }
 
+  const onDown = (event: MouseEvent): void => {
+    if (event.button !== 0) return
+    const at = tileAt(event)
+    if (at === null) return
+    event.preventDefault()
+    stroking = true
+    options.onStroke?.('start', at)
+  }
+
+  const onDrag = (event: MouseEvent): void => {
+    if (stroking) options.onStroke?.('move', tileAt(event))
+  }
+
+  const onUp = (event: MouseEvent): void => {
+    if (!stroking) return
+    stroking = false
+    options.onStroke?.('end', tileAt(event))
+  }
+
   const observer = new ResizeObserver(() => {
     if ((canvas.parentElement?.clientWidth ?? 0) === fitted) return
     fit()
@@ -268,13 +309,23 @@ export function createEditorView(canvas: HTMLCanvasElement, options: EditorViewO
   observer.observe(canvas.parentElement ?? canvas)
   canvas.addEventListener('mousemove', onMove)
   canvas.addEventListener('mouseleave', onLeave)
+  canvas.addEventListener('mousedown', onDown)
+  window.addEventListener('mousemove', onDrag)
+  window.addEventListener('mouseup', onUp)
 
   return {
     draw,
+    setDraft: (rect: Rect | null): void => {
+      draft = rect
+      paint()
+    },
     destroy: () => {
       observer.disconnect()
       canvas.removeEventListener('mousemove', onMove)
       canvas.removeEventListener('mouseleave', onLeave)
+      canvas.removeEventListener('mousedown', onDown)
+      window.removeEventListener('mousemove', onDrag)
+      window.removeEventListener('mouseup', onUp)
     },
   }
 }

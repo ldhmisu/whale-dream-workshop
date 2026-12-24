@@ -122,7 +122,69 @@ assert.match((await ask({ t: 'edit', map: 'editor-map', ops: 'nonsense' })).erro
 assert.match((await ask({ t: 'edit', map: 'editor-map', ops: [{ op: 'move', path: 'map.name.zh', value: 1 }] })).error, /cannot edit maps/)
 assert.equal((await ask({ t: 'map', map: 'editor-map' })).files.defs.units['unit.guard'].stats.hp, 80)
 
-// 5. The page hears about a map that changes on disk, whoever wrote it.
+// 5. The brush and property edits the panel sends: whole terrain rows, spawns, regions, rules.
+const fresh = (await ask({ t: 'map', map: 'editor-map' })).files
+const { w, h } = fresh.map.size
+const walls = []
+for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (fresh.terrain.block[y][x] === '1') walls.push([x, y])
+assert.ok(walls.length >= 2, 'the scaffold has walls to paint')
+const cell = (rows, y, x, value) => rows[y].slice(0, x) + value + rows[y].slice(x + 1)
+const [[hx, hy], [bx, by]] = walls
+const char = Object.keys(fresh.terrain.legend).sort()[0]
+const painted = await ask({
+  t: 'edit',
+  map: 'editor-map',
+  ops: [
+    { op: 'set', path: 'terrain.ground.0', value: cell(fresh.terrain.ground, 0, 0, char) },
+    { op: 'set', path: `terrain.height.${hy}`, value: cell(fresh.terrain.height, hy, hx, '9') },
+    { op: 'set', path: `terrain.block.${by}`, value: cell(fresh.terrain.block, by, bx, '0') },
+  ],
+})
+assert.equal(painted.error, undefined, painted.error)
+assert.deepEqual(painted.problems, [])
+assert.equal(painted.files.terrain.ground[0][0], char)
+assert.equal(painted.files.terrain.height[hy][hx], '9')
+assert.equal(painted.files.terrain.block[by][bx], '0')
+
+const start = fresh.map.spawns[0]
+const taken = new Set([
+  ...Object.values(fresh.entities.units), ...Object.values(fresh.entities.items), ...Object.values(fresh.entities.structures),
+].map(placed => `${placed.x},${placed.y}`))
+const beside = [[1, 0], [-1, 0], [0, 1], [0, -1]]
+  .map(([dx, dy]) => [start.x + dx, start.y + dy])
+  .find(([x, y]) => x >= 0 && y >= 0 && x < w && y < h
+    && painted.files.terrain.block[y][x] === '0'
+    && !taken.has(`${x},${y}`)
+    && Math.abs(Number(painted.files.terrain.height[y][x]) - Number(painted.files.terrain.height[start.y][start.x])) <= 1)
+assert.ok(beside, 'the spawn has a free tile beside it')
+const spawned = await ask({
+  t: 'edit',
+  map: 'editor-map',
+  ops: [{ op: 'set', path: 'map.spawns', value: [...fresh.map.spawns, { id: 'spawn-2', x: beside[0], y: beside[1] }] }],
+})
+assert.equal(spawned.error, undefined, spawned.error)
+assert.deepEqual(spawned.problems, [])
+assert.equal(spawned.files.map.spawns.length, 2)
+
+const regioned = await ask({
+  t: 'edit',
+  map: 'editor-map',
+  ops: [{ op: 'set', path: 'entities.regions', value: { ...fresh.entities.regions, 'r.test': { rect: [0, 0, 1, 1] } } }],
+})
+assert.equal(regioned.error, undefined, regioned.error)
+assert.deepEqual(regioned.problems, [])
+assert.deepEqual(regioned.files.entities.regions['r.test'].rect, [0, 0, 1, 1])
+
+const ruled = await ask({
+  t: 'edit',
+  map: 'editor-map',
+  ops: [{ op: 'set', path: 'map.rules.win', value: { kind: 'kill', tag: 'boss-1' } }],
+})
+assert.equal(ruled.error, undefined, ruled.error)
+assert.deepEqual(ruled.problems, [])
+assert.equal(ruled.files.map.rules.win.kind, 'kill')
+
+// 6. The page hears about a map that changes on disk, whoever wrote it.
 page.socket.send(JSON.stringify({ t: 'watch', map: 'editor-map' }))
 await new Promise(resolve => setTimeout(resolve, 200))
 const mapFile = join(userMapsDir(), 'editor-map', 'map.json')
@@ -134,12 +196,12 @@ await ask({ t: 'edit', map: 'editor-map', ops: [{ op: 'set', path: 'map.name.zh'
 await page.next(message => message.t === 'changed')
 assert.equal((await ask({ t: 'map', map: 'editor-map' })).files.map.name.zh, '通道上改的')
 
-// 6. The headless run plays the map to the end.
+// 7. The headless run plays the map to the end.
 const played = await ask({ t: 'playtest', map: 'editor-map', maxMinutes: 10 })
 assert.equal(played.error, undefined, played.error)
 assert.equal(played.report.winnable, true)
 
-// 7. Stopping the watch stops the notices.
+// 8. Stopping the watch stops the notices.
 page.socket.send(JSON.stringify({ t: 'unwatch' }))
 await new Promise(resolve => setTimeout(resolve, 200))
 page.inbox.length = 0
