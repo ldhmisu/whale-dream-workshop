@@ -1,4 +1,6 @@
 export { Simulation } from './sim.ts'
+export type { SimOptions } from './sim.ts'
+export { entityKey, snapshotHash } from './hash.ts'
 export { playtest } from './bot.ts'
 export type { PlaytestOptions, PlaytestReport, Stuck } from './bot.ts'
 export {

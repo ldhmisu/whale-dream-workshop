@@ -114,7 +114,8 @@ export class PageChannel {
     this.closeRelay(page)
     const url = typeof raw === 'string' ? parseRoomUrl(raw) : null
     if (url === null) return send({ t: 'relay-closed', reason: 'invalid room address' })
-    const relay = new WebSocket(url, { handshakeTimeout: RELAY_CONNECT_TIMEOUT_MS, maxPayload: 64 * 1024 })
+    // The room sends whole map files when a game starts, so this socket has to carry more than a chat line.
+    const relay = new WebSocket(url, { handshakeTimeout: RELAY_CONNECT_TIMEOUT_MS, maxPayload: 8 * 1024 * 1024 })
     this.relays.set(page, relay)
     const current = (): boolean => this.relays.get(page) === relay
     relay.on('open', () => { if (current()) send({ t: 'relay-open' }) })

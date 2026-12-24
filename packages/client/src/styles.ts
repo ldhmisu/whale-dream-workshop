@@ -73,6 +73,11 @@ export const css = `
 .wdw-progress { height: 3px; margin-top: 10px; border-radius: 2px; overflow: hidden; background: var(--dsw-alias-border-l1); }
 .wdw-progress > span { display: block; height: 100%; background: var(--dsw-alias-brand-primary); transition: width 0.2s; }
 .wdw-maps { margin-bottom: 12px; }
+.wdw-room { margin-top: 12px; }
+.wdw-peers { margin: 10px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; font-size: 13px; }
+.wdw-peers li { display: flex; align-items: baseline; gap: 8px; }
+.wdw-peers li > span { color: var(--dsw-alias-label-secondary); font-size: 12px; }
+.wdw-peers li > span:last-child { margin-left: auto; }
 .wdw-tool { display: flex; flex-direction: column; gap: 8px; font-size: 13px; }
 .wdw-tool-note { margin: 0; color: var(--dsw-alias-label-secondary); font-size: 13px; }
 .wdw-tool-text { margin: 0; padding: 8px 10px; max-height: 240px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; border-radius: 8px; border: 1px solid var(--dsw-alias-border-l1); background: var(--dsw-alias-bg-base); font-size: 13px; }

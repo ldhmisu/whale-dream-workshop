@@ -6,7 +6,7 @@ import 'pixi.js/unsafe-eval' // keeps PixiJS working under a page policy without
 import { Application, Container, Graphics } from 'pixi.js'
 import { NO_DECO, type LoadedMap } from '@wdw/mapkit'
 import { TILE, TICKS_PER_SECOND, type EntityView, type Snapshot } from '@wdw/sim'
-import type { SimHost } from './sim-host.ts'
+import type { GameSim } from './sim-host.ts'
 
 const TILE_PX = 32
 const STEP_MS = 1000 / TICKS_PER_SECOND
@@ -152,7 +152,7 @@ function drawBar(bar: Graphics, hp: number, maxHp: number): void {
 }
 
 /** Start the view inside `host`. Rejects when PixiJS cannot create a renderer. */
-export async function createGameView(host: HTMLElement, map: LoadedMap, sim: SimHost): Promise<GameView> {
+export async function createGameView(host: HTMLElement, map: LoadedMap, sim: GameSim): Promise<GameView> {
   const app = new Application()
   await app.init({
     width: Math.max(1, host.clientWidth),

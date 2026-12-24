@@ -156,7 +156,7 @@ if (!questLog.some(entry => entry.startsWith('q.light done'))) {
 const resumedFrom = Math.floor(first.tick / 3)
 const partial = play(new Simulation(map), resumedFrom)
 const save = partial.save()
-const second = play(new Simulation(map, save), limit)
+const second = play(new Simulation(map, { save }), limit)
 console.log(`run 2 (resumed at tick ${save.tick}): ${second.status} after ${second.tick} ticks`)
 if (second.status !== first.status || second.tick !== first.tick) {
   console.log('FAIL: a resumed save does not replay the same run')

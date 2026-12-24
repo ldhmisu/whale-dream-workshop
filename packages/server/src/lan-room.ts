@@ -1,26 +1,27 @@
 /**
- * The LAN room: a dedicated listener that speaks only the game protocol.
+ * The LAN room listener: a port that speaks only the game protocol.
  *
  * DSH's own web server binds loopback and requires its session cookie, so
  * other machines cannot reach it and must not. This listener is separate,
- * exposes no DSH route, and admits a peer only with the room code.
+ * exposes no DSH route, and admits a peer only with the room code. What an
+ * admitted peer may do is the session's business.
  */
 import { createServer, type Server } from 'node:http'
 import { randomInt, timingSafeEqual } from 'node:crypto'
 import { networkInterfaces } from 'node:os'
 import { WebSocketServer, type WebSocket } from 'ws'
-import { PROTOCOL_VERSION, decode, encode, type LanState, type PeerToRoom, type RoomToPeer } from '@wdw/protocol'
+import { decode, encode, type LanState, type PeerToRoom } from '@wdw/protocol'
+import type { RoomPeer, RoomSession } from './session.ts'
 
 export const ROOM_PATH = '/wdw/room'
 const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
-const MAX_TEXT = 200
 
 export interface LanRoomOptions {
   host: string
   port: number
   maxPeers: number
-  version: string
   onChange: () => void
+  session: RoomSession
 }
 
 function makeCode(): string {
@@ -53,7 +54,6 @@ export class LanRoom {
   private code: string | null = null
   private port: number | null = null
   private error: string | null = null
-  private nextPeer = 1
 
   constructor(private readonly options: LanRoomOptions) {}
 
@@ -63,7 +63,7 @@ export class LanRoom {
       port: this.port,
       code: this.code,
       addresses: this.port === null ? [] : lanAddresses(),
-      peers: this.sockets?.clients.size ?? 0,
+      peers: this.options.session.connected(),
       error: this.error,
     }
   }
@@ -83,7 +83,7 @@ export class LanRoom {
       verifyClient: (info: { req: { url?: string } }, done: (ok: boolean, status?: number, message?: string) => void) => {
         const url = new URL(info.req.url ?? '/', 'http://room')
         if (!sameCode(url.searchParams.get('code'), code)) return done(false, 403, 'wrong room code')
-        if (sockets.clients.size >= this.options.maxPeers) return done(false, 503, 'room is full')
+        if (this.options.session.connected() >= this.options.maxPeers) return done(false, 503, 'room is full')
         done(true)
       },
     })
@@ -119,37 +119,31 @@ export class LanRoom {
   }
 
   private accept(socket: WebSocket): void {
-    const peerId = `p${this.nextPeer++}`
-    const send = (message: RoomToPeer): void => {
-      if (socket.readyState === socket.OPEN) socket.send(encode(message))
+    const peer: RoomPeer = {
+      send: message => {
+        if (socket.readyState === socket.OPEN) socket.send(encode(message))
+      },
+      close: () => { socket.close() },
     }
-    send({ t: 'welcome', v: PROTOCOL_VERSION, peerId, peers: this.sockets?.clients.size ?? 1, serverVersion: this.options.version })
-    this.broadcast({ t: 'peers', peers: this.sockets?.clients.size ?? 1 })
-    this.options.onChange()
+    this.options.session.connect(peer)
     socket.on('message', (data, isBinary) => {
       const message = isBinary ? null : decode<PeerToRoom>(data.toString())
-      if (message === null) return send({ t: 'error', code: 'bad-message', message: 'expected a JSON text frame' })
-      if (message.t === 'ping' && typeof message.id === 'number') return send({ t: 'pong', id: message.id })
-      if (message.t === 'say' && typeof message.text === 'string') {
-        return this.broadcast({ t: 'say', from: peerId, text: message.text.slice(0, MAX_TEXT) })
+      if (message === null) {
+        if (socket.readyState === socket.OPEN) {
+          socket.send(encode({ t: 'error', code: 'bad-message', message: 'expected a JSON text frame' }))
+        }
+        return
       }
-      send({ t: 'error', code: 'unknown-message', message: 'unsupported message type' })
+      this.options.session.message(peer, message)
     })
     socket.on('error', () => {})
     socket.on('close', () => {
-      this.broadcast({ t: 'peers', peers: this.sockets?.clients.size ?? 0 })
+      this.options.session.disconnect(peer)
       this.options.onChange()
     })
   }
 
-  private broadcast(message: RoomToPeer): void {
-    const frame = encode(message)
-    for (const client of this.sockets?.clients ?? []) {
-      if (client.readyState === client.OPEN) client.send(frame)
-    }
-  }
-
-  /** Close every peer and release the port. Resolves once the listener is closed. */
+  /** Close every peer, end the game and release the port. Resolves once the listener is closed. */
   async stop(): Promise<LanState> {
     const server = this.server
     const sockets = this.sockets
@@ -164,6 +158,7 @@ export class LanRoom {
       await new Promise<void>(resolve => server.close(() => resolve()))
       server.closeAllConnections()
     }
+    this.options.session.close()
     this.options.onChange()
     return this.state()
   }

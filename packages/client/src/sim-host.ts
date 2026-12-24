@@ -9,14 +9,18 @@ export interface LogEntry {
   event: SimEvent
 }
 
-export interface SimHost {
+/** What the view and the HUD need from whatever is running a game. */
+export interface GameSim {
   send(command: Command): void
   subscribe(listener: () => void): () => void
-  /** The latest snapshot, or null before the worker has sent one. */
+  /** The latest snapshot, or null before one has arrived. */
   snapshot(): Snapshot | null
   /** The last few events, oldest first; a new array whenever one arrives. */
   log(): readonly LogEntry[]
   failure(): string | null
+}
+
+export interface SimHost extends GameSim {
   save(): Promise<SaveFile>
   /** Start the map again from the beginning, or from a save. */
   restart(save?: SaveFile): void

@@ -37,7 +37,7 @@ scope.onmessage = (event) => {
     if (message.t === 'start') {
       stop()
       queue.length = 0
-      sim = new Simulation(message.map, message.save)
+      sim = new Simulation(message.map, message.save === undefined ? {} : { save: message.save })
       scope.postMessage({ t: 'snapshot', snapshot: sim.snapshot() })
       timer = setInterval(tick, 1000 / TICKS_PER_SECOND)
       return

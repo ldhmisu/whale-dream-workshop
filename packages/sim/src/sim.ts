@@ -2,7 +2,7 @@
  * The deterministic simulation: fixed 20 tick/s, whole-number positions, no
  * randomness and no platform APIs, so the same commands always give the same run.
  */
-import type { Effect, Faction, LoadedMap, PlacedUnit, ResolvedUnitDef, Rule, Stats } from '@wdw/mapkit'
+import { canStep, type Effect, type Faction, type LoadedMap, type PlacedUnit, type ResolvedUnitDef, type Rule, type Stats } from '@wdw/mapkit'
 import {
   CHASE_AGGRO, CHASE_LEASH, GUARD_AGGRO, GUARD_LEASH, PICKUP_RANGE, PPM, TALK_RANGE, TILE, TICKS_PER_SECOND,
 } from './constants.ts'
@@ -13,6 +13,18 @@ import type {
 } from './types.ts'
 
 type Scope = 'self' | 'unit' | 'area'
+
+/** Neighbours in a fixed order, so a party always spreads out the same way. */
+const AROUND: readonly (readonly [number, number])[] = [
+  [0, -1], [1, 0], [0, 1], [-1, 0], [-1, -1], [1, -1], [1, 1], [-1, 1],
+]
+
+export interface SimOptions {
+  /** Resume from a save instead of populating the map. */
+  save?: SaveFile
+  /** One hero def per party member, in seat order; the map's own list by default. */
+  party?: readonly string[]
+}
 
 function tileX(tile: number, w: number): number { return (tile % w) * TILE + TILE / 2 }
 function tileY(tile: number, w: number): number { return Math.floor(tile / w) * TILE + TILE / 2 }
@@ -58,13 +70,13 @@ export class Simulation implements StoryWorld {
   private state: SimStatus = 'playing'
   private events: SimEvent[] = []
 
-  constructor(map: LoadedMap, save?: SaveFile) {
+  constructor(map: LoadedMap, options: SimOptions = {}) {
     this.map = map
     this.grid = { w: map.w, h: map.h, block: new Uint8Array(map.w * map.h), height: map.height }
-    if (save === undefined) this.populate()
-    else this.restore(save)
-    this.story = new Story(this, save?.story)
-    if (save === undefined) this.story.begin()
+    if (options.save === undefined) this.populate(options.party ?? map.heroes)
+    else this.restore(options.save)
+    this.story = new Story(this, options.save?.story)
+    if (options.save === undefined) this.story.begin()
   }
 
   get tick(): number { return this.now }
@@ -180,11 +192,20 @@ export class Simulation implements StoryWorld {
     this.refreshBlocked()
   }
 
-  private populate(): void {
+  private populate(party: readonly string[]): void {
     const { map } = this
-    map.heroes.forEach((def, index) => {
+    // Structures block movement, so the party is spread over the tiles around the
+    // spawn point before anything is placed.
+    this.grid.block.set(map.block)
+    for (const placed of map.placements.structures) {
+      this.grid.block[placed.y * map.w + placed.x] = 1
+    }
+    const taken = new Set<number>()
+    party.forEach((def, index) => {
       const spawn = map.spawns[index % map.spawns.length]!
-      this.spawnUnit(def, 'hero', 'party', spawn.y * map.w + spawn.x, 1, {}, [], null)
+      const tile = this.freeTile(spawn.y * map.w + spawn.x, taken)
+      taken.add(tile)
+      this.spawnUnit(def, 'hero', 'party', tile, 1, {}, [], null)
     })
     for (const placed of map.placements.structures) {
       this.spawnUnit(placed.def, 'structure', map.units[placed.def]!.faction, placed.y * map.w + placed.x, 1, {}, placed.tags, null)
@@ -198,6 +219,31 @@ export class Simulation implements StoryWorld {
       this.spawnItem(placed.def, placed.y * map.w + placed.x, placed.count)
     }
     this.refreshBlocked()
+  }
+
+  /** `tile` itself, or the nearest walkable tile no other party member stands on. */
+  private freeTile(tile: number, taken: Set<number>): number {
+    if (this.grid.block[tile] === 0 && !taken.has(tile)) return tile
+    const queue = [tile]
+    const seen = new Set<number>(queue)
+    const { w, h } = this.map
+    while (queue.length > 0) {
+      const current = queue.shift()!
+      const x = current % w
+      const y = Math.floor(current / w)
+      for (const [dx, dy] of AROUND) {
+        const nx = x + dx
+        const ny = y + dy
+        if (nx < 0 || ny < 0 || nx >= w || ny >= h) continue
+        const next = ny * w + nx
+        if (seen.has(next)) continue
+        seen.add(next)
+        if (!canStep(this.grid, current, next, dx !== 0 && dy !== 0)) continue
+        if (!taken.has(next)) return next
+        queue.push(next)
+      }
+    }
+    return tile
   }
 
   private add(entity: Omit<Entity, 'id'>): Entity {

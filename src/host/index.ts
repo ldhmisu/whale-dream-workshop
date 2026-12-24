@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs'
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import type { Duplex } from 'node:stream'
 import { fileURLToPath } from 'node:url'
-import { LanRoom, PAGE_PATH, PageChannel } from '@wdw/server'
+import { LanRoom, PAGE_PATH, PageChannel, RoomSession } from '@wdw/server'
 import { MapStore, userMapsDir } from './maps.ts'
 import { MapService } from './service.ts'
 import { mapTool, playtestTool, storyTool } from './tools.ts'
@@ -54,15 +54,21 @@ const SKILL_FILE = fileURLToPath(new URL('../skills/wdw-map-design/SKILL.md', im
 export function apply(ctx: HostContext, config: Config): void {
   ctx.effect(() => {
     let channel: PageChannel | undefined
+    const store = new MapStore(MAPS_DIR, userMapsDir())
+    const service = new MapService(store)
+    const session = new RoomSession({
+      version: __WDW_VERSION__,
+      maxPeers: config.maxPeers,
+      source: { read: id => store.read(id), list: () => store.list() },
+      onChange: () => channel?.publish(),
+    })
     const room = new LanRoom({
       host: config.lanHost,
       port: config.lanPort,
       maxPeers: config.maxPeers,
-      version: __WDW_VERSION__,
+      session,
       onChange: () => channel?.publish(),
     })
-    const store = new MapStore(MAPS_DIR, userMapsDir())
-    const service = new MapService(store)
     channel = new PageChannel(room, { read: id => store.read(id), list: () => store.list() })
     const live = channel
 

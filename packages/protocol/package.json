@@ -5,5 +5,5 @@
   "description": "Wire messages shared by the room, the page and the Host relay.",
   "type": "module",
   "exports": { ".": "./src/index.ts" },
-  "dependencies": { "@wdw/mapkit": "workspace:*" }
+  "dependencies": { "@wdw/mapkit": "workspace:*", "@wdw/sim": "workspace:*" }
 }
