@@ -1,9 +1,25 @@
 {
-  "name": "whale-dream-workshop-workspace",
+  "name": "whale-dream-workshop",
   "version": "0.0.1",
   "private": true,
-  "description": "Whale Dream Workshop workspace: mapkit, sim, protocol, server, client and the DSH plugin bundle.",
+  "description": "Whale Dream Workshop: a co-op 2D RPG with AI-made maps, running inside DeepSeek Harness.",
   "type": "module",
+  "main": "lib/index.js",
+  "icon": "./icon.svg",
+  "exports": {
+    ".": "./lib/index.js",
+    "./client": "./client.js",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": ["lib", "client.js", "cordis.patch.yml", "locale/*.json", "icon.svg", "maps", "skills"],
+  "engines": { "dsh": "^0.3.0-rc.4" },
+  "peerDependencies": {
+    "@deepseek-ai/dsh-tools": "^0.3.0-rc.4",
+    "@deepseek-ai/schemastery": "^3.18.1"
+  },
   "scripts": {
     "build": "node scripts/build.mjs",
     "typecheck": "tsc -p tsconfig.json --noEmit",
@@ -15,9 +31,22 @@
     "@types/node": "^22.0.0",
     "@types/ws": "^8.5.0",
     "@wdw/mapkit": "workspace:*",
+    "@wdw/protocol": "workspace:*",
+    "@wdw/server": "workspace:*",
     "@wdw/sim": "workspace:*",
     "esbuild": "^0.28.2",
     "typescript": "^5.6.0",
     "ws": "^8.23.4"
+  },
+  "dsh": {
+    "bundle": { "patch": "./cordis.patch.yml" },
+    "client": {
+      "platform": "web",
+      "inject": [
+        "@deepseek-ai/dsh-client-locale",
+        "@deepseek-ai/dsh-client-ui-layout",
+        "@deepseek-ai/dsh-client-ui-tool"
+      ]
+    }
   }
 }

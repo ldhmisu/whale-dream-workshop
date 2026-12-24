@@ -82,6 +82,6 @@ const terrain = {
   deco: [],
 }
 
-const out = new URL('../packages/plugin/maps/demo-lighthouse/terrain.json', import.meta.url)
+const out = new URL('../maps/demo-lighthouse/terrain.json', import.meta.url)
 writeFileSync(out, `${JSON.stringify(terrain, null, 2)}\n`)
 console.log(`wrote ${out.pathname} (${ground.length} rows x ${W})`)

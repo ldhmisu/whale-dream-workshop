@@ -21,9 +21,9 @@ process.env.DSH_HOME = await mkdtemp(join(tmpdir(), 'wdw-tools-'))
 await build({
   absWorkingDir: root,
   stdin: {
-    contents: "export * from './packages/plugin/src/host/maps.ts'\n"
-      + "export * from './packages/plugin/src/host/service.ts'\n"
-      + "export * from './packages/plugin/src/host/tools.ts'\n",
+    contents: "export * from './src/host/maps.ts'\n"
+      + "export * from './src/host/service.ts'\n"
+      + "export * from './src/host/tools.ts'\n",
     resolveDir: root,
     loader: 'ts',
   },
@@ -46,7 +46,7 @@ await build({
 })
 
 const { MapService, MapStore, mapTool, playtestTool, storyTool, userMapsDir } = await import(pathToFileURL(out).href)
-const service = new MapService(new MapStore(`${root}packages/plugin/maps`, userMapsDir()))
+const service = new MapService(new MapStore(`${root}maps`, userMapsDir()))
 const map = mapTool(service)
 const story = storyTool(service)
 const play = playtestTool(service)

@@ -4,14 +4,14 @@
 import { build } from 'esbuild'
 import { readFile } from 'node:fs/promises'
 
-const pkg = JSON.parse(await readFile(new URL('../packages/plugin/package.json', import.meta.url), 'utf8'))
+const pkg = JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8'))
 const root = new URL('..', import.meta.url).pathname
 const define = { __WDW_VERSION__: JSON.stringify(pkg.version) }
 
 await build({
   absWorkingDir: root,
-  entryPoints: ['packages/plugin/src/host/index.ts'],
-  outfile: 'packages/plugin/lib/index.js',
+  entryPoints: ['src/host/index.ts'],
+  outfile: 'lib/index.js',
   bundle: true,
   platform: 'node',
   format: 'esm',
@@ -40,7 +40,7 @@ const worker = await build({
 await build({
   absWorkingDir: root,
   entryPoints: ['packages/client/src/index.tsx'],
-  outfile: 'packages/plugin/client.js',
+  outfile: 'client.js',
   bundle: true,
   platform: 'browser',
   format: 'cjs',

@@ -17,7 +17,7 @@ const OPTIONAL = {
 }
 
 export async function readMapFiles(mapId) {
-  const root = new URL(`../packages/plugin/maps/${mapId}/`, import.meta.url)
+  const root = new URL(`../maps/${mapId}/`, import.meta.url)
   const read = async (path) => JSON.parse(await readFile(new URL(path, root), 'utf8'))
   const files = {
     map: await read(REQUIRED.map),

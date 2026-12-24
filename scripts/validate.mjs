@@ -12,7 +12,7 @@ import { readMapFiles } from './map-files.mjs'
 
 let failed = false
 
-const ids = (await readdir(new URL('../packages/plugin/maps/', import.meta.url), { withFileTypes: true }))
+const ids = (await readdir(new URL('../maps/', import.meta.url), { withFileTypes: true }))
   .filter(entry => entry.isDirectory())
   .map(entry => entry.name)
   .sort()
