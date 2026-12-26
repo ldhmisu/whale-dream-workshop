@@ -7,7 +7,11 @@ import {
   MAP_ID, tileColor, type Difficulty, type MapBrief, type MapFiles, type PatchOp, type Rect, type ThemeId,
 } from '@wdw/mapkit'
 import type { MapEntry } from '@wdw/protocol'
+import {
+  EntityPanel, defChoices, entityAt, freshId, placementOf, placementPath, type EntityKind, type Selected,
+} from './editor-entity.tsx'
 import { MapProperties } from './editor-props.tsx'
+import { TriggerPanel } from './editor-triggers.tsx'
 import { createEditorView, hex, type EditorTile, type EditorView, type StrokePhase } from './editor-view.ts'
 import { nameOf, type Key, type T } from './i18n.ts'
 import type { HostLink } from './net.ts'
@@ -27,14 +31,26 @@ const DIFFICULTIES: { id: Difficulty; key: Key }[] = [
 ]
 
 type Layer = 'ground' | 'height' | 'block'
-type Tool = Layer | 'spawn' | 'region'
+type Tool = Layer | 'spawn' | 'region' | 'select' | EntityKind
 
-const TOOLS: { id: Tool; key: Key; hint: Key }[] = [
+interface ToolInfo {
+  id: Tool
+  key: Key
+  hint: Key
+  /** The first tool of a group, set apart from the one before it. */
+  gap?: boolean
+}
+
+const TOOLS: ToolInfo[] = [
   { id: 'ground', key: 'toolGround', hint: 'toolHintGround' },
   { id: 'height', key: 'toolHeight', hint: 'toolHintHeight' },
   { id: 'block', key: 'toolBlock', hint: 'toolHintBlock' },
   { id: 'spawn', key: 'toolSpawn', hint: 'toolHintSpawn' },
   { id: 'region', key: 'toolRegion', hint: 'toolHintRegion' },
+  { id: 'select', key: 'toolSelect', hint: 'toolHintSelect', gap: true },
+  { id: 'unit', key: 'toolUnit', hint: 'toolHintUnit' },
+  { id: 'item', key: 'toolItem', hint: 'toolHintItem' },
+  { id: 'structure', key: 'toolStructure', hint: 'toolHintStructure' },
 ]
 
 const LEVELS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
@@ -43,6 +59,7 @@ const LEVELS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
 type Stroke =
   | { kind: 'paint'; base: MapFiles; layer: Layer; value: string; rows: Map<number, string> }
   | { kind: 'region'; from: EditorTile }
+  | { kind: 'move'; target: Selected }
 
 export interface EditorPanelProps {
   t: T
@@ -73,6 +90,8 @@ export function EditorPanel({ t, link, play }: EditorPanelProps): React.ReactEle
   const [blocked, setBlocked] = React.useState(true)
   const [spawnId, setSpawnId] = React.useState('')
   const [regionId, setRegionId] = React.useState('')
+  const [selected, setSelected] = React.useState<Selected | null>(null)
+  const [defPick, setDefPick] = React.useState('')
   const canvas = React.useRef<HTMLCanvasElement>(null)
   const view = React.useRef<EditorView | null>(null)
   const stroke = React.useRef<Stroke | null>(null)
@@ -104,6 +123,7 @@ export function EditorPanel({ t, link, play }: EditorPanelProps): React.ReactEle
       return
     }
     let live = true
+    setSelected(null)
     const load = async (): Promise<void> => {
       const started = version.current
       try {
@@ -139,6 +159,14 @@ export function EditorPanel({ t, link, play }: EditorPanelProps): React.ReactEle
   }, [])
 
   React.useEffect(() => { view.current?.draw(files) }, [files])
+
+  const selectedAt = React.useMemo(() => {
+    if (files === null || selected === null) return null
+    const placed = placementOf(files, selected)
+    return placed === null ? null : { x: placed.x, y: placed.y }
+  }, [files, selected])
+
+  React.useEffect(() => { view.current?.setMark(selectedAt) }, [selectedAt])
 
   /** Send one patch, after every patch sent before it. */
   const save = React.useCallback((ops: PatchOp[]): Promise<void> => {
@@ -177,6 +205,10 @@ export function EditorPanel({ t, link, play }: EditorPanelProps): React.ReactEle
   const currentSpawn = spawns.some(spawn => spawn.id === spawnId) ? spawnId : spawns[0]?.id ?? ''
   const regions = files?.entities?.regions ?? {}
   const currentRegion = regionId in regions ? regionId : Object.keys(regions).sort()[0] ?? ''
+  /** The placement tool in hand, if the tool puts entities down rather than painting. */
+  const placing: EntityKind | null = tool === 'unit' || tool === 'item' || tool === 'structure' ? tool : null
+  const choices = files === null || placing === null ? [] : defChoices(files, placing)
+  const currentDef = choices.some(choice => choice.id === defPick) ? defPick : choices[0]?.id ?? ''
 
   const paintAt = (at: EditorTile): void => {
     const current = stroke.current
@@ -198,9 +230,31 @@ export function EditorPanel({ t, link, play }: EditorPanelProps): React.ReactEle
   }
 
   const handleStroke = (phase: StrokePhase, at: EditorTile | null): void => {
-    if (readOnly || files === null) return
+    if (files === null) return
     if (phase === 'start') {
+      // A press that starts nothing must not leave the stroke before it waiting for its release.
+      stroke.current = null
+      view.current?.setDraft(null)
       if (editing.current || at === null) return
+      if (tool === 'select') {
+        const hit = entityAt(files, at.x, at.y)
+        setSelected(hit)
+        if (hit !== null && !readOnly) stroke.current = { kind: 'move', target: hit }
+        return
+      }
+      if (readOnly) return
+      if (tool === 'unit' || tool === 'item' || tool === 'structure') {
+        const hit = entityAt(files, at.x, at.y)
+        if (hit !== null) {
+          setSelected(hit)
+          return
+        }
+        if (currentDef === '') return
+        const id = freshId(files, tool)
+        void save([{ op: 'set', path: placementPath(tool, id), value: { def: currentDef, x: at.x, y: at.y } }])
+        setSelected({ kind: tool, id })
+        return
+      }
       if (tool === 'spawn') {
         if (currentSpawn === '') return
         const moved = spawns.map(spawn => (spawn.id === currentSpawn ? { ...spawn, x: at.x, y: at.y } : spawn))
@@ -235,6 +289,22 @@ export function EditorPanel({ t, link, play }: EditorPanelProps): React.ReactEle
         Math.max(current.from.x, at.x), Math.max(current.from.y, at.y),
       ]
       void save([{ op: 'set', path: 'entities.regions', value: { ...regions, [currentRegion]: { rect } } }])
+      return
+    }
+    if (current.kind === 'move') {
+      if (phase === 'move') {
+        if (at !== null) view.current?.setMark(at)
+        return
+      }
+      stroke.current = null
+      const placed = placementOf(files, current.target)
+      view.current?.setMark(placed === null ? null : { x: placed.x, y: placed.y })
+      if (at === null || placed === null || (at.x === placed.x && at.y === placed.y)) return
+      const path = placementPath(current.target.kind, current.target.id)
+      void save([
+        { op: 'set', path: `${path}.x`, value: at.x },
+        { op: 'set', path: `${path}.y`, value: at.y },
+      ])
       return
     }
     if (phase === 'move') {
@@ -278,7 +348,8 @@ export function EditorPanel({ t, link, play }: EditorPanelProps): React.ReactEle
   const active = TOOLS.find(item => item.id === tool) ?? TOOLS[0]
   const toolHint = tool === 'spawn' && currentSpawn === '' ? t('toolPickSpawn')
     : tool === 'region' && currentRegion === '' ? t('toolPickRegion')
-      : t(active.hint)
+      : placing !== null && currentDef === '' ? t('toolNoDefs')
+        : t(active.hint)
   const hoverText = React.useMemo(() => {
     if (files === null || hover === null) return t('editorHoverHint')
     const tile = files.terrain.legend[files.terrain.ground[hover.y]?.[hover.x] ?? ''] ?? '?'
@@ -368,16 +439,33 @@ export function EditorPanel({ t, link, play }: EditorPanelProps): React.ReactEle
                     <button
                       key={item.id}
                       type="button"
-                      className="wdw-button"
+                      className={item.gap === true ? 'wdw-button wdw-tool-gap' : 'wdw-button'}
                       data-kind={tool === item.id ? 'primary' : undefined}
                       aria-pressed={tool === item.id}
-                      disabled={readOnly}
+                      disabled={readOnly && item.id !== 'select'}
                       onClick={() => setTool(item.id)}
                     >
                       {t(item.key)}
                     </button>
                   ))}
                 </div>
+                {placing !== null && choices.length > 0 && (
+                  <div className="wdw-palette">
+                    {choices.map(choice => (
+                      <button
+                        key={choice.id}
+                        type="button"
+                        className="wdw-swatch"
+                        aria-pressed={choice.id === currentDef}
+                        disabled={readOnly}
+                        onClick={() => setDefPick(choice.id)}
+                      >
+                        <span className="wdw-swatch-color" style={{ background: choice.color }} />
+                        {choice.label}
+                      </button>
+                    ))}
+                  </div>
+                )}
                 {tool === 'ground' && (
                   <div className="wdw-palette">
                     {palette.map(item => (
@@ -449,6 +537,16 @@ export function EditorPanel({ t, link, play }: EditorPanelProps): React.ReactEle
               : <p className="wdw-muted">{t('editorValid')}</p>)}
           </section>
           {id !== null && files !== null && (
+            <EntityPanel
+              t={t}
+              files={files}
+              readOnly={readOnly}
+              save={ops => { void save(ops) }}
+              selected={selected}
+              onClose={() => setSelected(null)}
+            />
+          )}
+          {id !== null && files !== null && (
             <MapProperties
               t={t}
               files={files}
@@ -458,6 +556,14 @@ export function EditorPanel({ t, link, play }: EditorPanelProps): React.ReactEle
               onSpawn={setSpawnId}
               regionId={currentRegion}
               onRegion={setRegionId}
+            />
+          )}
+          {id !== null && files !== null && (
+            <TriggerPanel
+              t={t}
+              files={files}
+              readOnly={readOnly}
+              save={ops => { void save(ops) }}
             />
           )}
         </div>

@@ -23,6 +23,15 @@ const COLORS = {
   hover: '#ffffff',
 }
 
+/** What a palette swatch shows for each kind of thing on the map. */
+export const MARK_COLORS = {
+  party: COLORS.party,
+  hostile: COLORS.hostile,
+  neutral: COLORS.neutral,
+  structure: COLORS.structure,
+  item: COLORS.item,
+} as const
+
 export interface EditorTile {
   x: number
   y: number
@@ -42,6 +51,8 @@ export interface EditorView {
   draw(files: MapFiles | null): void
   /** Outline a rectangle of tiles, for a region that is being dragged out. */
   setDraft(rect: Rect | null): void
+  /** Outline one tile, for the entity that is selected. */
+  setMark(tile: EditorTile | null): void
   destroy(): void
 }
 
@@ -72,6 +83,7 @@ export function createEditorView(canvas: HTMLCanvasElement, options: EditorViewO
   let fitted = -1
   let hovered: EditorTile | null = null
   let draft: Rect | null = null
+  let mark: EditorTile | null = null
   let stroking = false
 
   const fit = (): void => {
@@ -238,6 +250,12 @@ export function createEditorView(canvas: HTMLCanvasElement, options: EditorViewO
       )
       context.setLineDash([])
     }
+
+    if (mark !== null) {
+      context.strokeStyle = COLORS.hover
+      context.lineWidth = 2
+      context.strokeRect(mark.x * tile - 1, mark.y * tile - 1, tile + 2, tile + 2)
+    }
   }
 
   const draw = (next: MapFiles | null): void => {
@@ -317,6 +335,10 @@ export function createEditorView(canvas: HTMLCanvasElement, options: EditorViewO
     draw,
     setDraft: (rect: Rect | null): void => {
       draft = rect
+      paint()
+    },
+    setMark: (next: EditorTile | null): void => {
+      mark = next
       paint()
     },
     destroy: () => {

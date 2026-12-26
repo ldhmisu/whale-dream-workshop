@@ -21,7 +21,8 @@ await build({
     contents: "export * from './packages/server/src/index.ts'\n"
       + "export * from './packages/protocol/src/index.ts'\n"
       + "export * from './src/host/maps.ts'\n"
-      + "export * from './src/host/service.ts'\n",
+      + "export * from './src/host/service.ts'\n"
+      + "export { reachableFrom } from './packages/mapkit/src/index.ts'\n",
     resolveDir: root,
     loader: 'ts',
   },
@@ -33,7 +34,7 @@ await build({
   logLevel: 'silent',
 })
 
-const { LanRoom, PageChannel, RoomSession, PAGE_PATH, MapService, MapStore, pageEditor, userMapsDir } = await import(pathToFileURL(out).href)
+const { LanRoom, PageChannel, RoomSession, PAGE_PATH, MapService, MapStore, pageEditor, userMapsDir, reachableFrom } = await import(pathToFileURL(out).href)
 const { WebSocket } = await import('ws')
 
 const store = new MapStore(`${root}maps`, userMapsDir())
@@ -184,7 +185,262 @@ assert.equal(ruled.error, undefined, ruled.error)
 assert.deepEqual(ruled.problems, [])
 assert.equal(ruled.files.map.rules.win.kind, 'kill')
 
-// 6. The page hears about a map that changes on disk, whoever wrote it.
+// 6. Placing, moving and tuning entities: the paths the entity panel sends.
+/** Tags a trigger removes, so their structures do not count as walls, as the validator judges it. */
+const removedTags = files => new Set((files.triggers?.triggers ?? [])
+  .flatMap(trigger => trigger.actions.filter(action => action.kind === 'remove').map(action => action.tag)))
+
+const gridOf = (files, extra) => {
+  const { w, h } = files.map.size
+  const block = Uint8Array.from([...files.terrain.block].flatMap(row => [...row].map(char => (char === '1' ? 1 : 0))))
+  const height = Uint8Array.from([...files.terrain.height].flatMap(row => [...row].map(Number)))
+  const removed = removedTags(files)
+  for (const structure of Object.values(files.entities.structures)) {
+    if (structure.tag?.some(tag => removed.has(tag))) continue
+    block[structure.y * w + structure.x] = 1
+  }
+  if (extra !== undefined) block[extra.y * w + extra.x] = 1
+  return { w, h, block, height }
+}
+
+const reachOf = (files, extra) => {
+  const { w } = files.map.size
+  const first = files.map.spawns[0]
+  return reachableFrom(gridOf(files, extra), first.y * w + first.x)
+}
+
+const touchesAt = (seen, x, y, w, h) => {
+  for (let dy = -1; dy <= 1; dy++) {
+    for (let dx = -1; dx <= 1; dx++) {
+      const nx = x + dx
+      const ny = y + dy
+      if (nx < 0 || ny < 0 || nx >= w || ny >= h) continue
+      if (seen[ny * w + nx] === 1) return true
+    }
+  }
+  return false
+}
+
+/** Whether a structure standing here walls nothing off. */
+const keepsReachable = (files, at) => {
+  const { w, h } = files.map.size
+  const seen = reachOf(files, at)
+  for (const spawn of files.map.spawns) if (seen[spawn.y * w + spawn.x] !== 1) return false
+  for (const unit of Object.values(files.entities.units)) if (!touchesAt(seen, unit.x, unit.y, w, h)) return false
+  for (const item of Object.values(files.entities.items)) if (!touchesAt(seen, item.x, item.y, w, h)) return false
+  for (const region of Object.values(files.entities.regions)) {
+    const [x0, y0, x1, y1] = region.rect
+    let hit = false
+    for (let y = y0; y <= y1 && !hit; y++) {
+      for (let x = x0; x <= x1; x++) if (seen[y * w + x] === 1) { hit = true; break }
+    }
+    if (!hit) return false
+  }
+  return true
+}
+
+/** Open floor the party can walk to and nothing stands on yet. */
+const freeSpots = files => {
+  const { w, h } = files.map.size
+  const seen = reachOf(files)
+  const occupied = new Set([
+    ...files.map.spawns, ...Object.values(files.entities.units),
+    ...Object.values(files.entities.items), ...Object.values(files.entities.structures),
+  ].map(entry => entry.y * w + entry.x))
+  const spots = []
+  for (let y = 1; y < h - 1; y++) {
+    for (let x = 1; x < w - 1; x++) {
+      if (seen[y * w + x] !== 1 || occupied.has(y * w + x)) continue
+      let clear = true
+      for (let dy = -1; dy <= 1 && clear; dy++) {
+        for (let dx = -1; dx <= 1; dx++) {
+          if (dx === 0 && dy === 0) continue
+          if (files.terrain.block[y + dy][x + dx] === '1') { clear = false; break }
+        }
+      }
+      if (clear) spots.push([x, y])
+    }
+  }
+  return spots
+}
+
+const before = (await ask({ t: 'map', map: 'editor-map' })).files
+const [unitAt, itemAt] = freeSpots(before)
+assert.ok(unitAt && itemAt, 'the scaffold has open floor to build on')
+const added = await ask({
+  t: 'edit',
+  map: 'editor-map',
+  ops: [
+    { op: 'set', path: 'entities.units."u.new-1"', value: { def: 'unit.apprentice', x: unitAt[0], y: unitAt[1] } },
+    { op: 'set', path: 'entities.items."i.new-1"', value: { def: 'item.potion', x: itemAt[0], y: itemAt[1], count: 2 } },
+  ],
+})
+assert.equal(added.error, undefined, added.error)
+assert.deepEqual(added.problems, [])
+assert.equal(added.files.entities.units['u.new-1'].def, 'unit.apprentice')
+assert.equal(added.files.entities.items['i.new-1'].count, 2)
+
+const after = (await ask({ t: 'map', map: 'editor-map' })).files
+const gateAt = freeSpots(after).find(([x, y]) => keepsReachable(after, { x, y }))
+assert.ok(gateAt, 'there is a tile where a gate walls nothing off')
+const gated = await ask({
+  t: 'edit',
+  map: 'editor-map',
+  ops: [{ op: 'set', path: 'entities.structures."s.new-1"', value: { def: 'struct.gate', x: gateAt[0], y: gateAt[1] } }],
+})
+assert.equal(gated.error, undefined, gated.error)
+assert.deepEqual(gated.problems, [])
+assert.equal(gated.files.entities.structures['s.new-1'].def, 'struct.gate')
+
+const moveTo = freeSpots(gated.files).find(([x, y]) => x !== unitAt[0] || y !== unitAt[1])
+const tuned = await ask({
+  t: 'edit',
+  map: 'editor-map',
+  ops: [
+    { op: 'set', path: 'entities.units."u.new-1".x', value: moveTo[0] },
+    { op: 'set', path: 'entities.units."u.new-1".y', value: moveTo[1] },
+    { op: 'set', path: 'entities.units."u.new-1".level', value: 3 },
+    { op: 'set', path: 'entities.units."u.new-1".mods', value: { hp: 40 } },
+    { op: 'set', path: 'entities.units."u.new-1".tag', value: ['guide-2'] },
+    { op: 'set', path: 'entities.units."u.new-1".facing', value: 'n' },
+    { op: 'set', path: 'entities.units."u.new-1".dialogue', value: 'd.intro' },
+    { op: 'set', path: 'entities.units."u.new-1".dormant', value: true },
+    { op: 'set', path: 'defs.units."unit.apprentice".stats.hp', value: 70 },
+    { op: 'set', path: 'defs.items."item.blade".equip.atk', value: 6 },
+  ],
+})
+assert.equal(tuned.error, undefined, tuned.error)
+assert.deepEqual(tuned.problems, [])
+const tunedUnit = tuned.files.entities.units['u.new-1']
+assert.deepEqual([tunedUnit.x, tunedUnit.y], moveTo)
+assert.equal(tunedUnit.level, 3)
+assert.equal(tunedUnit.mods.hp, 40)
+assert.deepEqual(tunedUnit.tag, ['guide-2'])
+assert.equal(tunedUnit.dormant, true)
+assert.equal(tuned.files.defs.units['unit.apprentice'].stats.hp, 70)
+assert.equal(tuned.files.defs.items['item.blade'].equip.atk, 6)
+
+// Removing what is not there fails, and leaves the files alone.
+const missing = await ask({ t: 'edit', map: 'editor-map', ops: [{ op: 'remove', path: 'entities.units."u.new-1".mods.def' }] })
+assert.equal(missing.files, undefined)
+assert.ok(missing.error.length > 0)
+
+// A unit on a wall is a problem the panel shows, not a patch that is refused.
+const walledAt = []
+for (let y = 0; y < tuned.files.map.size.h && walledAt.length === 0; y++) {
+  for (let x = 0; x < tuned.files.map.size.w; x++) {
+    if (tuned.files.terrain.block[y][x] === '1') { walledAt.push([x, y]); break }
+  }
+}
+const walled = await ask({
+  t: 'edit',
+  map: 'editor-map',
+  ops: [{ op: 'set', path: 'entities.units."u.new-2"', value: { def: 'unit.slime', x: walledAt[0][0], y: walledAt[0][1] } }],
+})
+assert.equal(walled.error, undefined, walled.error)
+assert.ok(walled.problems.some(problem => /cannot stand on/.test(problem)), walled.problems.join('; '))
+const healed = await ask({ t: 'edit', map: 'editor-map', ops: [{ op: 'remove', path: 'entities.units."u.new-2"' }] })
+assert.equal(healed.error, undefined, healed.error)
+assert.deepEqual(healed.problems, [])
+
+const dropped = await ask({ t: 'edit', map: 'editor-map', ops: [{ op: 'remove', path: 'entities.items."i.new-1"' }] })
+assert.equal(dropped.error, undefined, dropped.error)
+assert.deepEqual(dropped.problems, [])
+assert.equal(dropped.files.entities.items['i.new-1'], undefined)
+
+// 7. The trigger form's paths: append a trigger, then edit its id, event, conditions and actions.
+const story = (await ask({ t: 'map', map: 'editor-map' })).files
+const triggerAt = story.triggers.triggers.length
+const appended = await ask({
+  t: 'edit',
+  map: 'editor-map',
+  ops: [{
+    op: 'set',
+    path: `triggers.triggers.${triggerAt}`,
+    value: { id: 't.new-1', event: { kind: 'start' }, actions: [{ kind: 'flag', flag: '', value: true }] },
+  }],
+})
+assert.equal(appended.error, undefined, appended.error)
+assert.equal(appended.files.triggers.triggers.length, triggerAt + 1)
+assert.ok(appended.problems.some(problem => /sets a flag without a name/.test(problem)), appended.problems.join('; '))
+
+const filled = await ask({
+  t: 'edit',
+  map: 'editor-map',
+  ops: [
+    { op: 'set', path: `triggers.triggers.${triggerAt}.id`, value: 't.met' },
+    { op: 'set', path: `triggers.triggers.${triggerAt}.event`, value: { kind: 'kill', tag: 'a0-guard' } },
+    { op: 'set', path: `triggers.triggers.${triggerAt}.actions.0`, value: { kind: 'flag', flag: 'met', value: true } },
+    { op: 'set', path: `triggers.triggers.${triggerAt}.when`, value: [{ kind: 'flag', flag: 'met' }] },
+  ],
+})
+assert.equal(filled.error, undefined, filled.error)
+assert.deepEqual(filled.problems, [])
+assert.equal(filled.files.triggers.triggers[triggerAt].id, 't.met')
+assert.equal(filled.files.triggers.triggers[triggerAt].event.tag, 'a0-guard')
+
+const grown = await ask({
+  t: 'edit',
+  map: 'editor-map',
+  ops: [
+    { op: 'set', path: `triggers.triggers.${triggerAt}.when.1`, value: { kind: 'dead', tag: 'boss-1' } },
+    { op: 'set', path: `triggers.triggers.${triggerAt}.actions.1`, value: { kind: 'give', item: 'item.potion', count: 2 } },
+  ],
+})
+assert.equal(grown.error, undefined, grown.error)
+assert.deepEqual(grown.problems, [])
+assert.equal(grown.files.triggers.triggers[triggerAt].when.length, 2)
+assert.equal(grown.files.triggers.triggers[triggerAt].actions[1].count, 2)
+
+const thinned = await ask({
+  t: 'edit',
+  map: 'editor-map',
+  ops: [
+    { op: 'remove', path: `triggers.triggers.${triggerAt}.when.0` },
+    { op: 'remove', path: `triggers.triggers.${triggerAt}.actions.1` },
+  ],
+})
+assert.equal(thinned.error, undefined, thinned.error)
+assert.deepEqual(thinned.problems, [])
+assert.equal(thinned.files.triggers.triggers[triggerAt].when.length, 1)
+assert.equal(thinned.files.triggers.triggers[triggerAt].actions.length, 1)
+
+const bare = await ask({
+  t: 'edit',
+  map: 'editor-map',
+  ops: [{ op: 'remove', path: `triggers.triggers.${triggerAt}.when` }],
+})
+assert.equal(bare.error, undefined, bare.error)
+assert.deepEqual(bare.problems, [])
+assert.equal(bare.files.triggers.triggers[triggerAt].when, undefined)
+
+// A trigger that can wake itself is a problem the panel shows, not a patch that is refused.
+const looped = await ask({
+  t: 'edit',
+  map: 'editor-map',
+  ops: [{
+    op: 'set',
+    path: `triggers.triggers.${triggerAt}`,
+    value: {
+      id: 't.loop',
+      event: { kind: 'quest', quest: 'q.area-0', state: 'active' },
+      actions: [{ kind: 'quest', quest: 'q.area-0', state: 'active' }],
+    },
+  }],
+})
+assert.equal(looped.error, undefined, looped.error)
+assert.ok(looped.problems.some(problem => /can loop forever/.test(problem)), looped.problems.join('; '))
+
+const untriggered = await ask({
+  t: 'edit',
+  map: 'editor-map',
+  ops: [{ op: 'remove', path: `triggers.triggers.${triggerAt}` }],
+})
+assert.equal(untriggered.error, undefined, untriggered.error)
+assert.deepEqual(untriggered.problems, [])
+assert.equal(untriggered.files.triggers.triggers.length, triggerAt)
+
+// 8. The page hears about a map that changes on disk, whoever wrote it.
 page.socket.send(JSON.stringify({ t: 'watch', map: 'editor-map' }))
 await new Promise(resolve => setTimeout(resolve, 200))
 const mapFile = join(userMapsDir(), 'editor-map', 'map.json')
@@ -196,12 +452,12 @@ await ask({ t: 'edit', map: 'editor-map', ops: [{ op: 'set', path: 'map.name.zh'
 await page.next(message => message.t === 'changed')
 assert.equal((await ask({ t: 'map', map: 'editor-map' })).files.map.name.zh, '通道上改的')
 
-// 7. The headless run plays the map to the end.
+// 9. The headless run plays the map to the end.
 const played = await ask({ t: 'playtest', map: 'editor-map', maxMinutes: 10 })
 assert.equal(played.error, undefined, played.error)
 assert.equal(played.report.winnable, true)
 
-// 8. Stopping the watch stops the notices.
+// 10. Stopping the watch stops the notices.
 page.socket.send(JSON.stringify({ t: 'unwatch' }))
 await new Promise(resolve => setTimeout(resolve, 200))
 page.inbox.length = 0

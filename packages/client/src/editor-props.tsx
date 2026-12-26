@@ -4,6 +4,7 @@
  */
 import * as React from 'react'
 import type { MapFiles, PatchOp, Rect, Rule } from '@wdw/mapkit'
+import { NumberField, TextField } from './editor-fields.tsx'
 import type { Key, T } from './i18n.ts'
 
 export interface MapPropertiesProps {
@@ -29,59 +30,6 @@ const RULE_KINDS: { id: Rule['kind']; key: Key }[] = [
 
 const REGION_ID = /^[A-Za-z0-9._-]+$/
 const UNSAFE_KEYS = new Set(['__proto__', 'constructor', 'prototype'])
-
-interface TextFieldProps {
-  label: string
-  value: string
-  onCommit: (value: string) => void
-  className?: string
-}
-
-/** A text input that sends its value when the field is left, not on every key. */
-function TextField({ label, value, onCommit, className }: TextFieldProps): React.ReactElement {
-  const [draft, setDraft] = React.useState(value)
-  React.useEffect(() => { setDraft(value) }, [value])
-  return (
-    <label className={className === undefined ? 'wdw-field' : `wdw-field ${className}`}>
-      {label}
-      <input
-        className="wdw-input"
-        value={draft}
-        onChange={event => setDraft(event.target.value)}
-        onBlur={() => { if (draft !== value) onCommit(draft) }}
-        onKeyDown={event => { if (event.key === 'Enter') event.currentTarget.blur() }}
-      />
-    </label>
-  )
-}
-
-interface NumberFieldProps {
-  label: string
-  value: number
-  onCommit: (value: number) => void
-}
-
-function NumberField({ label, value, onCommit }: NumberFieldProps): React.ReactElement {
-  const [draft, setDraft] = React.useState(String(value))
-  React.useEffect(() => { setDraft(String(value)) }, [value])
-  return (
-    <label className="wdw-field wdw-prop-number">
-      {label}
-      <input
-        className="wdw-input"
-        inputMode="numeric"
-        value={draft}
-        onChange={event => setDraft(event.target.value)}
-        onBlur={() => {
-          const next = Number(draft)
-          if (draft.trim() !== '' && Number.isInteger(next) && next !== value) onCommit(next)
-          else setDraft(String(value))
-        }}
-        onKeyDown={event => { if (event.key === 'Enter') event.currentTarget.blur() }}
-      />
-    </label>
-  )
-}
 
 /** The same rule in another shape, keeping what it already said. */
 function ruleOf(kind: Rule['kind'], previous: Rule): Rule {
