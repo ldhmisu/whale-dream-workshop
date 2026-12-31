@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="Lighthouse Apprentice">
+<title>灯塔学徒 / Lighthouse Apprentice</title>
+<defs>
+<filter id="npc-apprentice-grain" x="-4%" y="-4%" width="108%" height="108%">
+<feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="11" result="n"/>
+<feColorMatrix in="n" type="matrix" values="0 0 0 0 0.11 0 0 0 0 0.11 0 0 0 0 0.14 0 0 0 0.2 0" result="g"/>
+<feComposite in="g" in2="SourceGraphic" operator="in" result="gc"/>
+<feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="gc"/></feMerge>
+</filter>
+<linearGradient id="a-cape" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" style="stop-color:var(--wdw-c2,#5CC9C4)"/>
+<stop offset="1" style="stop-color:var(--wdw-c1,#3E8F7C)"/>
+</linearGradient>
+</defs>
+<g filter="url(#npc-apprentice-grain)">
+<ellipse cx="64" cy="114" rx="22" ry="6" style="fill:var(--wdw-ink,#1B1B22)" opacity="0.18"/>
+<path d="M48 80h32l10 32H38z" fill="url(#a-cape)" style="stroke:var(--wdw-ink,#1B1B22);stroke-width:3;stroke-linejoin:round;stroke-linecap:round"/>
+<path d="M38 62C34 34 50 24 64 24s30 10 26 38c-6 8-16 12-26 12s-20-4-26-12z" fill="url(#a-cape)" style="stroke:var(--wdw-ink,#1B1B22);stroke-width:3;stroke-linejoin:round;stroke-linecap:round"/>
+<circle cx="64" cy="60" r="18" style="fill:var(--wdw-skin,#FBE9D7);stroke:var(--wdw-ink,#1B1B22);stroke-width:3;stroke-linejoin:round;stroke-linecap:round"/>
+<circle cx="56" cy="62" r="5.6" style="fill:var(--wdw-ivory,#F4F1E6);stroke:var(--wdw-c3,#E2A63C);stroke-width:2.2"/>
+<circle cx="72" cy="62" r="5.6" style="fill:var(--wdw-ivory,#F4F1E6);stroke:var(--wdw-c3,#E2A63C);stroke-width:2.2"/>
+<path d="M61.6 62h4.8" style="stroke:var(--wdw-c3,#E2A63C);stroke-width:2.2" fill="none"/>
+<ellipse cx="56" cy="62" rx="2.2" ry="2.8" style="fill:var(--wdw-ink,#1B1B22)"/>
+<ellipse cx="72" cy="62" rx="2.2" ry="2.8" style="fill:var(--wdw-ink,#1B1B22)"/>
+<path d="M61 71q3 2.4 6 0" style="fill:none;stroke:var(--wdw-ink,#1B1B22);stroke-width:2;stroke-linecap:round"/>
+<rect x="52" y="84" width="24" height="17" rx="2" style="fill:var(--wdw-c4,#F4F1E6);stroke:var(--wdw-ink,#1B1B22);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round"/>
+<path d="M64 84v17" style="stroke:var(--wdw-ink,#1B1B22);stroke-width:2"/>
+<rect x="60" y="89" width="8" height="6" rx="1" style="fill:var(--wdw-c3,#E2A63C)"/>
+<path d="M94 112V88" style="stroke:var(--wdw-ink,#1B1B22);stroke-width:4;stroke-linecap:round"/>
+<path d="M94 78l7 10-7 10-7-10z" style="fill:var(--wdw-lamp,#FFF2B0);stroke:var(--wdw-ink,#1B1B22);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round"/>
+</g>
+</svg>

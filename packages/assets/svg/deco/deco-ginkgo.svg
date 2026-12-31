@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 128" width="96" height="128" role="img" aria-label="Ginkgo">
+<title>银杏 / Ginkgo</title>
+<defs>
+<filter id="deco-ginkgo-grain" x="-4%" y="-4%" width="108%" height="108%">
+<feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="11" result="n"/>
+<feColorMatrix in="n" type="matrix" values="0 0 0 0 0.11 0 0 0 0 0.11 0 0 0 0 0.14 0 0 0 0.2 0" result="g"/>
+<feComposite in="g" in2="SourceGraphic" operator="in" result="gc"/>
+<feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="gc"/></feMerge>
+</filter>
+<linearGradient id="dg-leaf" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" style="stop-color:var(--wdw-pale,#F6D97A)"/>
+<stop offset="1" style="stop-color:var(--wdw-gold,#E2A63C)"/>
+</linearGradient>
+</defs>
+<g filter="url(#deco-ginkgo-grain)">
+<ellipse cx="48" cy="122" rx="24" ry="6" style="fill:var(--wdw-ink,#1B1B22)" opacity="0.18"/>
+<path d="M48 122V74" style="stroke:var(--wdw-ink,#1B1B22);stroke-width:6;stroke-linecap:round" fill="none"/>
+<path d="M48 94L30 76M48 88l18-14" style="stroke:var(--wdw-ink,#1B1B22);stroke-width:4.5;stroke-linecap:round" fill="none"/>
+<ellipse cx="48" cy="46" rx="34" ry="26" fill="url(#dg-leaf)" style="stroke:var(--wdw-ink,#1B1B22);stroke-width:3;stroke-linejoin:round;stroke-linecap:round"/>
+<path transform="translate(18.5 42.2) rotate(-80)" d="M0 0L-11-15a16 16 0 0 1 22 0z" fill="url(#dg-leaf)" style="stroke:var(--wdw-ink,#1B1B22);stroke-width:2;stroke-linejoin:round;stroke-linecap:round"/>
+<path transform="translate(25.0 31.9) rotate(-50)" d="M0 0L-11-15a16 16 0 0 1 22 0z" fill="url(#dg-leaf)" style="stroke:var(--wdw-ink,#1B1B22);stroke-width:2;stroke-linejoin:round;stroke-linecap:round"/>
+<path transform="translate(37.7 25.3) rotate(-20)" d="M0 0L-11-15a16 16 0 0 1 22 0z" fill="url(#dg-leaf)" style="stroke:var(--wdw-ink,#1B1B22);stroke-width:2;stroke-linejoin:round;stroke-linecap:round"/>
+<path transform="translate(53.2 24.3) rotate(10)" d="M0 0L-11-15a16 16 0 0 1 22 0z" fill="url(#dg-leaf)" style="stroke:var(--wdw-ink,#1B1B22);stroke-width:2;stroke-linejoin:round;stroke-linecap:round"/>
+<path transform="translate(67.3 29.1) rotate(40)" d="M0 0L-11-15a16 16 0 0 1 22 0z" fill="url(#dg-leaf)" style="stroke:var(--wdw-ink,#1B1B22);stroke-width:2;stroke-linejoin:round;stroke-linecap:round"/>
+<path transform="translate(76.2 38.5) rotate(70)" d="M0 0L-11-15a16 16 0 0 1 22 0z" fill="url(#dg-leaf)" style="stroke:var(--wdw-ink,#1B1B22);stroke-width:2;stroke-linejoin:round;stroke-linecap:round"/>
+<path transform="translate(77.0 51.7) rotate(105)" d="M0 0L-11-15a16 16 0 0 1 22 0z" fill="url(#dg-leaf)" style="stroke:var(--wdw-ink,#1B1B22);stroke-width:2;stroke-linejoin:round;stroke-linecap:round"/>
+<path transform="translate(71.0 60.1) rotate(130)" d="M0 0L-11-15a16 16 0 0 1 22 0z" fill="url(#dg-leaf)" style="stroke:var(--wdw-ink,#1B1B22);stroke-width:2;stroke-linejoin:round;stroke-linecap:round"/>
+<path transform="translate(25.0 60.1) rotate(230)" d="M0 0L-11-15a16 16 0 0 1 22 0z" fill="url(#dg-leaf)" style="stroke:var(--wdw-ink,#1B1B22);stroke-width:2;stroke-linejoin:round;stroke-linecap:round"/>
+<path d="M48 46l-8-10M48 46l10-8M48 46l0 14" style="stroke:var(--wdw-c3,#E2A63C);stroke-width:2;stroke-linecap:round" fill="none" opacity="0.8"/>
+<path transform="translate(74 104) rotate(140)" d="M0 0L-8-11a12 12 0 0 1 16 0z" fill="url(#dg-leaf)" style="stroke:var(--wdw-ink,#1B1B22);stroke-width:2;stroke-linejoin:round;stroke-linecap:round"/>
+</g>
+</svg>

@@ -1,0 +1,535 @@
+{
+  "version": 1,
+  "style": "国风扁平插画（扁平矢量块面 · 祥云回纹 · 金线镶嵌 · 颗粒质感 · 青绿靛蓝配鎏金）",
+  "variables": "--wdw-c1/c2/c3/c4 角色位，--wdw-deep 暗部，--wdw-ink 描边，--wdw-t-* 地块色",
+  "assets": [
+    {
+      "id": "hero-keeper",
+      "category": "units",
+      "file": "svg/units/hero-keeper.svg",
+      "size": [
+        128,
+        128
+      ],
+      "anchor": [
+        64,
+        116
+      ],
+      "display": 48,
+      "grain": "group",
+      "palette": "keeper",
+      "tile": null,
+      "name": {
+        "zh": "守灯人",
+        "en": "The Keeper"
+      },
+      "mapsTo": "unit.hero.guardian"
+    },
+    {
+      "id": "npc-apprentice",
+      "category": "units",
+      "file": "svg/units/npc-apprentice.svg",
+      "size": [
+        128,
+        128
+      ],
+      "anchor": [
+        64,
+        116
+      ],
+      "display": 46,
+      "grain": "group",
+      "palette": "apprentice",
+      "tile": null,
+      "name": {
+        "zh": "灯塔学徒",
+        "en": "Lighthouse Apprentice"
+      },
+      "mapsTo": "unit.apprentice"
+    },
+    {
+      "id": "enemy-ooze",
+      "category": "units",
+      "file": "svg/units/enemy-ooze.svg",
+      "size": [
+        128,
+        128
+      ],
+      "anchor": [
+        64,
+        116
+      ],
+      "display": 42,
+      "grain": "group",
+      "palette": "ooze",
+      "tile": null,
+      "name": {
+        "zh": "潮泥",
+        "en": "Tide Ooze"
+      },
+      "mapsTo": "unit.slime"
+    },
+    {
+      "id": "enemy-guard",
+      "category": "units",
+      "file": "svg/units/enemy-guard.svg",
+      "size": [
+        128,
+        128
+      ],
+      "anchor": [
+        64,
+        116
+      ],
+      "display": 50,
+      "grain": "group",
+      "palette": "rust",
+      "tile": null,
+      "name": {
+        "zh": "失落守卫",
+        "en": "Lost Guard"
+      },
+      "mapsTo": "unit.guard"
+    },
+    {
+      "id": "boss-captain",
+      "category": "units",
+      "file": "svg/units/boss-captain.svg",
+      "size": [
+        160,
+        160
+      ],
+      "anchor": [
+        80,
+        148
+      ],
+      "display": 66,
+      "grain": "group",
+      "palette": "captain",
+      "tile": null,
+      "name": {
+        "zh": "熄灯船长",
+        "en": "The Captain Who Put Out the Light"
+      },
+      "mapsTo": "unit.captain"
+    },
+    {
+      "id": "struct-lighthouse",
+      "category": "structures",
+      "file": "svg/structures/struct-lighthouse.svg",
+      "size": [
+        160,
+        224
+      ],
+      "anchor": [
+        80,
+        212
+      ],
+      "display": 112,
+      "grain": "group",
+      "palette": "stone",
+      "tile": null,
+      "name": {
+        "zh": "灯塔",
+        "en": "Lighthouse"
+      },
+      "mapsTo": "struct.lighthouse"
+    },
+    {
+      "id": "struct-gate",
+      "category": "structures",
+      "file": "svg/structures/struct-gate.svg",
+      "size": [
+        192,
+        192
+      ],
+      "anchor": [
+        96,
+        184
+      ],
+      "display": 74,
+      "grain": "group",
+      "palette": "gate",
+      "tile": null,
+      "name": {
+        "zh": "闸门",
+        "en": "Gate"
+      },
+      "mapsTo": "struct.gate"
+    },
+    {
+      "id": "item-potion",
+      "category": "items",
+      "file": "svg/items/item-potion.svg",
+      "size": [
+        64,
+        64
+      ],
+      "anchor": [
+        32,
+        40
+      ],
+      "display": 32,
+      "grain": "group",
+      "palette": "keeper",
+      "tile": null,
+      "name": {
+        "zh": "灯油药剂",
+        "en": "Lamp-oil Tonic"
+      },
+      "mapsTo": "item.potion"
+    },
+    {
+      "id": "item-blade",
+      "category": "items",
+      "file": "svg/items/item-blade.svg",
+      "size": [
+        64,
+        64
+      ],
+      "anchor": [
+        32,
+        32
+      ],
+      "display": 32,
+      "grain": "group",
+      "palette": "keeper",
+      "tile": null,
+      "name": {
+        "zh": "守灯人的旧剑",
+        "en": "The Keeper's Old Blade"
+      },
+      "mapsTo": "item.blade"
+    },
+    {
+      "id": "item-oil",
+      "category": "items",
+      "file": "svg/items/item-oil.svg",
+      "size": [
+        64,
+        64
+      ],
+      "anchor": [
+        32,
+        40
+      ],
+      "display": 32,
+      "grain": "group",
+      "palette": "keeper",
+      "tile": null,
+      "name": {
+        "zh": "灯油",
+        "en": "Lamp Oil"
+      },
+      "mapsTo": "item.oil"
+    },
+    {
+      "id": "skill-slash",
+      "category": "skills",
+      "file": "svg/skills/skill-slash.svg",
+      "size": [
+        192,
+        192
+      ],
+      "anchor": [
+        96,
+        96
+      ],
+      "display": 64,
+      "grain": "group",
+      "palette": null,
+      "tile": null,
+      "name": {
+        "zh": "重斩",
+        "en": "Heavy Slash"
+      },
+      "mapsTo": "skill.slash"
+    },
+    {
+      "id": "skill-mend",
+      "category": "skills",
+      "file": "svg/skills/skill-mend.svg",
+      "size": [
+        192,
+        192
+      ],
+      "anchor": [
+        96,
+        96
+      ],
+      "display": 64,
+      "grain": "group",
+      "palette": null,
+      "tile": null,
+      "name": {
+        "zh": "自我修复",
+        "en": "Mend"
+      },
+      "mapsTo": "skill.mend"
+    },
+    {
+      "id": "skill-shockwave",
+      "category": "skills",
+      "file": "svg/skills/skill-shockwave.svg",
+      "size": [
+        192,
+        192
+      ],
+      "anchor": [
+        96,
+        96
+      ],
+      "display": 64,
+      "grain": "group",
+      "palette": null,
+      "tile": null,
+      "name": {
+        "zh": "震荡波",
+        "en": "Shockwave"
+      },
+      "mapsTo": "skill.shockwave"
+    },
+    {
+      "id": "tile-grass",
+      "category": "tiles",
+      "file": "svg/tiles/tile-grass.svg",
+      "size": [
+        64,
+        64
+      ],
+      "anchor": [
+        32,
+        32
+      ],
+      "display": 32,
+      "grain": "rect",
+      "palette": null,
+      "tile": "grass",
+      "name": {
+        "zh": "草甸",
+        "en": "Grass"
+      },
+      "mapsTo": null
+    },
+    {
+      "id": "tile-sand",
+      "category": "tiles",
+      "file": "svg/tiles/tile-sand.svg",
+      "size": [
+        64,
+        64
+      ],
+      "anchor": [
+        32,
+        32
+      ],
+      "display": 32,
+      "grain": "rect",
+      "palette": null,
+      "tile": "sand",
+      "name": {
+        "zh": "沙地",
+        "en": "Sand"
+      },
+      "mapsTo": null
+    },
+    {
+      "id": "tile-path",
+      "category": "tiles",
+      "file": "svg/tiles/tile-path.svg",
+      "size": [
+        64,
+        64
+      ],
+      "anchor": [
+        32,
+        32
+      ],
+      "display": 32,
+      "grain": "rect",
+      "palette": null,
+      "tile": "path",
+      "name": {
+        "zh": "石径",
+        "en": "Path"
+      },
+      "mapsTo": null
+    },
+    {
+      "id": "tile-water",
+      "category": "tiles",
+      "file": "svg/tiles/tile-water.svg",
+      "size": [
+        64,
+        64
+      ],
+      "anchor": [
+        32,
+        32
+      ],
+      "display": 32,
+      "grain": "rect",
+      "palette": null,
+      "tile": "water",
+      "name": {
+        "zh": "水域",
+        "en": "Water"
+      },
+      "mapsTo": null
+    },
+    {
+      "id": "tile-cliff",
+      "category": "tiles",
+      "file": "svg/tiles/tile-cliff.svg",
+      "size": [
+        64,
+        64
+      ],
+      "anchor": [
+        32,
+        32
+      ],
+      "display": 32,
+      "grain": "rect",
+      "palette": null,
+      "tile": "cliff",
+      "name": {
+        "zh": "崖壁",
+        "en": "Cliff"
+      },
+      "mapsTo": null
+    },
+    {
+      "id": "deco-flower",
+      "category": "deco",
+      "file": "svg/deco/deco-flower.svg",
+      "size": [
+        64,
+        64
+      ],
+      "anchor": [
+        32,
+        58
+      ],
+      "display": 36,
+      "grain": "group",
+      "palette": null,
+      "tile": null,
+      "name": {
+        "zh": "琉璃花丛",
+        "en": "Glass Lily Cluster"
+      },
+      "mapsTo": null
+    },
+    {
+      "id": "deco-ginkgo",
+      "category": "deco",
+      "file": "svg/deco/deco-ginkgo.svg",
+      "size": [
+        96,
+        128
+      ],
+      "anchor": [
+        48,
+        122
+      ],
+      "display": 56,
+      "grain": "group",
+      "palette": null,
+      "tile": null,
+      "name": {
+        "zh": "银杏",
+        "en": "Ginkgo"
+      },
+      "mapsTo": null
+    },
+    {
+      "id": "deco-stele",
+      "category": "deco",
+      "file": "svg/deco/deco-stele.svg",
+      "size": [
+        64,
+        96
+      ],
+      "anchor": [
+        32,
+        90
+      ],
+      "display": 40,
+      "grain": "group",
+      "palette": null,
+      "tile": null,
+      "name": {
+        "zh": "古碑",
+        "en": "Old Stele"
+      },
+      "mapsTo": null
+    },
+    {
+      "id": "deco-lamp",
+      "category": "deco",
+      "file": "svg/deco/deco-lamp.svg",
+      "size": [
+        64,
+        96
+      ],
+      "anchor": [
+        32,
+        90
+      ],
+      "display": 44,
+      "grain": "group",
+      "palette": null,
+      "tile": null,
+      "name": {
+        "zh": "灯柱",
+        "en": "Lamp Post"
+      },
+      "mapsTo": null
+    },
+    {
+      "id": "deco-ripple",
+      "category": "deco",
+      "file": "svg/deco/deco-ripple.svg",
+      "size": [
+        64,
+        64
+      ],
+      "anchor": [
+        32,
+        32
+      ],
+      "display": 32,
+      "grain": "group",
+      "palette": null,
+      "tile": null,
+      "name": {
+        "zh": "水纹",
+        "en": "Ripple"
+      },
+      "mapsTo": null
+    },
+    {
+      "id": "backdrop-lighthouse",
+      "category": "backdrop",
+      "file": "svg/backdrop/backdrop-lighthouse.svg",
+      "size": [
+        1024,
+        640
+      ],
+      "anchor": [
+        512,
+        320
+      ],
+      "display": 640,
+      "grain": "rect",
+      "palette": null,
+      "tile": null,
+      "name": {
+        "zh": "灯塔梦境远景",
+        "en": "Lighthouse Dream Backdrop"
+      },
+      "mapsTo": null
+    }
+  ]
+}

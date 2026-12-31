@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="Lost Guard">
+<title>失落守卫 / Lost Guard</title>
+<defs>
+<filter id="enemy-guard-grain" x="-4%" y="-4%" width="108%" height="108%">
+<feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="11" result="n"/>
+<feColorMatrix in="n" type="matrix" values="0 0 0 0 0.11 0 0 0 0 0.11 0 0 0 0 0.14 0 0 0 0.2 0" result="g"/>
+<feComposite in="g" in2="SourceGraphic" operator="in" result="gc"/>
+<feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="gc"/></feMerge>
+</filter>
+<linearGradient id="g-head" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" style="stop-color:var(--wdw-c2,#5CC9C4)"/>
+<stop offset="1" style="stop-color:var(--wdw-c1,#3E8F7C)"/>
+</linearGradient>
+<linearGradient id="g-body" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" style="stop-color:var(--wdw-c1,#3E8F7C)"/>
+<stop offset="1" style="stop-color:var(--wdw-ink,#1B1B22)"/>
+</linearGradient>
+<radialGradient id="g-glow" cx="0.5" cy="0.5" r="0.5">
+<stop offset="0" style="stop-color:var(--wdw-c3,#E2A63C);stop-opacity:0.75"/>
+<stop offset="1" style="stop-color:var(--wdw-c3,#E2A63C);stop-opacity:0"/>
+</radialGradient>
+<pattern id="g-hui" width="16" height="16" patternUnits="userSpaceOnUse">
+<path d="M2 14V2h12v12H6V6h6v6" style="fill:none;stroke:var(--wdw-c3,#E2A63C);stroke-width:1.6;stroke-linecap:square"/>
+</pattern>
+</defs>
+<g filter="url(#enemy-guard-grain)">
+<ellipse cx="64" cy="114" rx="26" ry="7" style="fill:var(--wdw-ink,#1B1B22)" opacity="0.18"/>
+<rect x="44" y="92" width="14" height="20" rx="2" style="fill:var(--wdw-c1,#3E8F7C);stroke:var(--wdw-ink,#1B1B22);stroke-width:3;stroke-linejoin:round;stroke-linecap:round"/>
+<rect x="70" y="92" width="14" height="20" rx="2" style="fill:var(--wdw-c1,#3E8F7C);stroke:var(--wdw-ink,#1B1B22);stroke-width:3;stroke-linejoin:round;stroke-linecap:round"/>
+<path d="M40 60h48l-4 36H44z" fill="url(#g-body)" style="stroke:var(--wdw-ink,#1B1B22);stroke-width:3;stroke-linejoin:round;stroke-linecap:round"/>
+<path d="M40 60h48l-4 36H44z" fill="url(#g-hui)" opacity="0.28"/>
+<rect x="24" y="74" width="12" height="22" rx="3" style="fill:var(--wdw-c1,#3E8F7C);stroke:var(--wdw-ink,#1B1B22);stroke-width:3;stroke-linejoin:round;stroke-linecap:round"/>
+<rect x="92" y="74" width="12" height="22" rx="3" style="fill:var(--wdw-c1,#3E8F7C);stroke:var(--wdw-ink,#1B1B22);stroke-width:3;stroke-linejoin:round;stroke-linecap:round"/>
+<path d="M22 54l20-6v22l-18 6z" style="fill:var(--wdw-c2,#5CC9C4);stroke:var(--wdw-ink,#1B1B22);stroke-width:3;stroke-linejoin:round;stroke-linecap:round"/>
+<path d="M106 54l-20-6v22l18 6z" style="fill:var(--wdw-c2,#5CC9C4);stroke:var(--wdw-ink,#1B1B22);stroke-width:3;stroke-linejoin:round;stroke-linecap:round"/>
+<path d="M64 6l22 22v32H42V28z" fill="url(#g-head)" style="stroke:var(--wdw-ink,#1B1B22);stroke-width:3;stroke-linejoin:round;stroke-linecap:round"/>
+<path d="M64 16l13 13v22H51V29z" style="fill:none;stroke:var(--wdw-c3,#E2A63C);stroke-width:2.2;stroke-linejoin:round"/>
+<circle cx="64" cy="38" r="16" fill="url(#g-glow)"/>
+<path d="M64 30l6 8-6 8-6-8z" style="fill:var(--wdw-c3,#E2A63C);stroke:var(--wdw-ink,#1B1B22);stroke-width:2;stroke-linejoin:round;stroke-linecap:round"/>
+<path d="M50 64l6 8-4 6" style="fill:none;stroke:var(--wdw-ink,#1B1B22);stroke-width:1.6;stroke-linecap:round"/>
+</g>
+</svg>

@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192" width="192" height="192" role="img" aria-label="Gate">
+<title>闸门 / Gate</title>
+<defs>
+<filter id="struct-gate-grain" x="-4%" y="-4%" width="108%" height="108%">
+<feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="11" result="n"/>
+<feColorMatrix in="n" type="matrix" values="0 0 0 0 0.11 0 0 0 0 0.11 0 0 0 0 0.14 0 0 0 0.2 0" result="g"/>
+<feComposite in="g" in2="SourceGraphic" operator="in" result="gc"/>
+<feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="gc"/></feMerge>
+</filter>
+<linearGradient id="gt-pillar" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" style="stop-color:var(--wdw-c2,#5CC9C4)"/>
+<stop offset="1" style="stop-color:var(--wdw-c1,#3E8F7C)"/>
+</linearGradient>
+<pattern id="gt-hui" width="16" height="16" patternUnits="userSpaceOnUse">
+<path d="M2 14V2h12v12H6V6h6v6" style="fill:none;stroke:var(--wdw-c3,#E2A63C);stroke-width:1.6;stroke-linecap:square"/>
+</pattern>
+<pattern id="gt-dia" width="16" height="16" patternUnits="userSpaceOnUse">
+<path d="M8 1l7 7-7 7-7-7z" style="fill:none;stroke:var(--wdw-c3,#E2A63C);stroke-width:1.4"/>
+<path d="M8 5l3 3-3 3-3-3z" style="fill:var(--wdw-c3,#E2A63C)"/>
+</pattern>
+</defs>
+<g filter="url(#struct-gate-grain)">
+<ellipse cx="96" cy="178" rx="80" ry="10" style="fill:var(--wdw-ink,#1B1B22)" opacity="0.18"/>
+<path d="M56 60h80v116H56z" style="fill:var(--wdw-night,#16224F)" opacity="0.92"/>
+<path d="M68 60v116M80 60v116M96 60v116M112 60v116M124 60v116" style="stroke:var(--wdw-ink,#1B1B22);stroke-width:5" fill="none"/>
+<path d="M56 96h80M56 140h80" style="stroke:var(--wdw-ink,#1B1B22);stroke-width:4" fill="none"/>
+<path d="M28 176V56h28v120z" fill="url(#gt-pillar)" style="stroke:var(--wdw-ink,#1B1B22);stroke-width:3;stroke-linejoin:round;stroke-linecap:round"/>
+<path d="M136 176V56h28v120z" fill="url(#gt-pillar)" style="stroke:var(--wdw-ink,#1B1B22);stroke-width:3;stroke-linejoin:round;stroke-linecap:round"/>
+<path d="M35 66h14v102H35z" style="fill:none;stroke:var(--wdw-c3,#E2A63C);stroke-width:2"/>
+<path d="M143 66h14v102h-14z" style="fill:none;stroke:var(--wdw-c3,#E2A63C);stroke-width:2"/>
+<path d="M20 36h152v24H20z" style="fill:var(--wdw-c1,#3E8F7C);stroke:var(--wdw-ink,#1B1B22);stroke-width:3;stroke-linejoin:round;stroke-linecap:round"/>
+<path d="M20 36h152v24H20z" fill="url(#gt-hui)" opacity="0.6"/>
+<path d="M96 6l12 15-12 15-12-15z" style="fill:var(--wdw-dark,#2A3350);stroke:var(--wdw-ink,#1B1B22);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round"/>
+<path d="M20 176h152v8H20z" style="fill:var(--wdw-c4,#F4F1E6);stroke:var(--wdw-ink,#1B1B22);stroke-width:3;stroke-linejoin:round;stroke-linecap:round"/>
+</g>
+</svg>

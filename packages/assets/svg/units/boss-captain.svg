@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160" role="img" aria-label="The Captain Who Put Out the Light">
+<title>熄灯船长 / The Captain Who Put Out the Light</title>
+<defs>
+<filter id="boss-captain-grain" x="-4%" y="-4%" width="108%" height="108%">
+<feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="11" result="n"/>
+<feColorMatrix in="n" type="matrix" values="0 0 0 0 0.11 0 0 0 0 0.11 0 0 0 0 0.14 0 0 0 0.2 0" result="g"/>
+<feComposite in="g" in2="SourceGraphic" operator="in" result="gc"/>
+<feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="gc"/></feMerge>
+</filter>
+<linearGradient id="b-cloak" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" style="stop-color:var(--wdw-c1,#3E8F7C)"/>
+<stop offset="1" style="stop-color:var(--wdw-ink,#1B1B22)"/>
+</linearGradient>
+<linearGradient id="b-armor" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" style="stop-color:var(--wdw-c2,#5CC9C4)"/>
+<stop offset="1" style="stop-color:var(--wdw-c1,#3E8F7C)"/>
+</linearGradient>
+<radialGradient id="b-glow" cx="0.5" cy="0.5" r="0.5">
+<stop offset="0" style="stop-color:var(--wdw-c4,#F4F1E6);stop-opacity:0.8"/>
+<stop offset="1" style="stop-color:var(--wdw-c4,#F4F1E6);stop-opacity:0"/>
+</radialGradient>
+<pattern id="b-hui" width="16" height="16" patternUnits="userSpaceOnUse">
+<path d="M2 14V2h12v12H6V6h6v6" style="fill:none;stroke:var(--wdw-c3,#E2A63C);stroke-width:1.6;stroke-linecap:square"/>
+</pattern>
+<pattern id="b-dia" width="16" height="16" patternUnits="userSpaceOnUse">
+<path d="M8 1l7 7-7 7-7-7z" style="fill:none;stroke:var(--wdw-c3,#E2A63C);stroke-width:1.4"/>
+<path d="M8 5l3 3-3 3-3-3z" style="fill:var(--wdw-c3,#E2A63C)"/>
+</pattern>
+</defs>
+<g filter="url(#boss-captain-grain)">
+<ellipse cx="80" cy="146" rx="40" ry="9" style="fill:var(--wdw-ink,#1B1B22)" opacity="0.18"/>
+<path d="M132 146L116 30" style="stroke:var(--wdw-ink,#1B1B22);stroke-width:6;stroke-linecap:round" fill="none"/>
+<path d="M116 30l16 6-4 22-16-8z" style="fill:var(--wdw-c4,#F4F1E6);stroke:var(--wdw-ink,#1B1B22);stroke-width:3;stroke-linejoin:round;stroke-linecap:round"/>
+<path d="M134 64l10 4-3 12-10-4z" style="fill:var(--wdw-dark,#2A3350);stroke:var(--wdw-ink,#1B1B22);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round"/>
+<path d="M52 76h56l18 70H34z" fill="url(#b-cloak)" style="stroke:var(--wdw-ink,#1B1B22);stroke-width:3;stroke-linejoin:round;stroke-linecap:round"/>
+<path d="M36 134h88l3 12H33z" style="fill:var(--wdw-c3,#E2A63C)"/>
+<path d="M36 134h88l3 12H33z" fill="url(#b-hui)" opacity="0.55"/>
+<path d="M60 76h40l-4 44H64z" fill="url(#b-armor)" style="stroke:var(--wdw-ink,#1B1B22);stroke-width:3;stroke-linejoin:round;stroke-linecap:round"/>
+<path d="M40 72l22-8v22l-20 8z" style="fill:var(--wdw-c3,#E2A63C);stroke:var(--wdw-ink,#1B1B22);stroke-width:3;stroke-linejoin:round;stroke-linecap:round"/>
+<path d="M120 72l-22-8v22l20 8z" style="fill:var(--wdw-c3,#E2A63C);stroke:var(--wdw-ink,#1B1B22);stroke-width:3;stroke-linejoin:round;stroke-linecap:round"/>
+<path d="M40 72l22-8v22l-20 8z" fill="url(#b-dia)" opacity="0.6"/>
+<path d="M120 72l-22-8v22l20 8z" fill="url(#b-dia)" opacity="0.6"/>
+<circle cx="80" cy="54" r="19" style="fill:var(--wdw-skin,#FBE9D7);stroke:var(--wdw-ink,#1B1B22);stroke-width:3;stroke-linejoin:round;stroke-linecap:round"/>
+<path d="M52 46c6-24 50-24 56 0-10-5-46-5-56 0z" style="fill:var(--wdw-c1,#3E8F7C);stroke:var(--wdw-ink,#1B1B22);stroke-width:3;stroke-linejoin:round;stroke-linecap:round"/>
+<path d="M46 46h68l-5 8H51z" style="fill:var(--wdw-c1,#3E8F7C);stroke:var(--wdw-ink,#1B1B22);stroke-width:3;stroke-linejoin:round;stroke-linecap:round"/>
+<path d="M58 41h44" style="stroke:var(--wdw-c3,#E2A63C);stroke-width:3;stroke-linecap:round"/>
+<path d="M80 10l8 10-8 10-8-10z" style="fill:var(--wdw-dark,#2A3350);stroke:var(--wdw-ink,#1B1B22);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round"/>
+<circle cx="72" cy="58" r="9" fill="url(#b-glow)"/>
+<circle cx="88" cy="58" r="9" fill="url(#b-glow)"/>
+<path d="M67 56h10l-2 4h-7z" style="fill:var(--wdw-c4,#F4F1E6)"/>
+<path d="M83 56h10l-2 4h-7z" style="fill:var(--wdw-c4,#F4F1E6)"/>
+<path d="M74 68h12" style="stroke:var(--wdw-ink,#1B1B22);stroke-width:2.2;stroke-linecap:round" fill="none"/>
+</g>
+</svg>

@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192" width="192" height="192" role="img" aria-label="Shockwave">
+<title>震荡波 / Shockwave</title>
+<defs>
+<filter id="skill-shockwave-grain" x="-4%" y="-4%" width="108%" height="108%">
+<feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="11" result="n"/>
+<feColorMatrix in="n" type="matrix" values="0 0 0 0 0.11 0 0 0 0 0.11 0 0 0 0 0.14 0 0 0 0.2 0" result="g"/>
+<feComposite in="g" in2="SourceGraphic" operator="in" result="gc"/>
+<feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="gc"/></feMerge>
+</filter>
+<radialGradient id="sw-glow" cx="0.5" cy="0.5" r="0.5">
+<stop offset="0" style="stop-color:var(--wdw-c3,#E2A63C);stop-opacity:0.5"/>
+<stop offset="1" style="stop-color:var(--wdw-c3,#E2A63C);stop-opacity:0"/>
+</radialGradient>
+<pattern id="sw-dia" width="16" height="16" patternUnits="userSpaceOnUse">
+<path d="M8 1l7 7-7 7-7-7z" style="fill:none;stroke:var(--wdw-c3,#E2A63C);stroke-width:1.4"/>
+<path d="M8 5l3 3-3 3-3-3z" style="fill:var(--wdw-c3,#E2A63C)"/>
+</pattern>
+</defs>
+<g filter="url(#skill-shockwave-grain)">
+<circle cx="96" cy="96" r="90" fill="url(#sw-glow)"/>
+<circle cx="96" cy="96" r="76" style="fill:none;stroke:var(--wdw-c1,#3E8F7C);stroke-width:6;stroke-dasharray:60 18"/>
+<circle cx="96" cy="96" r="54" style="fill:none;stroke:var(--wdw-c3,#E2A63C);stroke-width:4;stroke-dasharray:40 14"/>
+<circle cx="96" cy="96" r="32" style="fill:none;stroke:var(--wdw-c4,#F4F1E6);stroke-width:4"/>
+<path transform="rotate(0 96 96)" d="M96 10l8 16h-16z" style="fill:var(--wdw-c2,#5CC9C4);stroke:var(--wdw-ink,#1B1B22);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round"/>
+<path transform="rotate(45 96 96)" d="M96 10l8 16h-16z" style="fill:var(--wdw-c2,#5CC9C4);stroke:var(--wdw-ink,#1B1B22);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round"/>
+<path transform="rotate(90 96 96)" d="M96 10l8 16h-16z" style="fill:var(--wdw-c2,#5CC9C4);stroke:var(--wdw-ink,#1B1B22);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round"/>
+<path transform="rotate(135 96 96)" d="M96 10l8 16h-16z" style="fill:var(--wdw-c2,#5CC9C4);stroke:var(--wdw-ink,#1B1B22);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round"/>
+<path transform="rotate(180 96 96)" d="M96 10l8 16h-16z" style="fill:var(--wdw-c2,#5CC9C4);stroke:var(--wdw-ink,#1B1B22);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round"/>
+<path transform="rotate(225 96 96)" d="M96 10l8 16h-16z" style="fill:var(--wdw-c2,#5CC9C4);stroke:var(--wdw-ink,#1B1B22);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round"/>
+<path transform="rotate(270 96 96)" d="M96 10l8 16h-16z" style="fill:var(--wdw-c2,#5CC9C4);stroke:var(--wdw-ink,#1B1B22);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round"/>
+<path transform="rotate(315 96 96)" d="M96 10l8 16h-16z" style="fill:var(--wdw-c2,#5CC9C4);stroke:var(--wdw-ink,#1B1B22);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round"/>
+<path d="M96 74l22 22-22 22-22-22z" style="fill:var(--wdw-c3,#E2A63C);stroke:var(--wdw-ink,#1B1B22);stroke-width:3;stroke-linejoin:round;stroke-linecap:round"/>
+<path d="M96 74l22 22-22 22-22-22z" fill="url(#sw-dia)" opacity="0.6"/>
+
+<g transform="translate(14 132) scale(0.5)" opacity="1">
+<path d="M12 46C2 46 0 34 10 30 6 18 20 10 30 17 34 4 58 2 62 16 74 8 90 18 86 32 98 34 98 48 86 48Z" style="fill:var(--wdw-ivory,#F4F1E6);stroke:var(--wdw-c1,#3E8F7C);stroke-width:4.4;stroke-linejoin:round"/>
+<path d="M34 38q-10-1-10-10 0-10 11-10 10 0 10 10 0 7-7 8" style="fill:none;stroke:var(--wdw-c1,#3E8F7C);stroke-width:4.4;stroke-linecap:round"/>
+</g>
+
+<g transform="translate(128 20) scale(0.45)" opacity="1">
+<path d="M12 46C2 46 0 34 10 30 6 18 20 10 30 17 34 4 58 2 62 16 74 8 90 18 86 32 98 34 98 48 86 48Z" style="fill:var(--wdw-ivory,#F4F1E6);stroke:var(--wdw-c1,#3E8F7C);stroke-width:4.888888888888889;stroke-linejoin:round"/>
+<path d="M34 38q-10-1-10-10 0-10 11-10 10 0 10 10 0 7-7 8" style="fill:none;stroke:var(--wdw-c1,#3E8F7C);stroke-width:4.888888888888889;stroke-linecap:round"/>
+</g>
+</g>
+</svg>

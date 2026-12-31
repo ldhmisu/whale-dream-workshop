@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 96" width="64" height="96" role="img" aria-label="Lamp Post">
+<title>灯柱 / Lamp Post</title>
+<defs>
+<filter id="deco-lamp-grain" x="-4%" y="-4%" width="108%" height="108%">
+<feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="11" result="n"/>
+<feColorMatrix in="n" type="matrix" values="0 0 0 0 0.11 0 0 0 0 0.11 0 0 0 0 0.14 0 0 0 0.2 0" result="g"/>
+<feComposite in="g" in2="SourceGraphic" operator="in" result="gc"/>
+<feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="gc"/></feMerge>
+</filter>
+<radialGradient id="dl-glow" cx="0.5" cy="0.5" r="0.5">
+<stop offset="0" style="stop-color:var(--wdw-lamp,#FFF2B0);stop-opacity:0.9"/>
+<stop offset="1" style="stop-color:var(--wdw-lamp,#FFF2B0);stop-opacity:0"/>
+</radialGradient>
+</defs>
+<g filter="url(#deco-lamp-grain)">
+<ellipse cx="32" cy="90" rx="14" ry="4" style="fill:var(--wdw-ink,#1B1B22)" opacity="0.18"/>
+<circle cx="32" cy="26" r="24" fill="url(#dl-glow)"/>
+<path d="M32 90V42" style="stroke:var(--wdw-ink,#1B1B22);stroke-width:5;stroke-linecap:round"/>
+<path d="M24 90h16" style="stroke:var(--wdw-ink,#1B1B22);stroke-width:5;stroke-linecap:round"/>
+<path d="M32 12l11 14-11 14-11-14z" style="fill:var(--wdw-lamp,#FFF2B0);stroke:var(--wdw-ink,#1B1B22);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round"/>
+<path d="M32 12v28M21 26h22" style="stroke:var(--wdw-c3,#E2A63C);stroke-width:1.6" fill="none"/>
+</g>
+</svg>

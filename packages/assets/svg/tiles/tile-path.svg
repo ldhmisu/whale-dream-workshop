@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Path">
+<title>石径 / Path</title>
+<defs>
+<filter id="tile-path-grain" x="0" y="0" width="100%" height="100%">
+<feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="11"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.11 0 0 0 0 0.11 0 0 0 0 0.14 0 0 0 0.22 0"/>
+<feComposite in2="SourceGraphic" operator="in"/>
+</filter>
+</defs>
+
+<rect width="64" height="64" style="fill:var(--wdw-t-path,#DCD6C2)"/>
+<rect x="3" y="3" width="26" height="26" rx="4" style="fill:#E7E0CC;stroke:#B9B29A;stroke-width:1.6"/>
+<path d="M10 16h12" style="stroke:var(--wdw-gold,#E2A63C);stroke-width:1.6;stroke-linecap:round"/>
+<rect x="35" y="3" width="26" height="26" rx="4" style="fill:#E7E0CC;stroke:#B9B29A;stroke-width:1.6"/>
+<path d="M42 16h12" style="stroke:var(--wdw-gold,#E2A63C);stroke-width:1.6;stroke-linecap:round"/>
+<rect x="3" y="35" width="26" height="26" rx="4" style="fill:#E7E0CC;stroke:#B9B29A;stroke-width:1.6"/>
+<path d="M10 48h12" style="stroke:var(--wdw-gold,#E2A63C);stroke-width:1.6;stroke-linecap:round"/>
+<rect x="35" y="35" width="26" height="26" rx="4" style="fill:#E7E0CC;stroke:#B9B29A;stroke-width:1.6"/>
+<path d="M42 48h12" style="stroke:var(--wdw-gold,#E2A63C);stroke-width:1.6;stroke-linecap:round"/>
+<rect width="64" height="64" filter="url(#tile-path-grain)" style="mix-blend-mode:multiply;pointer-events:none"/>
+</svg>

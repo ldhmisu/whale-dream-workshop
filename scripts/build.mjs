@@ -49,6 +49,8 @@ await build({
   // React comes from the host page's module table.
   external: ['react'],
   jsx: 'transform',
+  // 资产 SVG 以文本形式内联，运行时再光栅化成纹理（见 packages/client/src/art.ts）。
+  loader: { '.svg': 'text' },
   banner: { js: `window.__ModuleLoader__.load({ id: ${JSON.stringify(pkg.name)}, factory: (require) => { var module = { exports: {} }; var exports = module.exports;` },
   footer: { js: 'return module.exports; } });' },
   define: { ...define, __WDW_WORKER_SRC__: JSON.stringify(worker.outputFiles[0].text) },

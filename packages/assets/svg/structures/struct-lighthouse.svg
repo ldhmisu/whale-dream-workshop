@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 224" width="160" height="224" role="img" aria-label="Lighthouse">
+<title>灯塔 / Lighthouse</title>
+<defs>
+<filter id="struct-lighthouse-grain" x="-4%" y="-4%" width="108%" height="108%">
+<feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="11" result="n"/>
+<feColorMatrix in="n" type="matrix" values="0 0 0 0 0.11 0 0 0 0 0.11 0 0 0 0 0.14 0 0 0 0.2 0" result="g"/>
+<feComposite in="g" in2="SourceGraphic" operator="in" result="gc"/>
+<feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="gc"/></feMerge>
+</filter>
+<linearGradient id="l-body" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" style="stop-color:var(--wdw-c4,#F4F1E6)"/>
+<stop offset="1" style="stop-color:var(--wdw-mist,#CDEEEA)"/>
+</linearGradient>
+<linearGradient id="l-roof" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" style="stop-color:var(--wdw-c2,#5CC9C4)"/>
+<stop offset="1" style="stop-color:var(--wdw-c1,#3E8F7C)"/>
+</linearGradient>
+<radialGradient id="l-glow" cx="0.5" cy="0.5" r="0.5">
+<stop offset="0" style="stop-color:var(--wdw-cobalt,#3A5FC8);stop-opacity:0.7"/>
+<stop offset="1" style="stop-color:var(--wdw-cobalt,#3A5FC8);stop-opacity:0"/>
+</radialGradient>
+<pattern id="l-hui" width="16" height="16" patternUnits="userSpaceOnUse">
+<path d="M2 14V2h12v12H6V6h6v6" style="fill:none;stroke:var(--wdw-c3,#E2A63C);stroke-width:1.6;stroke-linecap:square"/>
+</pattern>
+</defs>
+<g filter="url(#struct-lighthouse-grain)">
+<ellipse cx="80" cy="208" rx="52" ry="10" style="fill:var(--wdw-ink,#1B1B22)" opacity="0.18"/>
+<path d="M26 208l14-26 22 10 14-18 20 14 16-10 22 30z" style="fill:var(--wdw-c1,#3E8F7C);stroke:var(--wdw-ink,#1B1B22);stroke-width:3;stroke-linejoin:round;stroke-linecap:round"/>
+<path d="M58 196l6-116h32l6 116z" fill="url(#l-body)" style="stroke:var(--wdw-ink,#1B1B22);stroke-width:3;stroke-linejoin:round;stroke-linecap:round"/>
+<path d="M60.4 150h39.2l.8 16H59.6z" style="fill:var(--wdw-c2,#5CC9C4)"/>
+<path d="M62.4 110h35.2l.7 14H61.7z" style="fill:var(--wdw-c2,#5CC9C4)"/>
+<path d="M72 196v-22a8 8 0 0 1 16 0v22z" style="fill:var(--wdw-c1,#3E8F7C);stroke:var(--wdw-ink,#1B1B22);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round"/>
+<path d="M72 196v-22a8 8 0 0 1 16 0v22z" fill="url(#l-hui)" opacity="0.6"/>
+<path d="M74 96V84a6 6 0 0 1 12 0v12z" style="fill:var(--wdw-c1,#3E8F7C);stroke:var(--wdw-ink,#1B1B22);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round"/>
+<rect x="52" y="70" width="56" height="10" rx="2" style="fill:var(--wdw-c3,#E2A63C);stroke:var(--wdw-ink,#1B1B22);stroke-width:3;stroke-linejoin:round;stroke-linecap:round"/>
+<circle cx="80" cy="54" r="30" fill="url(#l-glow)"/>
+<rect x="64" y="38" width="32" height="32" style="fill:var(--wdw-dark,#2A3350);stroke:var(--wdw-ink,#1B1B22);stroke-width:3;stroke-linejoin:round;stroke-linecap:round"/>
+<path d="M80 38v32M64 54h32" style="stroke:var(--wdw-c3,#E2A63C);stroke-width:1.8" fill="none"/>
+<path d="M58 38L80 8l22 30z" fill="url(#l-roof)" style="stroke:var(--wdw-ink,#1B1B22);stroke-width:3;stroke-linejoin:round;stroke-linecap:round"/>
+<circle cx="80" cy="5" r="3.5" style="fill:var(--wdw-c3,#E2A63C);stroke:var(--wdw-ink,#1B1B22);stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round"/>
+
+<g transform="translate(6 176) scale(0.5)" opacity="0.9">
+<path d="M12 46C2 46 0 34 10 30 6 18 20 10 30 17 34 4 58 2 62 16 74 8 90 18 86 32 98 34 98 48 86 48Z" style="fill:var(--wdw-ivory,#F4F1E6);stroke:var(--wdw-deep,#1F3B8C);stroke-width:4;stroke-linejoin:round"/>
+<path d="M34 38q-10-1-10-10 0-10 11-10 10 0 10 10 0 7-7 8" style="fill:none;stroke:var(--wdw-deep,#1F3B8C);stroke-width:4;stroke-linecap:round"/>
+</g>
+
+<g transform="translate(112 182) scale(0.45)" opacity="0.9">
+<path d="M12 46C2 46 0 34 10 30 6 18 20 10 30 17 34 4 58 2 62 16 74 8 90 18 86 32 98 34 98 48 86 48Z" style="fill:var(--wdw-ivory,#F4F1E6);stroke:var(--wdw-deep,#1F3B8C);stroke-width:4.444444444444445;stroke-linejoin:round"/>
+<path d="M34 38q-10-1-10-10 0-10 11-10 10 0 10 10 0 7-7 8" style="fill:none;stroke:var(--wdw-deep,#1F3B8C);stroke-width:4.444444444444445;stroke-linecap:round"/>
+</g>
+</g>
+</svg>

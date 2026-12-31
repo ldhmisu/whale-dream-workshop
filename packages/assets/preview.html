@@ -1,0 +1,2356 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>鲸梦工坊 · 美术资产预览</title>
+<style>
+:root { color-scheme: dark light; }
+* { box-sizing: border-box; }
+body { margin: 0; padding: 32px 24px 64px; background: #16224F; color: #F4F1E6;
+  font: 14px/1.6 -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; }
+header { max-width: 1180px; margin: 0 auto 28px; }
+h1 { font-size: 22px; font-weight: 600; margin: 0 0 6px; }
+h2 { font-size: 15px; font-weight: 600; margin: 0 0 4px; }
+.note { margin: 0 0 14px; color: #CDEEEA; opacity: .8; font-size: 13px; }
+section { max-width: 1180px; margin: 0 auto 34px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 14px; }
+.card { margin: 0; background: #1F3B8C; border: 1px solid #3A5FC8; border-radius: 12px; padding: 14px;
+  display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.card svg { max-width: 100%; height: auto; }
+.card.wide { grid-column: 1 / -1; }
+.card.wide svg { width: 100%; border-radius: 8px; }
+figcaption { text-align: center; font-size: 12px; line-height: 1.5; }
+figcaption b { display: block; font-size: 13px; font-weight: 600; }
+figcaption span { display: block; color: #CDEEEA; font-family: ui-monospace, Menlo, monospace; font-size: 11px; }
+figcaption em { display: block; color: #F6D97A; font-style: normal; font-size: 11px; }
+.tilemap { display: grid; grid-template-columns: repeat(4, 44px); border-radius: 6px; overflow: hidden; }
+.tilemap svg { width: 44px; height: 44px; display: block; }
+.toolbar { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
+button { font: inherit; font-size: 12px; padding: 5px 11px; border-radius: 999px; cursor: pointer;
+  border: 1px solid #5CC9C4; background: transparent; color: #F4F1E6; }
+button:hover { background: #3A5FC8; }
+button.on { background: #5CC9C4; color: #16224F; }
+</style>
+</head>
+<body>
+<header>
+<h1>鲸梦工坊 · 美术资产预览</h1>
+<p class="note">风格：扁平矢量块面 · 祥云回纹 · 金线镶嵌 · 颗粒质感 · 青绿靛蓝配鎏金。全部颜色走 CSS 变量，点下面的色板名可以整体换色。</p>
+<div class="toolbar">
+<button class="on" data-kind="reset">默认色</button>
+<button data-kind="units" data-name="keeper">keeper</button><button data-kind="units" data-name="apprentice">apprentice</button><button data-kind="units" data-name="ooze">ooze</button><button data-kind="units" data-name="rust">rust</button><button data-kind="units" data-name="captain">captain</button><button data-kind="units" data-name="stone">stone</button><button data-kind="units" data-name="gate">gate</button><button data-kind="env" data-name="dawn">dawn</button><button data-kind="env" data-name="meadow">meadow</button><button data-kind="env" data-name="desert">desert</button><button data-kind="env" data-name="harbor">harbor</button><button data-kind="env" data-name="ruins">ruins</button><button data-kind="env" data-name="snow">snow</button>
+</div>
+</header>
+<section>
+<h2>角色</h2>
+<p class="note">对接 units.json 的 art.palette，c1–c4 四个角色位可整体换色。</p>
+<div class="grid"><figure class="card" data-palette="keeper">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="The Keeper">
+<title>守灯人 / The Keeper</title>
+<defs>
+<filter id="hero-keeper-grain" x="-4%" y="-4%" width="108%" height="108%">
+<feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="11" result="n"/>
+<feColorMatrix in="n" type="matrix" values="0 0 0 0 0.11 0 0 0 0 0.11 0 0 0 0 0.14 0 0 0 0.2 0" result="g"/>
+<feComposite in="g" in2="SourceGraphic" operator="in" result="gc"/>
+<feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="gc"/></feMerge>
+</filter>
+<linearGradient id="k-robe" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" style="stop-color:var(--wdw-c2,#5CC9C4)"/>
+<stop offset="1" style="stop-color:var(--wdw-c1,#3E8F7C)"/>
+</linearGradient>
+<linearGradient id="k-hair" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" style="stop-color:var(--wdw-deep,#1F3B8C)"/>
+<stop offset="1" style="stop-color:var(--wdw-night,#16224F)"/>
+</linearGradient>
+<radialGradient id="k-glow" cx="0.5" cy="0.5" r="0.5">
+<stop offset="0" style="stop-color:var(--wdw-lamp,#FFF2B0);stop-opacity:0.95"/>
+<stop offset="1" style="stop-color:var(--wdw-lamp,#FFF2B0);stop-opacity:0"/>
+</radialGradient>
+<pattern id="k-hui" width="16" height="16" patternUnits="userSpaceOnUse">
+<path d="M2 14V2h12v12H6V6h6v6" style="fill:none;stroke:var(--wdw-c3,#E2A63C);stroke-width:1.6;stroke-linecap:square"/>
+</pattern>
+</defs>
+<g filter="url(#hero-keeper-grain)">
+<ellipse cx="64" cy="114" rx="26" ry="7" style="fill:var(--wdw-ink,#1B1B22)" opacity="0.18"/>
+<path d="M101 112V44" style="stroke:var(--wdw-ink,#1B1B22);stroke-width:5;stroke-linecap:round" fill="none"/>
+<circle cx="101" cy="30" r="19" fill="url(#k-glow)"/>
+<path d="M101 16l10 14-10 14-10-14z" style="fill:var(--wdw-lamp,#FFF2B0);stroke:var(--wdw-ink,#1B1B22);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round"/>
+<path d="M101 16v28M91 30h20" style="stroke:var(--wdw-c3,#E2A63C);stroke-width:1.6" fill="none"/>
+<path d="M46 70h36l14 42H32z" fill="url(#k-robe)" style="stroke:var(--wdw-ink,#1B1B22);stroke-width:3;stroke-linejoin:round;stroke-linecap:round"/>
+<path d="M35 103h58l3 9H32z" style="fill:var(--wdw-c3,#E2A63C)"/>
+<path d="M35 103h58l3 9H32z" fill="url(#k-hui)" opacity="0.55"/>
+<path d="M57 70h14l4 42H53z" style="fill:var(--wdw-c4,#F4F1E6)"/>
+<rect x="46" y="79" width="36" height="7" rx="2" style="fill:var(--wdw-c3,#E2A63C);stroke:var(--wdw-ink,#1B1B22);stroke-width:2;stroke-linejoin:round;stroke-linecap:round"/>
+<path d="M82 72l19 10-4 10-19-8z" fill="url(#k-robe)" style="stroke:var(--wdw-ink,#1B1B22);stroke-width:3;stroke-linejoin:round;stroke-linecap:round"/>
+<path d="M52 70l12 10 12-10z" style="fill:var(--wdw-c3,#E2A63C);stroke:var(--wdw-ink,#1B1B22);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round"/>
+<circle cx="64" cy="48" r="23" style="fill:var(--wdw-skin,#FBE9D7);stroke:var(--wdw-ink,#1B1B22);stroke-width:3;stroke-linejoin:round;stroke-linecap:round"/>
+<path d="M40 52C36 26 54 17 64 17s28 9 24 35c-3-10-9-14-15-10-4-6-16-6-20 0-6-4-12 0-13 10z" fill="url(#k-hair)" style="stroke:var(--wdw-ink,#1B1B22);stroke-width:3;stroke-linejoin:round;stroke-linecap:round"/>
+<path d="M41 46q-8 16-3 28 8-6 8-18z" fill="url(#k-hair)" style="stroke:var(--wdw-ink,#1B1B22);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round"/>
+<path d="M87 46q8 16 3 28-8-6-8-18z" fill="url(#k-hair)" style="stroke:var(--wdw-ink,#1B1B22);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round"/>
+<circle cx="64" cy="15" r="8" fill="url(#k-hair)" style="stroke:var(--wdw-ink,#1B1B22);stroke-width:3;stroke-linejoin:round;stroke-linecap:round"/>
+<path d="M52 12h24" style="stroke:var(--wdw-c3,#E2A63C);stroke-width:3;stroke-linecap:round"/>
+<ellipse cx="55" cy="54" rx="3.4" ry="4.4" style="fill:var(--wdw-ink,#1B1B22)"/>
+<ellipse cx="73" cy="54" rx="3.4" ry="4.4" style="fill:var(--wdw-ink,#1B1B22)"/>
+<circle cx="56.2" cy="52.4" r="1.3" style="fill:var(--wdw-ivory,#F4F1E6)"/>
+<circle cx="74.2" cy="52.4" r="1.3" style="fill:var(--wdw-ivory,#F4F1E6)"/>
+<ellipse cx="48" cy="62" rx="4.5" ry="2.6" style="fill:var(--wdw-blush,#F7A8A0)" opacity="0.75"/>
+<ellipse cx="80" cy="62" rx="4.5" ry="2.6" style="fill:var(--wdw-blush,#F7A8A0)" opacity="0.75"/>
+<path d="M61 64q3 2.6 6 0" style="fill:none;stroke:var(--wdw-ink,#1B1B22);stroke-width:2;stroke-linecap:round"/>
+<path transform="translate(113 17) scale(0.9)" d="M0-9Q1.2-1.2 9 0 1.2 1.2 0 9-1.2 1.2-9 0-1.2-1.2 0-9Z" style="fill:var(--wdw-lamp,#FFF2B0)"/>
+<path transform="translate(88 9) scale(0.5)" d="M0-9Q1.2-1.2 9 0 1.2 1.2 0 9-1.2 1.2-9 0-1.2-1.2 0-9Z" style="fill:var(--wdw-lamp,#FFF2B0)"/>
+</g>
+</svg>
+
+<figcaption><b>守灯人</b><span>hero-keeper</span><em>unit.hero.guardian</em></figcaption>
+</figure>
+<figure class="card" data-palette="apprentice">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="Lighthouse Apprentice">
+<title>灯塔学徒 / Lighthouse Apprentice</title>
+<defs>
+<filter id="npc-apprentice-grain" x="-4%" y="-4%" width="108%" height="108%">
+<feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="11" result="n"/>
+<feColorMatrix in="n" type="matrix" values="0 0 0 0 0.11 0 0 0 0 0.11 0 0 0 0 0.14 0 0 0 0.2 0" result="g"/>
+<feComposite in="g" in2="SourceGraphic" operator="in" result="gc"/>
+<feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="gc"/></feMerge>
+</filter>
+<linearGradient id="a-cape" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" style="stop-color:var(--wdw-c2,#5CC9C4)"/>
+<stop offset="1" style="stop-color:var(--wdw-c1,#3E8F7C)"/>
+</linearGradient>
+</defs>
+<g filter="url(#npc-apprentice-grain)">
+<ellipse cx="64" cy="114" rx="22" ry="6" style="fill:var(--wdw-ink,#1B1B22)" opacity="0.18"/>
+<path d="M48 80h32l10 32H38z" fill="url(#a-cape)" style="stroke:var(--wdw-ink,#1B1B22);stroke-width:3;stroke-linejoin:round;stroke-linecap:round"/>
+<path d="M38 62C34 34 50 24 64 24s30 10 26 38c-6 8-16 12-26 12s-20-4-26-12z" fill="url(#a-cape)" style="stroke:var(--wdw-ink,#1B1B22);stroke-width:3;stroke-linejoin:round;stroke-linecap:round"/>
+<circle cx="64" cy="60" r="18" style="fill:var(--wdw-skin,#FBE9D7);stroke:var(--wdw-ink,#1B1B22);stroke-width:3;stroke-linejoin:round;stroke-linecap:round"/>
+<circle cx="56" cy="62" r="5.6" style="fill:var(--wdw-ivory,#F4F1E6);stroke:var(--wdw-c3,#E2A63C);stroke-width:2.2"/>
+<circle cx="72" cy="62" r="5.6" style="fill:var(--wdw-ivory,#F4F1E6);stroke:var(--wdw-c3,#E2A63C);stroke-width:2.2"/>
+<path d="M61.6 62h4.8" style="stroke:var(--wdw-c3,#E2A63C);stroke-width:2.2" fill="none"/>
+<ellipse cx="56" cy="62" rx="2.2" ry="2.8" style="fill:var(--wdw-ink,#1B1B22)"/>
+<ellipse cx="72" cy="62" rx="2.2" ry="2.8" style="fill:var(--wdw-ink,#1B1B22)"/>
+<path d="M61 71q3 2.4 6 0" style="fill:none;stroke:var(--wdw-ink,#1B1B22);stroke-width:2;stroke-linecap:round"/>
+<rect x="52" y="84" width="24" height="17" rx="2" style="fill:var(--wdw-c4,#F4F1E6);stroke:var(--wdw-ink,#1B1B22);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round"/>
+<path d="M64 84v17" style="stroke:var(--wdw-ink,#1B1B22);stroke-width:2"/>
+<rect x="60" y="89" width="8" height="6" rx="1" style="fill:var(--wdw-c3,#E2A63C)"/>
+<path d="M94 112V88" style="stroke:var(--wdw-ink,#1B1B22);stroke-width:4;stroke-linecap:round"/>
+<path d="M94 78l7 10-7 10-7-10z" style="fill:var(--wdw-lamp,#FFF2B0);stroke:var(--wdw-ink,#1B1B22);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round"/>
+</g>
+</svg>
+
+<figcaption><b>灯塔学徒</b><span>npc-apprentice</span><em>unit.apprentice</em></figcaption>
+</figure></div>
+</section>
+<section>
+<h2>敌人</h2>
+<p class="note">潮泥 / 失落守卫 / 熄灯船长，体型逐级放大。</p>
+<div class="grid"><figure class="card" data-palette="ooze">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="Tide Ooze">
+<title>潮泥 / Tide Ooze</title>
+<defs>
+<filter id="enemy-ooze-grain" x="-4%" y="-4%" width="108%" height="108%">
+<feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="11" result="n"/>
+<feColorMatrix in="n" type="matrix" values="0 0 0 0 0.11 0 0 0 0 0.11 0 0 0 0 0.14 0 0 0 0.2 0" result="g"/>
+<feComposite in="g" in2="SourceGraphic" operator="in" result="gc"/>
+<feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="gc"/></feMerge>
+</filter>
+<linearGradient id="o-body" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" style="stop-color:var(--wdw-c2,#5CC9C4)"/>
+<stop offset="1" style="stop-color:var(--wdw-c1,#3E8F7C)"/>
+</linearGradient>
+<radialGradient id="o-glow" cx="0.5" cy="0.5" r="0.5">
+<stop offset="0" style="stop-color:var(--wdw-c3,#E2A63C);stop-opacity:0.7"/>
+<stop offset="1" style="stop-color:var(--wdw-c3,#E2A63C);stop-opacity:0"/>
+</radialGradient>
+</defs>
+<g filter="url(#enemy-ooze-grain)">
+<ellipse cx="64" cy="114" rx="38" ry="10" style="fill:none;stroke:var(--wdw-c2,#5CC9C4);stroke-width:2.5" opacity="0.6"/>
+<ellipse cx="64" cy="113" rx="28" ry="7" style="fill:var(--wdw-ink,#1B1B22)" opacity="0.18"/>
+<path d="M64 22C86 46 102 66 102 86c0 18-16 27-38 27s-38-9-38-27c0-20 16-40 38-64z" fill="url(#o-body)" style="stroke:var(--wdw-ink,#1B1B22);stroke-width:3;stroke-linejoin:round;stroke-linecap:round"/>
+
+<g transform="translate(34 62) scale(0.6)" opacity="0.6">
+<path d="M12 46C2 46 0 34 10 30 6 18 20 10 30 17 34 4 58 2 62 16 74 8 90 18 86 32 98 34 98 48 86 48Z" style="fill:var(--wdw-c2,#5CC9C4);stroke:var(--wdw-c4,#F4F1E6);stroke-width:3.3333333333333335;stroke-linejoin:round"/>
+<path d="M34 38q-10-1-10-10 0-10 11-10 10 0 10 10 0 7-7 8" style="fill:none;stroke:var(--wdw-c4,#F4F1E6);stroke-width:3.3333333333333335;stroke-linecap:round"/>
+</g>
+<circle cx="64" cy="90" r="20" fill="url(#o-glow)"/>
+<path d="M64 78l9 12-9 12-9-12z" style="fill:var(--wdw-c3,#E2A63C);stroke:var(--wdw-ink,#1B1B22);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round"/>
+<ellipse cx="50" cy="72" rx="4" ry="6" style="fill:var(--wdw-ink,#1B1B22)"/>
+<ellipse cx="78" cy="72" rx="4" ry="6" style="fill:var(--wdw-ink,#1B1B22)"/>
+<circle cx="51.4" cy="70" r="1.5" style="fill:var(--wdw-ivory,#F4F1E6)"/>
+<circle cx="79.4" cy="70" r="1.5" style="fill:var(--wdw-ivory,#F4F1E6)"/>
+<path d="M64 6c4 6 6 9 6 12a6 6 0 0 1-12 0c0-3 2-6 6-12z" style="fill:var(--wdw-c2,#5CC9C4);stroke:var(--wdw-ink,#1B1B22);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round"/>
+</g>
+</svg>
+
+<figcaption><b>潮泥</b><span>enemy-ooze</span><em>unit.slime</em></figcaption>
+</figure>
+<figure class="card" data-palette="rust">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="Lost Guard">
+<title>失落守卫 / Lost Guard</title>
+<defs>
+<filter id="enemy-guard-grain" x="-4%" y="-4%" width="108%" height="108%">
+<feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="11" result="n"/>
+<feColorMatrix in="n" type="matrix" values="0 0 0 0 0.11 0 0 0 0 0.11 0 0 0 0 0.14 0 0 0 0.2 0" result="g"/>
+<feComposite in="g" in2="SourceGraphic" operator="in" result="gc"/>
+<feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="gc"/></feMerge>
+</filter>
+<linearGradient id="g-head" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" style="stop-color:var(--wdw-c2,#5CC9C4)"/>
+<stop offset="1" style="stop-color:var(--wdw-c1,#3E8F7C)"/>
+</linearGradient>
+<linearGradient id="g-body" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" style="stop-color:var(--wdw-c1,#3E8F7C)"/>
+<stop offset="1" style="stop-color:var(--wdw-ink,#1B1B22)"/>
+</linearGradient>
+<radialGradient id="g-glow" cx="0.5" cy="0.5" r="0.5">
+<stop offset="0" style="stop-color:var(--wdw-c3,#E2A63C);stop-opacity:0.75"/>
+<stop offset="1" style="stop-color:var(--wdw-c3,#E2A63C);stop-opacity:0"/>
+</radialGradient>
+<pattern id="g-hui" width="16" height="16" patternUnits="userSpaceOnUse">
+<path d="M2 14V2h12v12H6V6h6v6" style="fill:none;stroke:var(--wdw-c3,#E2A63C);stroke-width:1.6;stroke-linecap:square"/>
+</pattern>
+</defs>
+<g filter="url(#enemy-guard-grain)">
+<ellipse cx="64" cy="114" rx="26" ry="7" style="fill:var(--wdw-ink,#1B1B22)" opacity="0.18"/>
+<rect x="44" y="92" width="14" height="20" rx="2" style="fill:var(--wdw-c1,#3E8F7C);stroke:var(--wdw-ink,#1B1B22);stroke-width:3;stroke-linejoin:round;stroke-linecap:round"/>
+<rect x="70" y="92" width="14" height="20" rx="2" style="fill:var(--wdw-c1,#3E8F7C);stroke:var(--wdw-ink,#1B1B22);stroke-width:3;stroke-linejoin:round;stroke-linecap:round"/>
+<path d="M40 60h48l-4 36H44z" fill="url(#g-body)" style="stroke:var(--wdw-ink,#1B1B22);stroke-width:3;stroke-linejoin:round;stroke-linecap:round"/>
+<path d="M40 60h48l-4 36H44z" fill="url(#g-hui)" opacity="0.28"/>
+<rect x="24" y="74" width="12" height="22" rx="3" style="fill:var(--wdw-c1,#3E8F7C);stroke:var(--wdw-ink,#1B1B22);stroke-width:3;stroke-linejoin:round;stroke-linecap:round"/>
+<rect x="92" y="74" width="12" height="22" rx="3" style="fill:var(--wdw-c1,#3E8F7C);stroke:var(--wdw-ink,#1B1B22);stroke-width:3;stroke-linejoin:round;stroke-linecap:round"/>
+<path d="M22 54l20-6v22l-18 6z" style="fill:var(--wdw-c2,#5CC9C4);stroke:var(--wdw-ink,#1B1B22);stroke-width:3;stroke-linejoin:round;stroke-linecap:round"/>
+<path d="M106 54l-20-6v22l18 6z" style="fill:var(--wdw-c2,#5CC9C4);stroke:var(--wdw-ink,#1B1B22);stroke-width:3;stroke-linejoin:round;stroke-linecap:round"/>
+<path d="M64 6l22 22v32H42V28z" fill="url(#g-head)" style="stroke:var(--wdw-ink,#1B1B22);stroke-width:3;stroke-linejoin:round;stroke-linecap:round"/>
+<path d="M64 16l13 13v22H51V29z" style="fill:none;stroke:var(--wdw-c3,#E2A63C);stroke-width:2.2;stroke-linejoin:round"/>
+<circle cx="64" cy="38" r="16" fill="url(#g-glow)"/>
+<path d="M64 30l6 8-6 8-6-8z" style="fill:var(--wdw-c3,#E2A63C);stroke:var(--wdw-ink,#1B1B22);stroke-width:2;stroke-linejoin:round;stroke-linecap:round"/>
+<path d="M50 64l6 8-4 6" style="fill:none;stroke:var(--wdw-ink,#1B1B22);stroke-width:1.6;stroke-linecap:round"/>
+</g>
+</svg>
+
+<figcaption><b>失落守卫</b><span>enemy-guard</span><em>unit.guard</em></figcaption>
+</figure>
+<figure class="card" data-palette="captain">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160" role="img" aria-label="The Captain Who Put Out the Light">
+<title>熄灯船长 / The Captain Who Put Out the Light</title>
+<defs>
+<filter id="boss-captain-grain" x="-4%" y="-4%" width="108%" height="108%">
+<feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="11" result="n"/>
+<feColorMatrix in="n" type="matrix" values="0 0 0 0 0.11 0 0 0 0 0.11 0 0 0 0 0.14 0 0 0 0.2 0" result="g"/>
+<feComposite in="g" in2="SourceGraphic" operator="in" result="gc"/>
+<feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="gc"/></feMerge>
+</filter>
+<linearGradient id="b-cloak" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" style="stop-color:var(--wdw-c1,#3E8F7C)"/>
+<stop offset="1" style="stop-color:var(--wdw-ink,#1B1B22)"/>
+</linearGradient>
+<linearGradient id="b-armor" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" style="stop-color:var(--wdw-c2,#5CC9C4)"/>
+<stop offset="1" style="stop-color:var(--wdw-c1,#3E8F7C)"/>
+</linearGradient>
+<radialGradient id="b-glow" cx="0.5" cy="0.5" r="0.5">
+<stop offset="0" style="stop-color:var(--wdw-c4,#F4F1E6);stop-opacity:0.8"/>
+<stop offset="1" style="stop-color:var(--wdw-c4,#F4F1E6);stop-opacity:0"/>
+</radialGradient>
+<pattern id="b-hui" width="16" height="16" patternUnits="userSpaceOnUse">
+<path d="M2 14V2h12v12H6V6h6v6" style="fill:none;stroke:var(--wdw-c3,#E2A63C);stroke-width:1.6;stroke-linecap:square"/>
+</pattern>
+<pattern id="b-dia" width="16" height="16" patternUnits="userSpaceOnUse">
+<path d="M8 1l7 7-7 7-7-7z" style="fill:none;stroke:var(--wdw-c3,#E2A63C);stroke-width:1.4"/>
+<path d="M8 5l3 3-3 3-3-3z" style="fill:var(--wdw-c3,#E2A63C)"/>
+</pattern>
+</defs>
+<g filter="url(#boss-captain-grain)">
+<ellipse cx="80" cy="146" rx="40" ry="9" style="fill:var(--wdw-ink,#1B1B22)" opacity="0.18"/>
+<path d="M132 146L116 30" style="stroke:var(--wdw-ink,#1B1B22);stroke-width:6;stroke-linecap:round" fill="none"/>
+<path d="M116 30l16 6-4 22-16-8z" style="fill:var(--wdw-c4,#F4F1E6);stroke:var(--wdw-ink,#1B1B22);stroke-width:3;stroke-linejoin:round;stroke-linecap:round"/>
+<path d="M134 64l10 4-3 12-10-4z" style="fill:var(--wdw-dark,#2A3350);stroke:var(--wdw-ink,#1B1B22);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round"/>
+<path d="M52 76h56l18 70H34z" fill="url(#b-cloak)" style="stroke:var(--wdw-ink,#1B1B22);stroke-width:3;stroke-linejoin:round;stroke-linecap:round"/>
+<path d="M36 134h88l3 12H33z" style="fill:var(--wdw-c3,#E2A63C)"/>
+<path d="M36 134h88l3 12H33z" fill="url(#b-hui)" opacity="0.55"/>
+<path d="M60 76h40l-4 44H64z" fill="url(#b-armor)" style="stroke:var(--wdw-ink,#1B1B22);stroke-width:3;stroke-linejoin:round;stroke-linecap:round"/>
+<path d="M40 72l22-8v22l-20 8z" style="fill:var(--wdw-c3,#E2A63C);stroke:var(--wdw-ink,#1B1B22);stroke-width:3;stroke-linejoin:round;stroke-linecap:round"/>
+<path d="M120 72l-22-8v22l20 8z" style="fill:var(--wdw-c3,#E2A63C);stroke:var(--wdw-ink,#1B1B22);stroke-width:3;stroke-linejoin:round;stroke-linecap:round"/>
+<path d="M40 72l22-8v22l-20 8z" fill="url(#b-dia)" opacity="0.6"/>
+<path d="M120 72l-22-8v22l20 8z" fill="url(#b-dia)" opacity="0.6"/>
+<circle cx="80" cy="54" r="19" style="fill:var(--wdw-skin,#FBE9D7);stroke:var(--wdw-ink,#1B1B22);stroke-width:3;stroke-linejoin:round;stroke-linecap:round"/>
+<path d="M52 46c6-24 50-24 56 0-10-5-46-5-56 0z" style="fill:var(--wdw-c1,#3E8F7C);stroke:var(--wdw-ink,#1B1B22);stroke-width:3;stroke-linejoin:round;stroke-linecap:round"/>
+<path d="M46 46h68l-5 8H51z" style="fill:var(--wdw-c1,#3E8F7C);stroke:var(--wdw-ink,#1B1B22);stroke-width:3;stroke-linejoin:round;stroke-linecap:round"/>
+<path d="M58 41h44" style="stroke:var(--wdw-c3,#E2A63C);stroke-width:3;stroke-linecap:round"/>
+<path d="M80 10l8 10-8 10-8-10z" style="fill:var(--wdw-dark,#2A3350);stroke:var(--wdw-ink,#1B1B22);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round"/>
+<circle cx="72" cy="58" r="9" fill="url(#b-glow)"/>
+<circle cx="88" cy="58" r="9" fill="url(#b-glow)"/>
+<path d="M67 56h10l-2 4h-7z" style="fill:var(--wdw-c4,#F4F1E6)"/>
+<path d="M83 56h10l-2 4h-7z" style="fill:var(--wdw-c4,#F4F1E6)"/>
+<path d="M74 68h12" style="stroke:var(--wdw-ink,#1B1B22);stroke-width:2.2;stroke-linecap:round" fill="none"/>
+</g>
+</svg>
+
+<figcaption><b>熄灯船长</b><span>boss-captain</span><em>unit.captain</em></figcaption>
+</figure></div>
+</section>
+<section>
+<h2>建筑</h2>
+<p class="note">灯塔与闸门，锚点在底边中点。</p>
+<div class="grid"><figure class="card" data-palette="stone">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 224" width="160" height="224" role="img" aria-label="Lighthouse">
+<title>灯塔 / Lighthouse</title>
+<defs>
+<filter id="struct-lighthouse-grain" x="-4%" y="-4%" width="108%" height="108%">
+<feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="11" result="n"/>
+<feColorMatrix in="n" type="matrix" values="0 0 0 0 0.11 0 0 0 0 0.11 0 0 0 0 0.14 0 0 0 0.2 0" result="g"/>
+<feComposite in="g" in2="SourceGraphic" operator="in" result="gc"/>
+<feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="gc"/></feMerge>
+</filter>
+<linearGradient id="l-body" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" style="stop-color:var(--wdw-c4,#F4F1E6)"/>
+<stop offset="1" style="stop-color:var(--wdw-mist,#CDEEEA)"/>
+</linearGradient>
+<linearGradient id="l-roof" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" style="stop-color:var(--wdw-c2,#5CC9C4)"/>
+<stop offset="1" style="stop-color:var(--wdw-c1,#3E8F7C)"/>
+</linearGradient>
+<radialGradient id="l-glow" cx="0.5" cy="0.5" r="0.5">
+<stop offset="0" style="stop-color:var(--wdw-cobalt,#3A5FC8);stop-opacity:0.7"/>
+<stop offset="1" style="stop-color:var(--wdw-cobalt,#3A5FC8);stop-opacity:0"/>
+</radialGradient>
+<pattern id="l-hui" width="16" height="16" patternUnits="userSpaceOnUse">
+<path d="M2 14V2h12v12H6V6h6v6" style="fill:none;stroke:var(--wdw-c3,#E2A63C);stroke-width:1.6;stroke-linecap:square"/>
+</pattern>
+</defs>
+<g filter="url(#struct-lighthouse-grain)">
+<ellipse cx="80" cy="208" rx="52" ry="10" style="fill:var(--wdw-ink,#1B1B22)" opacity="0.18"/>
+<path d="M26 208l14-26 22 10 14-18 20 14 16-10 22 30z" style="fill:var(--wdw-c1,#3E8F7C);stroke:var(--wdw-ink,#1B1B22);stroke-width:3;stroke-linejoin:round;stroke-linecap:round"/>
+<path d="M58 196l6-116h32l6 116z" fill="url(#l-body)" style="stroke:var(--wdw-ink,#1B1B22);stroke-width:3;stroke-linejoin:round;stroke-linecap:round"/>
+<path d="M60.4 150h39.2l.8 16H59.6z" style="fill:var(--wdw-c2,#5CC9C4)"/>
+<path d="M62.4 110h35.2l.7 14H61.7z" style="fill:var(--wdw-c2,#5CC9C4)"/>
+<path d="M72 196v-22a8 8 0 0 1 16 0v22z" style="fill:var(--wdw-c1,#3E8F7C);stroke:var(--wdw-ink,#1B1B22);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round"/>
+<path d="M72 196v-22a8 8 0 0 1 16 0v22z" fill="url(#l-hui)" opacity="0.6"/>
+<path d="M74 96V84a6 6 0 0 1 12 0v12z" style="fill:var(--wdw-c1,#3E8F7C);stroke:var(--wdw-ink,#1B1B22);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round"/>
+<rect x="52" y="70" width="56" height="10" rx="2" style="fill:var(--wdw-c3,#E2A63C);stroke:var(--wdw-ink,#1B1B22);stroke-width:3;stroke-linejoin:round;stroke-linecap:round"/>
+<circle cx="80" cy="54" r="30" fill="url(#l-glow)"/>
+<rect x="64" y="38" width="32" height="32" style="fill:var(--wdw-dark,#2A3350);stroke:var(--wdw-ink,#1B1B22);stroke-width:3;stroke-linejoin:round;stroke-linecap:round"/>
+<path d="M80 38v32M64 54h32" style="stroke:var(--wdw-c3,#E2A63C);stroke-width:1.8" fill="none"/>
+<path d="M58 38L80 8l22 30z" fill="url(#l-roof)" style="stroke:var(--wdw-ink,#1B1B22);stroke-width:3;stroke-linejoin:round;stroke-linecap:round"/>
+<circle cx="80" cy="5" r="3.5" style="fill:var(--wdw-c3,#E2A63C);stroke:var(--wdw-ink,#1B1B22);stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round"/>
+
+<g transform="translate(6 176) scale(0.5)" opacity="0.9">
+<path d="M12 46C2 46 0 34 10 30 6 18 20 10 30 17 34 4 58 2 62 16 74 8 90 18 86 32 98 34 98 48 86 48Z" style="fill:var(--wdw-ivory,#F4F1E6);stroke:var(--wdw-deep,#1F3B8C);stroke-width:4;stroke-linejoin:round"/>
+<path d="M34 38q-10-1-10-10 0-10 11-10 10 0 10 10 0 7-7 8" style="fill:none;stroke:var(--wdw-deep,#1F3B8C);stroke-width:4;stroke-linecap:round"/>
+</g>
+
+<g transform="translate(112 182) scale(0.45)" opacity="0.9">
+<path d="M12 46C2 46 0 34 10 30 6 18 20 10 30 17 34 4 58 2 62 16 74 8 90 18 86 32 98 34 98 48 86 48Z" style="fill:var(--wdw-ivory,#F4F1E6);stroke:var(--wdw-deep,#1F3B8C);stroke-width:4.444444444444445;stroke-linejoin:round"/>
+<path d="M34 38q-10-1-10-10 0-10 11-10 10 0 10 10 0 7-7 8" style="fill:none;stroke:var(--wdw-deep,#1F3B8C);stroke-width:4.444444444444445;stroke-linecap:round"/>
+</g>
+</g>
+</svg>
+
+<figcaption><b>灯塔</b><span>struct-lighthouse</span><em>struct.lighthouse</em></figcaption>
+</figure>
+<figure class="card" data-palette="gate">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192" width="192" height="192" role="img" aria-label="Gate">
+<title>闸门 / Gate</title>
+<defs>
+<filter id="struct-gate-grain" x="-4%" y="-4%" width="108%" height="108%">
+<feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="11" result="n"/>
+<feColorMatrix in="n" type="matrix" values="0 0 0 0 0.11 0 0 0 0 0.11 0 0 0 0 0.14 0 0 0 0.2 0" result="g"/>
+<feComposite in="g" in2="SourceGraphic" operator="in" result="gc"/>
+<feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="gc"/></feMerge>
+</filter>
+<linearGradient id="gt-pillar" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" style="stop-color:var(--wdw-c2,#5CC9C4)"/>
+<stop offset="1" style="stop-color:var(--wdw-c1,#3E8F7C)"/>
+</linearGradient>
+<pattern id="gt-hui" width="16" height="16" patternUnits="userSpaceOnUse">
+<path d="M2 14V2h12v12H6V6h6v6" style="fill:none;stroke:var(--wdw-c3,#E2A63C);stroke-width:1.6;stroke-linecap:square"/>
+</pattern>
+<pattern id="gt-dia" width="16" height="16" patternUnits="userSpaceOnUse">
+<path d="M8 1l7 7-7 7-7-7z" style="fill:none;stroke:var(--wdw-c3,#E2A63C);stroke-width:1.4"/>
+<path d="M8 5l3 3-3 3-3-3z" style="fill:var(--wdw-c3,#E2A63C)"/>
+</pattern>
+</defs>
+<g filter="url(#struct-gate-grain)">
+<ellipse cx="96" cy="178" rx="80" ry="10" style="fill:var(--wdw-ink,#1B1B22)" opacity="0.18"/>
+<path d="M56 60h80v116H56z" style="fill:var(--wdw-night,#16224F)" opacity="0.92"/>
+<path d="M68 60v116M80 60v116M96 60v116M112 60v116M124 60v116" style="stroke:var(--wdw-ink,#1B1B22);stroke-width:5" fill="none"/>
+<path d="M56 96h80M56 140h80" style="stroke:var(--wdw-ink,#1B1B22);stroke-width:4" fill="none"/>
+<path d="M28 176V56h28v120z" fill="url(#gt-pillar)" style="stroke:var(--wdw-ink,#1B1B22);stroke-width:3;stroke-linejoin:round;stroke-linecap:round"/>
+<path d="M136 176V56h28v120z" fill="url(#gt-pillar)" style="stroke:var(--wdw-ink,#1B1B22);stroke-width:3;stroke-linejoin:round;stroke-linecap:round"/>
+<path d="M35 66h14v102H35z" style="fill:none;stroke:var(--wdw-c3,#E2A63C);stroke-width:2"/>
+<path d="M143 66h14v102h-14z" style="fill:none;stroke:var(--wdw-c3,#E2A63C);stroke-width:2"/>
+<path d="M20 36h152v24H20z" style="fill:var(--wdw-c1,#3E8F7C);stroke:var(--wdw-ink,#1B1B22);stroke-width:3;stroke-linejoin:round;stroke-linecap:round"/>
+<path d="M20 36h152v24H20z" fill="url(#gt-hui)" opacity="0.6"/>
+<path d="M96 6l12 15-12 15-12-15z" style="fill:var(--wdw-dark,#2A3350);stroke:var(--wdw-ink,#1B1B22);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round"/>
+<path d="M20 176h152v8H20z" style="fill:var(--wdw-c4,#F4F1E6);stroke:var(--wdw-ink,#1B1B22);stroke-width:3;stroke-linejoin:round;stroke-linecap:round"/>
+</g>
+</svg>
+
+<figcaption><b>闸门</b><span>struct-gate</span><em>struct.gate</em></figcaption>
+</figure></div>
+</section>
+<section>
+<h2>道具</h2>
+<p class="note">地面掉落物，锚点在中心。</p>
+<div class="grid"><figure class="card" data-palette="keeper">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Lamp-oil Tonic">
+<title>灯油药剂 / Lamp-oil Tonic</title>
+<defs>
+<filter id="item-potion-grain" x="-4%" y="-4%" width="108%" height="108%">
+<feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="11" result="n"/>
+<feColorMatrix in="n" type="matrix" values="0 0 0 0 0.11 0 0 0 0 0.11 0 0 0 0 0.14 0 0 0 0.2 0" result="g"/>
+<feComposite in="g" in2="SourceGraphic" operator="in" result="gc"/>
+<feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="gc"/></feMerge>
+</filter>
+<radialGradient id="p-glow" cx="0.5" cy="0.5" r="0.5">
+<stop offset="0" style="stop-color:var(--wdw-pale,#F6D97A);stop-opacity:0.85"/>
+<stop offset="1" style="stop-color:var(--wdw-pale,#F6D97A);stop-opacity:0"/>
+</radialGradient>
+<linearGradient id="p-glass" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" style="stop-color:var(--wdw-c2,#5CC9C4)"/>
+<stop offset="1" style="stop-color:var(--wdw-mist,#CDEEEA)"/>
+</linearGradient>
+</defs>
+<g filter="url(#item-potion-grain)">
+<ellipse cx="32" cy="57" rx="14" ry="3.5" style="fill:var(--wdw-ink,#1B1B22)" opacity="0.18"/>
+<circle cx="32" cy="40" r="24" fill="url(#p-glow)"/>
+<path d="M26 14h12v12H26z" style="fill:var(--wdw-c2,#5CC9C4);stroke:var(--wdw-ink,#1B1B22);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round"/>
+<circle cx="32" cy="40" r="17" fill="url(#p-glass)" style="stroke:var(--wdw-ink,#1B1B22);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round"/>
+<path d="M16.5 42a15.5 15.5 0 0 0 31 0z" style="fill:var(--wdw-c3,#E2A63C)"/>
+<path d="M22 34h20" style="stroke:var(--wdw-ivory,#F4F1E6);stroke-width:2;stroke-linecap:round" opacity="0.75"/>
+<rect x="24" y="9" width="16" height="6" rx="2" style="fill:var(--wdw-c3,#E2A63C);stroke:var(--wdw-ink,#1B1B22);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round"/>
+<path transform="translate(49 16) scale(0.7)" d="M0-9Q1.2-1.2 9 0 1.2 1.2 0 9-1.2 1.2-9 0-1.2-1.2 0-9Z" style="fill:var(--wdw-lamp,#FFF2B0)"/>
+</g>
+</svg>
+
+<figcaption><b>灯油药剂</b><span>item-potion</span><em>item.potion</em></figcaption>
+</figure>
+<figure class="card" data-palette="keeper">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="The Keeper's Old Blade">
+<title>守灯人的旧剑 / The Keeper's Old Blade</title>
+<defs>
+<filter id="item-blade-grain" x="-4%" y="-4%" width="108%" height="108%">
+<feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="11" result="n"/>
+<feColorMatrix in="n" type="matrix" values="0 0 0 0 0.11 0 0 0 0 0.11 0 0 0 0 0.14 0 0 0 0.2 0" result="g"/>
+<feComposite in="g" in2="SourceGraphic" operator="in" result="gc"/>
+<feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="gc"/></feMerge>
+</filter>
+<linearGradient id="bl-blade" x1="0" y1="0" x2="1" y2="0">
+<stop offset="0" style="stop-color:var(--wdw-c2,#5CC9C4)"/>
+<stop offset="1" style="stop-color:var(--wdw-c4,#F4F1E6)"/>
+</linearGradient>
+</defs>
+<g filter="url(#item-blade-grain)">
+<ellipse cx="32" cy="57" rx="14" ry="3.5" style="fill:var(--wdw-ink,#1B1B22)" opacity="0.18"/>
+<g transform="rotate(-45 32 32)">
+<path d="M32 6l6 8v28H26V14z" fill="url(#bl-blade)" style="stroke:var(--wdw-ink,#1B1B22);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round"/>
+<path d="M32 11v29" style="stroke:var(--wdw-c4,#F4F1E6);stroke-width:1.6" fill="none"/>
+<rect x="20" y="42" width="24" height="6" rx="2" style="fill:var(--wdw-c3,#E2A63C);stroke:var(--wdw-ink,#1B1B22);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round"/>
+<rect x="29" y="48" width="6" height="10" style="fill:var(--wdw-c1,#3E8F7C);stroke:var(--wdw-ink,#1B1B22);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round"/>
+<circle cx="32" cy="60" r="3.5" style="fill:var(--wdw-c3,#E2A63C);stroke:var(--wdw-ink,#1B1B22);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round"/>
+</g>
+</g>
+</svg>
+
+<figcaption><b>守灯人的旧剑</b><span>item-blade</span><em>item.blade</em></figcaption>
+</figure>
+<figure class="card" data-palette="keeper">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Lamp Oil">
+<title>灯油 / Lamp Oil</title>
+<defs>
+<filter id="item-oil-grain" x="-4%" y="-4%" width="108%" height="108%">
+<feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="11" result="n"/>
+<feColorMatrix in="n" type="matrix" values="0 0 0 0 0.11 0 0 0 0 0.11 0 0 0 0 0.14 0 0 0 0.2 0" result="g"/>
+<feComposite in="g" in2="SourceGraphic" operator="in" result="gc"/>
+<feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="gc"/></feMerge>
+</filter>
+<linearGradient id="oi-jar" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" style="stop-color:var(--wdw-c2,#5CC9C4)"/>
+<stop offset="1" style="stop-color:var(--wdw-c1,#3E8F7C)"/>
+</linearGradient>
+</defs>
+<g filter="url(#item-oil-grain)">
+<ellipse cx="32" cy="58" rx="15" ry="3.5" style="fill:var(--wdw-ink,#1B1B22)" opacity="0.18"/>
+<path d="M22 20h20l-3 6c8 4 12 10 12 17 0 8-8 13-19 13s-19-5-19-13c0-7 4-13 12-17z" fill="url(#oi-jar)" style="stroke:var(--wdw-ink,#1B1B22);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round"/>
+<path d="M18 31h28" style="stroke:var(--wdw-c4,#F4F1E6);stroke-width:3" fill="none"/>
+<path d="M32 35c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11z" style="fill:var(--wdw-c3,#E2A63C);stroke:var(--wdw-ink,#1B1B22);stroke-width:2;stroke-linejoin:round;stroke-linecap:round"/>
+<rect x="21" y="14" width="22" height="7" rx="2" style="fill:var(--wdw-c3,#E2A63C);stroke:var(--wdw-ink,#1B1B22);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round"/>
+</g>
+</svg>
+
+<figcaption><b>灯油</b><span>item-oil</span><em>item.oil</em></figcaption>
+</figure></div>
+</section>
+<section>
+<h2>技能</h2>
+<p class="note">单帧特效图，实际播放时由引擎做缩放和淡出。</p>
+<div class="grid"><figure class="card" data-palette="">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192" width="192" height="192" role="img" aria-label="Heavy Slash">
+<title>重斩 / Heavy Slash</title>
+<defs>
+<filter id="skill-slash-grain" x="-4%" y="-4%" width="108%" height="108%">
+<feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="11" result="n"/>
+<feColorMatrix in="n" type="matrix" values="0 0 0 0 0.11 0 0 0 0 0.11 0 0 0 0 0.14 0 0 0 0.2 0" result="g"/>
+<feComposite in="g" in2="SourceGraphic" operator="in" result="gc"/>
+<feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="gc"/></feMerge>
+</filter>
+<linearGradient id="sl-arc" x1="0" y1="0" x2="1" y2="0">
+<stop offset="0" style="stop-color:var(--wdw-c3,#E2A63C)"/>
+<stop offset="1" style="stop-color:var(--wdw-ivory,#F4F1E6)"/>
+</linearGradient>
+<radialGradient id="sl-glow" cx="0.5" cy="0.5" r="0.5">
+<stop offset="0" style="stop-color:var(--wdw-pale,#F6D97A);stop-opacity:0.55"/>
+<stop offset="1" style="stop-color:var(--wdw-pale,#F6D97A);stop-opacity:0"/>
+</radialGradient>
+<pattern id="sl-hui" width="16" height="16" patternUnits="userSpaceOnUse">
+<path d="M2 14V2h12v12H6V6h6v6" style="fill:none;stroke:var(--wdw-c3,#E2A63C);stroke-width:1.6;stroke-linecap:square"/>
+</pattern>
+</defs>
+<g filter="url(#skill-slash-grain)">
+<circle cx="96" cy="96" r="90" fill="url(#sl-glow)"/>
+<path d="M30 162C14 96 56 30 162 22 112 48 78 96 76 166z" fill="url(#sl-arc)" style="stroke:var(--wdw-ink,#1B1B22);stroke-width:3;stroke-linejoin:round;stroke-linecap:round"/>
+<path d="M30 162C14 96 56 30 162 22 112 48 78 96 76 166z" fill="url(#sl-hui)" opacity="0.35"/>
+<path d="M46 150C40 100 72 50 140 34" style="fill:none;stroke:var(--wdw-c3,#E2A63C);stroke-width:2.5;stroke-dasharray:10 6;stroke-linecap:round"/>
+<path d="M126 62l16-8-8 16z" style="fill:var(--wdw-c3,#E2A63C);stroke:var(--wdw-ink,#1B1B22);stroke-width:2;stroke-linejoin:round;stroke-linecap:round"/>
+<path d="M148 96l12-4-4 12z" style="fill:var(--wdw-c4,#F4F1E6);stroke:var(--wdw-ink,#1B1B22);stroke-width:2;stroke-linejoin:round;stroke-linecap:round"/>
+<path d="M104 140l10-6-4 12z" style="fill:var(--wdw-c4,#F4F1E6);stroke:var(--wdw-ink,#1B1B22);stroke-width:2;stroke-linejoin:round;stroke-linecap:round"/>
+<path transform="translate(150 52) scale(1.1)" d="M0-9Q1.2-1.2 9 0 1.2 1.2 0 9-1.2 1.2-9 0-1.2-1.2 0-9Z" style="fill:var(--wdw-lamp,#FFF2B0)"/>
+<path transform="translate(60 60) scale(0.7)" d="M0-9Q1.2-1.2 9 0 1.2 1.2 0 9-1.2 1.2-9 0-1.2-1.2 0-9Z" style="fill:var(--wdw-ivory,#F4F1E6)"/>
+<path transform="translate(96 168) scale(0.6)" d="M0-9Q1.2-1.2 9 0 1.2 1.2 0 9-1.2 1.2-9 0-1.2-1.2 0-9Z" style="fill:var(--wdw-ivory,#F4F1E6)"/>
+</g>
+</svg>
+
+<figcaption><b>重斩</b><span>skill-slash</span><em>skill.slash</em></figcaption>
+</figure>
+<figure class="card" data-palette="">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192" width="192" height="192" role="img" aria-label="Mend">
+<title>自我修复 / Mend</title>
+<defs>
+<filter id="skill-mend-grain" x="-4%" y="-4%" width="108%" height="108%">
+<feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="11" result="n"/>
+<feColorMatrix in="n" type="matrix" values="0 0 0 0 0.11 0 0 0 0 0.11 0 0 0 0 0.14 0 0 0 0.2 0" result="g"/>
+<feComposite in="g" in2="SourceGraphic" operator="in" result="gc"/>
+<feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="gc"/></feMerge>
+</filter>
+<radialGradient id="m-glow" cx="0.5" cy="0.5" r="0.5">
+<stop offset="0" style="stop-color:var(--wdw-c2,#5CC9C4);stop-opacity:0.5"/>
+<stop offset="1" style="stop-color:var(--wdw-c2,#5CC9C4);stop-opacity:0"/>
+</radialGradient>
+<linearGradient id="m-petal" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" style="stop-color:var(--wdw-ivory,#F4F1E6)"/>
+<stop offset="1" style="stop-color:var(--wdw-c2,#5CC9C4)"/>
+</linearGradient>
+</defs>
+<g filter="url(#skill-mend-grain)">
+<circle cx="96" cy="96" r="90" fill="url(#m-glow)"/>
+<circle cx="96" cy="96" r="72" style="fill:none;stroke:var(--wdw-c2,#5CC9C4);stroke-width:4"/>
+<circle cx="96" cy="96" r="56" style="fill:none;stroke:var(--wdw-c3,#E2A63C);stroke-width:2.5;stroke-dasharray:6 8"/>
+<circle cx="96" cy="96" r="40" style="fill:none;stroke:var(--wdw-c4,#F4F1E6);stroke-width:3"/>
+<path transform="rotate(0 96 96)" d="M96 96C84 76 88 58 96 46 104 58 108 76 96 96z" fill="url(#m-petal)" style="stroke:var(--wdw-c1,#3E8F7C);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round"/>
+<path transform="rotate(60 96 96)" d="M96 96C84 76 88 58 96 46 104 58 108 76 96 96z" fill="url(#m-petal)" style="stroke:var(--wdw-c1,#3E8F7C);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round"/>
+<path transform="rotate(120 96 96)" d="M96 96C84 76 88 58 96 46 104 58 108 76 96 96z" fill="url(#m-petal)" style="stroke:var(--wdw-c1,#3E8F7C);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round"/>
+<path transform="rotate(180 96 96)" d="M96 96C84 76 88 58 96 46 104 58 108 76 96 96z" fill="url(#m-petal)" style="stroke:var(--wdw-c1,#3E8F7C);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round"/>
+<path transform="rotate(240 96 96)" d="M96 96C84 76 88 58 96 46 104 58 108 76 96 96z" fill="url(#m-petal)" style="stroke:var(--wdw-c1,#3E8F7C);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round"/>
+<path transform="rotate(300 96 96)" d="M96 96C84 76 88 58 96 46 104 58 108 76 96 96z" fill="url(#m-petal)" style="stroke:var(--wdw-c1,#3E8F7C);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round"/>
+<circle cx="96" cy="96" r="10" style="fill:var(--wdw-c3,#E2A63C);stroke:var(--wdw-ink,#1B1B22);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round"/>
+<path d="M40 62h12M46 56v12" style="stroke:var(--wdw-c4,#F4F1E6);stroke-width:4;stroke-linecap:round" fill="none"/>
+<path d="M140 132h12M146 126v12" style="stroke:var(--wdw-c4,#F4F1E6);stroke-width:4;stroke-linecap:round" fill="none"/>
+<circle cx="52" cy="130" r="4" style="fill:var(--wdw-c4,#F4F1E6)"/>
+<circle cx="140" cy="60" r="4" style="fill:var(--wdw-c4,#F4F1E6)"/>
+<path transform="translate(30 100) scale(0.7)" d="M0-9Q1.2-1.2 9 0 1.2 1.2 0 9-1.2 1.2-9 0-1.2-1.2 0-9Z" style="fill:var(--wdw-lamp,#FFF2B0)"/>
+<path transform="translate(162 96) scale(0.7)" d="M0-9Q1.2-1.2 9 0 1.2 1.2 0 9-1.2 1.2-9 0-1.2-1.2 0-9Z" style="fill:var(--wdw-lamp,#FFF2B0)"/>
+<path transform="translate(96 22) scale(0.8)" d="M0-9Q1.2-1.2 9 0 1.2 1.2 0 9-1.2 1.2-9 0-1.2-1.2 0-9Z" style="fill:var(--wdw-lamp,#FFF2B0)"/>
+</g>
+</svg>
+
+<figcaption><b>自我修复</b><span>skill-mend</span><em>skill.mend</em></figcaption>
+</figure>
+<figure class="card" data-palette="">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192" width="192" height="192" role="img" aria-label="Shockwave">
+<title>震荡波 / Shockwave</title>
+<defs>
+<filter id="skill-shockwave-grain" x="-4%" y="-4%" width="108%" height="108%">
+<feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="11" result="n"/>
+<feColorMatrix in="n" type="matrix" values="0 0 0 0 0.11 0 0 0 0 0.11 0 0 0 0 0.14 0 0 0 0.2 0" result="g"/>
+<feComposite in="g" in2="SourceGraphic" operator="in" result="gc"/>
+<feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="gc"/></feMerge>
+</filter>
+<radialGradient id="sw-glow" cx="0.5" cy="0.5" r="0.5">
+<stop offset="0" style="stop-color:var(--wdw-c3,#E2A63C);stop-opacity:0.5"/>
+<stop offset="1" style="stop-color:var(--wdw-c3,#E2A63C);stop-opacity:0"/>
+</radialGradient>
+<pattern id="sw-dia" width="16" height="16" patternUnits="userSpaceOnUse">
+<path d="M8 1l7 7-7 7-7-7z" style="fill:none;stroke:var(--wdw-c3,#E2A63C);stroke-width:1.4"/>
+<path d="M8 5l3 3-3 3-3-3z" style="fill:var(--wdw-c3,#E2A63C)"/>
+</pattern>
+</defs>
+<g filter="url(#skill-shockwave-grain)">
+<circle cx="96" cy="96" r="90" fill="url(#sw-glow)"/>
+<circle cx="96" cy="96" r="76" style="fill:none;stroke:var(--wdw-c1,#3E8F7C);stroke-width:6;stroke-dasharray:60 18"/>
+<circle cx="96" cy="96" r="54" style="fill:none;stroke:var(--wdw-c3,#E2A63C);stroke-width:4;stroke-dasharray:40 14"/>
+<circle cx="96" cy="96" r="32" style="fill:none;stroke:var(--wdw-c4,#F4F1E6);stroke-width:4"/>
+<path transform="rotate(0 96 96)" d="M96 10l8 16h-16z" style="fill:var(--wdw-c2,#5CC9C4);stroke:var(--wdw-ink,#1B1B22);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round"/>
+<path transform="rotate(45 96 96)" d="M96 10l8 16h-16z" style="fill:var(--wdw-c2,#5CC9C4);stroke:var(--wdw-ink,#1B1B22);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round"/>
+<path transform="rotate(90 96 96)" d="M96 10l8 16h-16z" style="fill:var(--wdw-c2,#5CC9C4);stroke:var(--wdw-ink,#1B1B22);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round"/>
+<path transform="rotate(135 96 96)" d="M96 10l8 16h-16z" style="fill:var(--wdw-c2,#5CC9C4);stroke:var(--wdw-ink,#1B1B22);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round"/>
+<path transform="rotate(180 96 96)" d="M96 10l8 16h-16z" style="fill:var(--wdw-c2,#5CC9C4);stroke:var(--wdw-ink,#1B1B22);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round"/>
+<path transform="rotate(225 96 96)" d="M96 10l8 16h-16z" style="fill:var(--wdw-c2,#5CC9C4);stroke:var(--wdw-ink,#1B1B22);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round"/>
+<path transform="rotate(270 96 96)" d="M96 10l8 16h-16z" style="fill:var(--wdw-c2,#5CC9C4);stroke:var(--wdw-ink,#1B1B22);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round"/>
+<path transform="rotate(315 96 96)" d="M96 10l8 16h-16z" style="fill:var(--wdw-c2,#5CC9C4);stroke:var(--wdw-ink,#1B1B22);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round"/>
+<path d="M96 74l22 22-22 22-22-22z" style="fill:var(--wdw-c3,#E2A63C);stroke:var(--wdw-ink,#1B1B22);stroke-width:3;stroke-linejoin:round;stroke-linecap:round"/>
+<path d="M96 74l22 22-22 22-22-22z" fill="url(#sw-dia)" opacity="0.6"/>
+
+<g transform="translate(14 132) scale(0.5)" opacity="1">
+<path d="M12 46C2 46 0 34 10 30 6 18 20 10 30 17 34 4 58 2 62 16 74 8 90 18 86 32 98 34 98 48 86 48Z" style="fill:var(--wdw-ivory,#F4F1E6);stroke:var(--wdw-c1,#3E8F7C);stroke-width:4.4;stroke-linejoin:round"/>
+<path d="M34 38q-10-1-10-10 0-10 11-10 10 0 10 10 0 7-7 8" style="fill:none;stroke:var(--wdw-c1,#3E8F7C);stroke-width:4.4;stroke-linecap:round"/>
+</g>
+
+<g transform="translate(128 20) scale(0.45)" opacity="1">
+<path d="M12 46C2 46 0 34 10 30 6 18 20 10 30 17 34 4 58 2 62 16 74 8 90 18 86 32 98 34 98 48 86 48Z" style="fill:var(--wdw-ivory,#F4F1E6);stroke:var(--wdw-c1,#3E8F7C);stroke-width:4.888888888888889;stroke-linejoin:round"/>
+<path d="M34 38q-10-1-10-10 0-10 11-10 10 0 10 10 0 7-7 8" style="fill:none;stroke:var(--wdw-c1,#3E8F7C);stroke-width:4.888888888888889;stroke-linecap:round"/>
+</g>
+</g>
+</svg>
+
+<figcaption><b>震荡波</b><span>skill-shockwave</span><em>skill.shockwave</em></figcaption>
+</figure></div>
+</section>
+<section>
+<h2>地块</h2>
+<p class="note">32px 网格用，4×4 平铺检查接缝；颜色由 map.json 的 env.palette 决定。</p>
+<div class="grid"><figure class="card" data-palette="">
+<div class="tilemap"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Grass">
+<title>草甸 / Grass</title>
+<defs>
+<filter id="tile-grass-grain" x="0" y="0" width="100%" height="100%">
+<feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="11"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.11 0 0 0 0 0.11 0 0 0 0 0.14 0 0 0 0.22 0"/>
+<feComposite in2="SourceGraphic" operator="in"/>
+</filter>
+</defs>
+
+<rect width="64" height="64" style="fill:var(--wdw-t-grass,#9AD6BE)"/>
+<path d="M14 22l3-6 3 6M44 40l3-6 3 6" style="fill:none;stroke:var(--wdw-jade,#3E8F7C);stroke-width:2;stroke-linecap:round;stroke-linejoin:round" opacity="0.45"/>
+<path d="M8 56h10M44 58h12" style="stroke:var(--wdw-mist,#CDEEEA);stroke-width:2;stroke-linecap:round" opacity="0.55"/>
+<circle cx="26" cy="50" r="2" style="fill:var(--wdw-ivory,#F4F1E6)" opacity="0.9"/>
+<rect width="64" height="64" filter="url(#tile-grass-grain)" style="mix-blend-mode:multiply;pointer-events:none"/>
+</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Grass">
+<title>草甸 / Grass</title>
+<defs>
+<filter id="tile-grass-grain" x="0" y="0" width="100%" height="100%">
+<feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="11"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.11 0 0 0 0 0.11 0 0 0 0 0.14 0 0 0 0.22 0"/>
+<feComposite in2="SourceGraphic" operator="in"/>
+</filter>
+</defs>
+
+<rect width="64" height="64" style="fill:var(--wdw-t-grass,#9AD6BE)"/>
+<path d="M14 22l3-6 3 6M44 40l3-6 3 6" style="fill:none;stroke:var(--wdw-jade,#3E8F7C);stroke-width:2;stroke-linecap:round;stroke-linejoin:round" opacity="0.45"/>
+<path d="M8 56h10M44 58h12" style="stroke:var(--wdw-mist,#CDEEEA);stroke-width:2;stroke-linecap:round" opacity="0.55"/>
+<circle cx="26" cy="50" r="2" style="fill:var(--wdw-ivory,#F4F1E6)" opacity="0.9"/>
+<rect width="64" height="64" filter="url(#tile-grass-grain)" style="mix-blend-mode:multiply;pointer-events:none"/>
+</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Grass">
+<title>草甸 / Grass</title>
+<defs>
+<filter id="tile-grass-grain" x="0" y="0" width="100%" height="100%">
+<feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="11"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.11 0 0 0 0 0.11 0 0 0 0 0.14 0 0 0 0.22 0"/>
+<feComposite in2="SourceGraphic" operator="in"/>
+</filter>
+</defs>
+
+<rect width="64" height="64" style="fill:var(--wdw-t-grass,#9AD6BE)"/>
+<path d="M14 22l3-6 3 6M44 40l3-6 3 6" style="fill:none;stroke:var(--wdw-jade,#3E8F7C);stroke-width:2;stroke-linecap:round;stroke-linejoin:round" opacity="0.45"/>
+<path d="M8 56h10M44 58h12" style="stroke:var(--wdw-mist,#CDEEEA);stroke-width:2;stroke-linecap:round" opacity="0.55"/>
+<circle cx="26" cy="50" r="2" style="fill:var(--wdw-ivory,#F4F1E6)" opacity="0.9"/>
+<rect width="64" height="64" filter="url(#tile-grass-grain)" style="mix-blend-mode:multiply;pointer-events:none"/>
+</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Grass">
+<title>草甸 / Grass</title>
+<defs>
+<filter id="tile-grass-grain" x="0" y="0" width="100%" height="100%">
+<feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="11"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.11 0 0 0 0 0.11 0 0 0 0 0.14 0 0 0 0.22 0"/>
+<feComposite in2="SourceGraphic" operator="in"/>
+</filter>
+</defs>
+
+<rect width="64" height="64" style="fill:var(--wdw-t-grass,#9AD6BE)"/>
+<path d="M14 22l3-6 3 6M44 40l3-6 3 6" style="fill:none;stroke:var(--wdw-jade,#3E8F7C);stroke-width:2;stroke-linecap:round;stroke-linejoin:round" opacity="0.45"/>
+<path d="M8 56h10M44 58h12" style="stroke:var(--wdw-mist,#CDEEEA);stroke-width:2;stroke-linecap:round" opacity="0.55"/>
+<circle cx="26" cy="50" r="2" style="fill:var(--wdw-ivory,#F4F1E6)" opacity="0.9"/>
+<rect width="64" height="64" filter="url(#tile-grass-grain)" style="mix-blend-mode:multiply;pointer-events:none"/>
+</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Grass">
+<title>草甸 / Grass</title>
+<defs>
+<filter id="tile-grass-grain" x="0" y="0" width="100%" height="100%">
+<feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="11"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.11 0 0 0 0 0.11 0 0 0 0 0.14 0 0 0 0.22 0"/>
+<feComposite in2="SourceGraphic" operator="in"/>
+</filter>
+</defs>
+
+<rect width="64" height="64" style="fill:var(--wdw-t-grass,#9AD6BE)"/>
+<path d="M14 22l3-6 3 6M44 40l3-6 3 6" style="fill:none;stroke:var(--wdw-jade,#3E8F7C);stroke-width:2;stroke-linecap:round;stroke-linejoin:round" opacity="0.45"/>
+<path d="M8 56h10M44 58h12" style="stroke:var(--wdw-mist,#CDEEEA);stroke-width:2;stroke-linecap:round" opacity="0.55"/>
+<circle cx="26" cy="50" r="2" style="fill:var(--wdw-ivory,#F4F1E6)" opacity="0.9"/>
+<rect width="64" height="64" filter="url(#tile-grass-grain)" style="mix-blend-mode:multiply;pointer-events:none"/>
+</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Grass">
+<title>草甸 / Grass</title>
+<defs>
+<filter id="tile-grass-grain" x="0" y="0" width="100%" height="100%">
+<feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="11"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.11 0 0 0 0 0.11 0 0 0 0 0.14 0 0 0 0.22 0"/>
+<feComposite in2="SourceGraphic" operator="in"/>
+</filter>
+</defs>
+
+<rect width="64" height="64" style="fill:var(--wdw-t-grass,#9AD6BE)"/>
+<path d="M14 22l3-6 3 6M44 40l3-6 3 6" style="fill:none;stroke:var(--wdw-jade,#3E8F7C);stroke-width:2;stroke-linecap:round;stroke-linejoin:round" opacity="0.45"/>
+<path d="M8 56h10M44 58h12" style="stroke:var(--wdw-mist,#CDEEEA);stroke-width:2;stroke-linecap:round" opacity="0.55"/>
+<circle cx="26" cy="50" r="2" style="fill:var(--wdw-ivory,#F4F1E6)" opacity="0.9"/>
+<rect width="64" height="64" filter="url(#tile-grass-grain)" style="mix-blend-mode:multiply;pointer-events:none"/>
+</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Grass">
+<title>草甸 / Grass</title>
+<defs>
+<filter id="tile-grass-grain" x="0" y="0" width="100%" height="100%">
+<feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="11"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.11 0 0 0 0 0.11 0 0 0 0 0.14 0 0 0 0.22 0"/>
+<feComposite in2="SourceGraphic" operator="in"/>
+</filter>
+</defs>
+
+<rect width="64" height="64" style="fill:var(--wdw-t-grass,#9AD6BE)"/>
+<path d="M14 22l3-6 3 6M44 40l3-6 3 6" style="fill:none;stroke:var(--wdw-jade,#3E8F7C);stroke-width:2;stroke-linecap:round;stroke-linejoin:round" opacity="0.45"/>
+<path d="M8 56h10M44 58h12" style="stroke:var(--wdw-mist,#CDEEEA);stroke-width:2;stroke-linecap:round" opacity="0.55"/>
+<circle cx="26" cy="50" r="2" style="fill:var(--wdw-ivory,#F4F1E6)" opacity="0.9"/>
+<rect width="64" height="64" filter="url(#tile-grass-grain)" style="mix-blend-mode:multiply;pointer-events:none"/>
+</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Grass">
+<title>草甸 / Grass</title>
+<defs>
+<filter id="tile-grass-grain" x="0" y="0" width="100%" height="100%">
+<feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="11"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.11 0 0 0 0 0.11 0 0 0 0 0.14 0 0 0 0.22 0"/>
+<feComposite in2="SourceGraphic" operator="in"/>
+</filter>
+</defs>
+
+<rect width="64" height="64" style="fill:var(--wdw-t-grass,#9AD6BE)"/>
+<path d="M14 22l3-6 3 6M44 40l3-6 3 6" style="fill:none;stroke:var(--wdw-jade,#3E8F7C);stroke-width:2;stroke-linecap:round;stroke-linejoin:round" opacity="0.45"/>
+<path d="M8 56h10M44 58h12" style="stroke:var(--wdw-mist,#CDEEEA);stroke-width:2;stroke-linecap:round" opacity="0.55"/>
+<circle cx="26" cy="50" r="2" style="fill:var(--wdw-ivory,#F4F1E6)" opacity="0.9"/>
+<rect width="64" height="64" filter="url(#tile-grass-grain)" style="mix-blend-mode:multiply;pointer-events:none"/>
+</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Grass">
+<title>草甸 / Grass</title>
+<defs>
+<filter id="tile-grass-grain" x="0" y="0" width="100%" height="100%">
+<feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="11"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.11 0 0 0 0 0.11 0 0 0 0 0.14 0 0 0 0.22 0"/>
+<feComposite in2="SourceGraphic" operator="in"/>
+</filter>
+</defs>
+
+<rect width="64" height="64" style="fill:var(--wdw-t-grass,#9AD6BE)"/>
+<path d="M14 22l3-6 3 6M44 40l3-6 3 6" style="fill:none;stroke:var(--wdw-jade,#3E8F7C);stroke-width:2;stroke-linecap:round;stroke-linejoin:round" opacity="0.45"/>
+<path d="M8 56h10M44 58h12" style="stroke:var(--wdw-mist,#CDEEEA);stroke-width:2;stroke-linecap:round" opacity="0.55"/>
+<circle cx="26" cy="50" r="2" style="fill:var(--wdw-ivory,#F4F1E6)" opacity="0.9"/>
+<rect width="64" height="64" filter="url(#tile-grass-grain)" style="mix-blend-mode:multiply;pointer-events:none"/>
+</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Grass">
+<title>草甸 / Grass</title>
+<defs>
+<filter id="tile-grass-grain" x="0" y="0" width="100%" height="100%">
+<feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="11"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.11 0 0 0 0 0.11 0 0 0 0 0.14 0 0 0 0.22 0"/>
+<feComposite in2="SourceGraphic" operator="in"/>
+</filter>
+</defs>
+
+<rect width="64" height="64" style="fill:var(--wdw-t-grass,#9AD6BE)"/>
+<path d="M14 22l3-6 3 6M44 40l3-6 3 6" style="fill:none;stroke:var(--wdw-jade,#3E8F7C);stroke-width:2;stroke-linecap:round;stroke-linejoin:round" opacity="0.45"/>
+<path d="M8 56h10M44 58h12" style="stroke:var(--wdw-mist,#CDEEEA);stroke-width:2;stroke-linecap:round" opacity="0.55"/>
+<circle cx="26" cy="50" r="2" style="fill:var(--wdw-ivory,#F4F1E6)" opacity="0.9"/>
+<rect width="64" height="64" filter="url(#tile-grass-grain)" style="mix-blend-mode:multiply;pointer-events:none"/>
+</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Grass">
+<title>草甸 / Grass</title>
+<defs>
+<filter id="tile-grass-grain" x="0" y="0" width="100%" height="100%">
+<feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="11"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.11 0 0 0 0 0.11 0 0 0 0 0.14 0 0 0 0.22 0"/>
+<feComposite in2="SourceGraphic" operator="in"/>
+</filter>
+</defs>
+
+<rect width="64" height="64" style="fill:var(--wdw-t-grass,#9AD6BE)"/>
+<path d="M14 22l3-6 3 6M44 40l3-6 3 6" style="fill:none;stroke:var(--wdw-jade,#3E8F7C);stroke-width:2;stroke-linecap:round;stroke-linejoin:round" opacity="0.45"/>
+<path d="M8 56h10M44 58h12" style="stroke:var(--wdw-mist,#CDEEEA);stroke-width:2;stroke-linecap:round" opacity="0.55"/>
+<circle cx="26" cy="50" r="2" style="fill:var(--wdw-ivory,#F4F1E6)" opacity="0.9"/>
+<rect width="64" height="64" filter="url(#tile-grass-grain)" style="mix-blend-mode:multiply;pointer-events:none"/>
+</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Grass">
+<title>草甸 / Grass</title>
+<defs>
+<filter id="tile-grass-grain" x="0" y="0" width="100%" height="100%">
+<feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="11"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.11 0 0 0 0 0.11 0 0 0 0 0.14 0 0 0 0.22 0"/>
+<feComposite in2="SourceGraphic" operator="in"/>
+</filter>
+</defs>
+
+<rect width="64" height="64" style="fill:var(--wdw-t-grass,#9AD6BE)"/>
+<path d="M14 22l3-6 3 6M44 40l3-6 3 6" style="fill:none;stroke:var(--wdw-jade,#3E8F7C);stroke-width:2;stroke-linecap:round;stroke-linejoin:round" opacity="0.45"/>
+<path d="M8 56h10M44 58h12" style="stroke:var(--wdw-mist,#CDEEEA);stroke-width:2;stroke-linecap:round" opacity="0.55"/>
+<circle cx="26" cy="50" r="2" style="fill:var(--wdw-ivory,#F4F1E6)" opacity="0.9"/>
+<rect width="64" height="64" filter="url(#tile-grass-grain)" style="mix-blend-mode:multiply;pointer-events:none"/>
+</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Grass">
+<title>草甸 / Grass</title>
+<defs>
+<filter id="tile-grass-grain" x="0" y="0" width="100%" height="100%">
+<feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="11"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.11 0 0 0 0 0.11 0 0 0 0 0.14 0 0 0 0.22 0"/>
+<feComposite in2="SourceGraphic" operator="in"/>
+</filter>
+</defs>
+
+<rect width="64" height="64" style="fill:var(--wdw-t-grass,#9AD6BE)"/>
+<path d="M14 22l3-6 3 6M44 40l3-6 3 6" style="fill:none;stroke:var(--wdw-jade,#3E8F7C);stroke-width:2;stroke-linecap:round;stroke-linejoin:round" opacity="0.45"/>
+<path d="M8 56h10M44 58h12" style="stroke:var(--wdw-mist,#CDEEEA);stroke-width:2;stroke-linecap:round" opacity="0.55"/>
+<circle cx="26" cy="50" r="2" style="fill:var(--wdw-ivory,#F4F1E6)" opacity="0.9"/>
+<rect width="64" height="64" filter="url(#tile-grass-grain)" style="mix-blend-mode:multiply;pointer-events:none"/>
+</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Grass">
+<title>草甸 / Grass</title>
+<defs>
+<filter id="tile-grass-grain" x="0" y="0" width="100%" height="100%">
+<feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="11"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.11 0 0 0 0 0.11 0 0 0 0 0.14 0 0 0 0.22 0"/>
+<feComposite in2="SourceGraphic" operator="in"/>
+</filter>
+</defs>
+
+<rect width="64" height="64" style="fill:var(--wdw-t-grass,#9AD6BE)"/>
+<path d="M14 22l3-6 3 6M44 40l3-6 3 6" style="fill:none;stroke:var(--wdw-jade,#3E8F7C);stroke-width:2;stroke-linecap:round;stroke-linejoin:round" opacity="0.45"/>
+<path d="M8 56h10M44 58h12" style="stroke:var(--wdw-mist,#CDEEEA);stroke-width:2;stroke-linecap:round" opacity="0.55"/>
+<circle cx="26" cy="50" r="2" style="fill:var(--wdw-ivory,#F4F1E6)" opacity="0.9"/>
+<rect width="64" height="64" filter="url(#tile-grass-grain)" style="mix-blend-mode:multiply;pointer-events:none"/>
+</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Grass">
+<title>草甸 / Grass</title>
+<defs>
+<filter id="tile-grass-grain" x="0" y="0" width="100%" height="100%">
+<feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="11"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.11 0 0 0 0 0.11 0 0 0 0 0.14 0 0 0 0.22 0"/>
+<feComposite in2="SourceGraphic" operator="in"/>
+</filter>
+</defs>
+
+<rect width="64" height="64" style="fill:var(--wdw-t-grass,#9AD6BE)"/>
+<path d="M14 22l3-6 3 6M44 40l3-6 3 6" style="fill:none;stroke:var(--wdw-jade,#3E8F7C);stroke-width:2;stroke-linecap:round;stroke-linejoin:round" opacity="0.45"/>
+<path d="M8 56h10M44 58h12" style="stroke:var(--wdw-mist,#CDEEEA);stroke-width:2;stroke-linecap:round" opacity="0.55"/>
+<circle cx="26" cy="50" r="2" style="fill:var(--wdw-ivory,#F4F1E6)" opacity="0.9"/>
+<rect width="64" height="64" filter="url(#tile-grass-grain)" style="mix-blend-mode:multiply;pointer-events:none"/>
+</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Grass">
+<title>草甸 / Grass</title>
+<defs>
+<filter id="tile-grass-grain" x="0" y="0" width="100%" height="100%">
+<feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="11"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.11 0 0 0 0 0.11 0 0 0 0 0.14 0 0 0 0.22 0"/>
+<feComposite in2="SourceGraphic" operator="in"/>
+</filter>
+</defs>
+
+<rect width="64" height="64" style="fill:var(--wdw-t-grass,#9AD6BE)"/>
+<path d="M14 22l3-6 3 6M44 40l3-6 3 6" style="fill:none;stroke:var(--wdw-jade,#3E8F7C);stroke-width:2;stroke-linecap:round;stroke-linejoin:round" opacity="0.45"/>
+<path d="M8 56h10M44 58h12" style="stroke:var(--wdw-mist,#CDEEEA);stroke-width:2;stroke-linecap:round" opacity="0.55"/>
+<circle cx="26" cy="50" r="2" style="fill:var(--wdw-ivory,#F4F1E6)" opacity="0.9"/>
+<rect width="64" height="64" filter="url(#tile-grass-grain)" style="mix-blend-mode:multiply;pointer-events:none"/>
+</svg>
+</div>
+<figcaption><b>草甸</b><span>tile-grass</span><em>4×4 平铺</em></figcaption>
+</figure>
+<figure class="card" data-palette="">
+<div class="tilemap"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Sand">
+<title>沙地 / Sand</title>
+<defs>
+<filter id="tile-sand-grain" x="0" y="0" width="100%" height="100%">
+<feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="11"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.11 0 0 0 0 0.11 0 0 0 0 0.14 0 0 0 0.22 0"/>
+<feComposite in2="SourceGraphic" operator="in"/>
+</filter>
+</defs>
+
+<rect width="64" height="64" style="fill:var(--wdw-t-sand,#F1E3BE)"/>
+<path d="M6 18c8-4 14 4 22 0s14 4 22 0" style="fill:none;stroke:var(--wdw-gold,#E2A63C);stroke-width:1.8;stroke-linecap:round" opacity="0.55"/>
+<path d="M14 40c8-4 14 4 22 0s14 4 22 0" style="fill:none;stroke:var(--wdw-gold,#E2A63C);stroke-width:1.8;stroke-linecap:round" opacity="0.45"/>
+<circle cx="52" cy="52" r="1.6" style="fill:var(--wdw-gold,#E2A63C)" opacity="0.6"/>
+<circle cx="10" cy="54" r="1.4" style="fill:var(--wdw-gold,#E2A63C)" opacity="0.6"/>
+<circle cx="30" cy="28" r="1.2" style="fill:var(--wdw-ivory,#F4F1E6)" opacity="0.9"/>
+<rect width="64" height="64" filter="url(#tile-sand-grain)" style="mix-blend-mode:multiply;pointer-events:none"/>
+</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Sand">
+<title>沙地 / Sand</title>
+<defs>
+<filter id="tile-sand-grain" x="0" y="0" width="100%" height="100%">
+<feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="11"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.11 0 0 0 0 0.11 0 0 0 0 0.14 0 0 0 0.22 0"/>
+<feComposite in2="SourceGraphic" operator="in"/>
+</filter>
+</defs>
+
+<rect width="64" height="64" style="fill:var(--wdw-t-sand,#F1E3BE)"/>
+<path d="M6 18c8-4 14 4 22 0s14 4 22 0" style="fill:none;stroke:var(--wdw-gold,#E2A63C);stroke-width:1.8;stroke-linecap:round" opacity="0.55"/>
+<path d="M14 40c8-4 14 4 22 0s14 4 22 0" style="fill:none;stroke:var(--wdw-gold,#E2A63C);stroke-width:1.8;stroke-linecap:round" opacity="0.45"/>
+<circle cx="52" cy="52" r="1.6" style="fill:var(--wdw-gold,#E2A63C)" opacity="0.6"/>
+<circle cx="10" cy="54" r="1.4" style="fill:var(--wdw-gold,#E2A63C)" opacity="0.6"/>
+<circle cx="30" cy="28" r="1.2" style="fill:var(--wdw-ivory,#F4F1E6)" opacity="0.9"/>
+<rect width="64" height="64" filter="url(#tile-sand-grain)" style="mix-blend-mode:multiply;pointer-events:none"/>
+</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Sand">
+<title>沙地 / Sand</title>
+<defs>
+<filter id="tile-sand-grain" x="0" y="0" width="100%" height="100%">
+<feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="11"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.11 0 0 0 0 0.11 0 0 0 0 0.14 0 0 0 0.22 0"/>
+<feComposite in2="SourceGraphic" operator="in"/>
+</filter>
+</defs>
+
+<rect width="64" height="64" style="fill:var(--wdw-t-sand,#F1E3BE)"/>
+<path d="M6 18c8-4 14 4 22 0s14 4 22 0" style="fill:none;stroke:var(--wdw-gold,#E2A63C);stroke-width:1.8;stroke-linecap:round" opacity="0.55"/>
+<path d="M14 40c8-4 14 4 22 0s14 4 22 0" style="fill:none;stroke:var(--wdw-gold,#E2A63C);stroke-width:1.8;stroke-linecap:round" opacity="0.45"/>
+<circle cx="52" cy="52" r="1.6" style="fill:var(--wdw-gold,#E2A63C)" opacity="0.6"/>
+<circle cx="10" cy="54" r="1.4" style="fill:var(--wdw-gold,#E2A63C)" opacity="0.6"/>
+<circle cx="30" cy="28" r="1.2" style="fill:var(--wdw-ivory,#F4F1E6)" opacity="0.9"/>
+<rect width="64" height="64" filter="url(#tile-sand-grain)" style="mix-blend-mode:multiply;pointer-events:none"/>
+</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Sand">
+<title>沙地 / Sand</title>
+<defs>
+<filter id="tile-sand-grain" x="0" y="0" width="100%" height="100%">
+<feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="11"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.11 0 0 0 0 0.11 0 0 0 0 0.14 0 0 0 0.22 0"/>
+<feComposite in2="SourceGraphic" operator="in"/>
+</filter>
+</defs>
+
+<rect width="64" height="64" style="fill:var(--wdw-t-sand,#F1E3BE)"/>
+<path d="M6 18c8-4 14 4 22 0s14 4 22 0" style="fill:none;stroke:var(--wdw-gold,#E2A63C);stroke-width:1.8;stroke-linecap:round" opacity="0.55"/>
+<path d="M14 40c8-4 14 4 22 0s14 4 22 0" style="fill:none;stroke:var(--wdw-gold,#E2A63C);stroke-width:1.8;stroke-linecap:round" opacity="0.45"/>
+<circle cx="52" cy="52" r="1.6" style="fill:var(--wdw-gold,#E2A63C)" opacity="0.6"/>
+<circle cx="10" cy="54" r="1.4" style="fill:var(--wdw-gold,#E2A63C)" opacity="0.6"/>
+<circle cx="30" cy="28" r="1.2" style="fill:var(--wdw-ivory,#F4F1E6)" opacity="0.9"/>
+<rect width="64" height="64" filter="url(#tile-sand-grain)" style="mix-blend-mode:multiply;pointer-events:none"/>
+</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Sand">
+<title>沙地 / Sand</title>
+<defs>
+<filter id="tile-sand-grain" x="0" y="0" width="100%" height="100%">
+<feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="11"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.11 0 0 0 0 0.11 0 0 0 0 0.14 0 0 0 0.22 0"/>
+<feComposite in2="SourceGraphic" operator="in"/>
+</filter>
+</defs>
+
+<rect width="64" height="64" style="fill:var(--wdw-t-sand,#F1E3BE)"/>
+<path d="M6 18c8-4 14 4 22 0s14 4 22 0" style="fill:none;stroke:var(--wdw-gold,#E2A63C);stroke-width:1.8;stroke-linecap:round" opacity="0.55"/>
+<path d="M14 40c8-4 14 4 22 0s14 4 22 0" style="fill:none;stroke:var(--wdw-gold,#E2A63C);stroke-width:1.8;stroke-linecap:round" opacity="0.45"/>
+<circle cx="52" cy="52" r="1.6" style="fill:var(--wdw-gold,#E2A63C)" opacity="0.6"/>
+<circle cx="10" cy="54" r="1.4" style="fill:var(--wdw-gold,#E2A63C)" opacity="0.6"/>
+<circle cx="30" cy="28" r="1.2" style="fill:var(--wdw-ivory,#F4F1E6)" opacity="0.9"/>
+<rect width="64" height="64" filter="url(#tile-sand-grain)" style="mix-blend-mode:multiply;pointer-events:none"/>
+</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Sand">
+<title>沙地 / Sand</title>
+<defs>
+<filter id="tile-sand-grain" x="0" y="0" width="100%" height="100%">
+<feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="11"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.11 0 0 0 0 0.11 0 0 0 0 0.14 0 0 0 0.22 0"/>
+<feComposite in2="SourceGraphic" operator="in"/>
+</filter>
+</defs>
+
+<rect width="64" height="64" style="fill:var(--wdw-t-sand,#F1E3BE)"/>
+<path d="M6 18c8-4 14 4 22 0s14 4 22 0" style="fill:none;stroke:var(--wdw-gold,#E2A63C);stroke-width:1.8;stroke-linecap:round" opacity="0.55"/>
+<path d="M14 40c8-4 14 4 22 0s14 4 22 0" style="fill:none;stroke:var(--wdw-gold,#E2A63C);stroke-width:1.8;stroke-linecap:round" opacity="0.45"/>
+<circle cx="52" cy="52" r="1.6" style="fill:var(--wdw-gold,#E2A63C)" opacity="0.6"/>
+<circle cx="10" cy="54" r="1.4" style="fill:var(--wdw-gold,#E2A63C)" opacity="0.6"/>
+<circle cx="30" cy="28" r="1.2" style="fill:var(--wdw-ivory,#F4F1E6)" opacity="0.9"/>
+<rect width="64" height="64" filter="url(#tile-sand-grain)" style="mix-blend-mode:multiply;pointer-events:none"/>
+</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Sand">
+<title>沙地 / Sand</title>
+<defs>
+<filter id="tile-sand-grain" x="0" y="0" width="100%" height="100%">
+<feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="11"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.11 0 0 0 0 0.11 0 0 0 0 0.14 0 0 0 0.22 0"/>
+<feComposite in2="SourceGraphic" operator="in"/>
+</filter>
+</defs>
+
+<rect width="64" height="64" style="fill:var(--wdw-t-sand,#F1E3BE)"/>
+<path d="M6 18c8-4 14 4 22 0s14 4 22 0" style="fill:none;stroke:var(--wdw-gold,#E2A63C);stroke-width:1.8;stroke-linecap:round" opacity="0.55"/>
+<path d="M14 40c8-4 14 4 22 0s14 4 22 0" style="fill:none;stroke:var(--wdw-gold,#E2A63C);stroke-width:1.8;stroke-linecap:round" opacity="0.45"/>
+<circle cx="52" cy="52" r="1.6" style="fill:var(--wdw-gold,#E2A63C)" opacity="0.6"/>
+<circle cx="10" cy="54" r="1.4" style="fill:var(--wdw-gold,#E2A63C)" opacity="0.6"/>
+<circle cx="30" cy="28" r="1.2" style="fill:var(--wdw-ivory,#F4F1E6)" opacity="0.9"/>
+<rect width="64" height="64" filter="url(#tile-sand-grain)" style="mix-blend-mode:multiply;pointer-events:none"/>
+</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Sand">
+<title>沙地 / Sand</title>
+<defs>
+<filter id="tile-sand-grain" x="0" y="0" width="100%" height="100%">
+<feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="11"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.11 0 0 0 0 0.11 0 0 0 0 0.14 0 0 0 0.22 0"/>
+<feComposite in2="SourceGraphic" operator="in"/>
+</filter>
+</defs>
+
+<rect width="64" height="64" style="fill:var(--wdw-t-sand,#F1E3BE)"/>
+<path d="M6 18c8-4 14 4 22 0s14 4 22 0" style="fill:none;stroke:var(--wdw-gold,#E2A63C);stroke-width:1.8;stroke-linecap:round" opacity="0.55"/>
+<path d="M14 40c8-4 14 4 22 0s14 4 22 0" style="fill:none;stroke:var(--wdw-gold,#E2A63C);stroke-width:1.8;stroke-linecap:round" opacity="0.45"/>
+<circle cx="52" cy="52" r="1.6" style="fill:var(--wdw-gold,#E2A63C)" opacity="0.6"/>
+<circle cx="10" cy="54" r="1.4" style="fill:var(--wdw-gold,#E2A63C)" opacity="0.6"/>
+<circle cx="30" cy="28" r="1.2" style="fill:var(--wdw-ivory,#F4F1E6)" opacity="0.9"/>
+<rect width="64" height="64" filter="url(#tile-sand-grain)" style="mix-blend-mode:multiply;pointer-events:none"/>
+</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Sand">
+<title>沙地 / Sand</title>
+<defs>
+<filter id="tile-sand-grain" x="0" y="0" width="100%" height="100%">
+<feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="11"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.11 0 0 0 0 0.11 0 0 0 0 0.14 0 0 0 0.22 0"/>
+<feComposite in2="SourceGraphic" operator="in"/>
+</filter>
+</defs>
+
+<rect width="64" height="64" style="fill:var(--wdw-t-sand,#F1E3BE)"/>
+<path d="M6 18c8-4 14 4 22 0s14 4 22 0" style="fill:none;stroke:var(--wdw-gold,#E2A63C);stroke-width:1.8;stroke-linecap:round" opacity="0.55"/>
+<path d="M14 40c8-4 14 4 22 0s14 4 22 0" style="fill:none;stroke:var(--wdw-gold,#E2A63C);stroke-width:1.8;stroke-linecap:round" opacity="0.45"/>
+<circle cx="52" cy="52" r="1.6" style="fill:var(--wdw-gold,#E2A63C)" opacity="0.6"/>
+<circle cx="10" cy="54" r="1.4" style="fill:var(--wdw-gold,#E2A63C)" opacity="0.6"/>
+<circle cx="30" cy="28" r="1.2" style="fill:var(--wdw-ivory,#F4F1E6)" opacity="0.9"/>
+<rect width="64" height="64" filter="url(#tile-sand-grain)" style="mix-blend-mode:multiply;pointer-events:none"/>
+</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Sand">
+<title>沙地 / Sand</title>
+<defs>
+<filter id="tile-sand-grain" x="0" y="0" width="100%" height="100%">
+<feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="11"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.11 0 0 0 0 0.11 0 0 0 0 0.14 0 0 0 0.22 0"/>
+<feComposite in2="SourceGraphic" operator="in"/>
+</filter>
+</defs>
+
+<rect width="64" height="64" style="fill:var(--wdw-t-sand,#F1E3BE)"/>
+<path d="M6 18c8-4 14 4 22 0s14 4 22 0" style="fill:none;stroke:var(--wdw-gold,#E2A63C);stroke-width:1.8;stroke-linecap:round" opacity="0.55"/>
+<path d="M14 40c8-4 14 4 22 0s14 4 22 0" style="fill:none;stroke:var(--wdw-gold,#E2A63C);stroke-width:1.8;stroke-linecap:round" opacity="0.45"/>
+<circle cx="52" cy="52" r="1.6" style="fill:var(--wdw-gold,#E2A63C)" opacity="0.6"/>
+<circle cx="10" cy="54" r="1.4" style="fill:var(--wdw-gold,#E2A63C)" opacity="0.6"/>
+<circle cx="30" cy="28" r="1.2" style="fill:var(--wdw-ivory,#F4F1E6)" opacity="0.9"/>
+<rect width="64" height="64" filter="url(#tile-sand-grain)" style="mix-blend-mode:multiply;pointer-events:none"/>
+</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Sand">
+<title>沙地 / Sand</title>
+<defs>
+<filter id="tile-sand-grain" x="0" y="0" width="100%" height="100%">
+<feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="11"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.11 0 0 0 0 0.11 0 0 0 0 0.14 0 0 0 0.22 0"/>
+<feComposite in2="SourceGraphic" operator="in"/>
+</filter>
+</defs>
+
+<rect width="64" height="64" style="fill:var(--wdw-t-sand,#F1E3BE)"/>
+<path d="M6 18c8-4 14 4 22 0s14 4 22 0" style="fill:none;stroke:var(--wdw-gold,#E2A63C);stroke-width:1.8;stroke-linecap:round" opacity="0.55"/>
+<path d="M14 40c8-4 14 4 22 0s14 4 22 0" style="fill:none;stroke:var(--wdw-gold,#E2A63C);stroke-width:1.8;stroke-linecap:round" opacity="0.45"/>
+<circle cx="52" cy="52" r="1.6" style="fill:var(--wdw-gold,#E2A63C)" opacity="0.6"/>
+<circle cx="10" cy="54" r="1.4" style="fill:var(--wdw-gold,#E2A63C)" opacity="0.6"/>
+<circle cx="30" cy="28" r="1.2" style="fill:var(--wdw-ivory,#F4F1E6)" opacity="0.9"/>
+<rect width="64" height="64" filter="url(#tile-sand-grain)" style="mix-blend-mode:multiply;pointer-events:none"/>
+</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Sand">
+<title>沙地 / Sand</title>
+<defs>
+<filter id="tile-sand-grain" x="0" y="0" width="100%" height="100%">
+<feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="11"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.11 0 0 0 0 0.11 0 0 0 0 0.14 0 0 0 0.22 0"/>
+<feComposite in2="SourceGraphic" operator="in"/>
+</filter>
+</defs>
+
+<rect width="64" height="64" style="fill:var(--wdw-t-sand,#F1E3BE)"/>
+<path d="M6 18c8-4 14 4 22 0s14 4 22 0" style="fill:none;stroke:var(--wdw-gold,#E2A63C);stroke-width:1.8;stroke-linecap:round" opacity="0.55"/>
+<path d="M14 40c8-4 14 4 22 0s14 4 22 0" style="fill:none;stroke:var(--wdw-gold,#E2A63C);stroke-width:1.8;stroke-linecap:round" opacity="0.45"/>
+<circle cx="52" cy="52" r="1.6" style="fill:var(--wdw-gold,#E2A63C)" opacity="0.6"/>
+<circle cx="10" cy="54" r="1.4" style="fill:var(--wdw-gold,#E2A63C)" opacity="0.6"/>
+<circle cx="30" cy="28" r="1.2" style="fill:var(--wdw-ivory,#F4F1E6)" opacity="0.9"/>
+<rect width="64" height="64" filter="url(#tile-sand-grain)" style="mix-blend-mode:multiply;pointer-events:none"/>
+</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Sand">
+<title>沙地 / Sand</title>
+<defs>
+<filter id="tile-sand-grain" x="0" y="0" width="100%" height="100%">
+<feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="11"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.11 0 0 0 0 0.11 0 0 0 0 0.14 0 0 0 0.22 0"/>
+<feComposite in2="SourceGraphic" operator="in"/>
+</filter>
+</defs>
+
+<rect width="64" height="64" style="fill:var(--wdw-t-sand,#F1E3BE)"/>
+<path d="M6 18c8-4 14 4 22 0s14 4 22 0" style="fill:none;stroke:var(--wdw-gold,#E2A63C);stroke-width:1.8;stroke-linecap:round" opacity="0.55"/>
+<path d="M14 40c8-4 14 4 22 0s14 4 22 0" style="fill:none;stroke:var(--wdw-gold,#E2A63C);stroke-width:1.8;stroke-linecap:round" opacity="0.45"/>
+<circle cx="52" cy="52" r="1.6" style="fill:var(--wdw-gold,#E2A63C)" opacity="0.6"/>
+<circle cx="10" cy="54" r="1.4" style="fill:var(--wdw-gold,#E2A63C)" opacity="0.6"/>
+<circle cx="30" cy="28" r="1.2" style="fill:var(--wdw-ivory,#F4F1E6)" opacity="0.9"/>
+<rect width="64" height="64" filter="url(#tile-sand-grain)" style="mix-blend-mode:multiply;pointer-events:none"/>
+</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Sand">
+<title>沙地 / Sand</title>
+<defs>
+<filter id="tile-sand-grain" x="0" y="0" width="100%" height="100%">
+<feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="11"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.11 0 0 0 0 0.11 0 0 0 0 0.14 0 0 0 0.22 0"/>
+<feComposite in2="SourceGraphic" operator="in"/>
+</filter>
+</defs>
+
+<rect width="64" height="64" style="fill:var(--wdw-t-sand,#F1E3BE)"/>
+<path d="M6 18c8-4 14 4 22 0s14 4 22 0" style="fill:none;stroke:var(--wdw-gold,#E2A63C);stroke-width:1.8;stroke-linecap:round" opacity="0.55"/>
+<path d="M14 40c8-4 14 4 22 0s14 4 22 0" style="fill:none;stroke:var(--wdw-gold,#E2A63C);stroke-width:1.8;stroke-linecap:round" opacity="0.45"/>
+<circle cx="52" cy="52" r="1.6" style="fill:var(--wdw-gold,#E2A63C)" opacity="0.6"/>
+<circle cx="10" cy="54" r="1.4" style="fill:var(--wdw-gold,#E2A63C)" opacity="0.6"/>
+<circle cx="30" cy="28" r="1.2" style="fill:var(--wdw-ivory,#F4F1E6)" opacity="0.9"/>
+<rect width="64" height="64" filter="url(#tile-sand-grain)" style="mix-blend-mode:multiply;pointer-events:none"/>
+</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Sand">
+<title>沙地 / Sand</title>
+<defs>
+<filter id="tile-sand-grain" x="0" y="0" width="100%" height="100%">
+<feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="11"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.11 0 0 0 0 0.11 0 0 0 0 0.14 0 0 0 0.22 0"/>
+<feComposite in2="SourceGraphic" operator="in"/>
+</filter>
+</defs>
+
+<rect width="64" height="64" style="fill:var(--wdw-t-sand,#F1E3BE)"/>
+<path d="M6 18c8-4 14 4 22 0s14 4 22 0" style="fill:none;stroke:var(--wdw-gold,#E2A63C);stroke-width:1.8;stroke-linecap:round" opacity="0.55"/>
+<path d="M14 40c8-4 14 4 22 0s14 4 22 0" style="fill:none;stroke:var(--wdw-gold,#E2A63C);stroke-width:1.8;stroke-linecap:round" opacity="0.45"/>
+<circle cx="52" cy="52" r="1.6" style="fill:var(--wdw-gold,#E2A63C)" opacity="0.6"/>
+<circle cx="10" cy="54" r="1.4" style="fill:var(--wdw-gold,#E2A63C)" opacity="0.6"/>
+<circle cx="30" cy="28" r="1.2" style="fill:var(--wdw-ivory,#F4F1E6)" opacity="0.9"/>
+<rect width="64" height="64" filter="url(#tile-sand-grain)" style="mix-blend-mode:multiply;pointer-events:none"/>
+</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Sand">
+<title>沙地 / Sand</title>
+<defs>
+<filter id="tile-sand-grain" x="0" y="0" width="100%" height="100%">
+<feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="11"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.11 0 0 0 0 0.11 0 0 0 0 0.14 0 0 0 0.22 0"/>
+<feComposite in2="SourceGraphic" operator="in"/>
+</filter>
+</defs>
+
+<rect width="64" height="64" style="fill:var(--wdw-t-sand,#F1E3BE)"/>
+<path d="M6 18c8-4 14 4 22 0s14 4 22 0" style="fill:none;stroke:var(--wdw-gold,#E2A63C);stroke-width:1.8;stroke-linecap:round" opacity="0.55"/>
+<path d="M14 40c8-4 14 4 22 0s14 4 22 0" style="fill:none;stroke:var(--wdw-gold,#E2A63C);stroke-width:1.8;stroke-linecap:round" opacity="0.45"/>
+<circle cx="52" cy="52" r="1.6" style="fill:var(--wdw-gold,#E2A63C)" opacity="0.6"/>
+<circle cx="10" cy="54" r="1.4" style="fill:var(--wdw-gold,#E2A63C)" opacity="0.6"/>
+<circle cx="30" cy="28" r="1.2" style="fill:var(--wdw-ivory,#F4F1E6)" opacity="0.9"/>
+<rect width="64" height="64" filter="url(#tile-sand-grain)" style="mix-blend-mode:multiply;pointer-events:none"/>
+</svg>
+</div>
+<figcaption><b>沙地</b><span>tile-sand</span><em>4×4 平铺</em></figcaption>
+</figure>
+<figure class="card" data-palette="">
+<div class="tilemap"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Path">
+<title>石径 / Path</title>
+<defs>
+<filter id="tile-path-grain" x="0" y="0" width="100%" height="100%">
+<feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="11"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.11 0 0 0 0 0.11 0 0 0 0 0.14 0 0 0 0.22 0"/>
+<feComposite in2="SourceGraphic" operator="in"/>
+</filter>
+</defs>
+
+<rect width="64" height="64" style="fill:var(--wdw-t-path,#DCD6C2)"/>
+<rect x="3" y="3" width="26" height="26" rx="4" style="fill:#E7E0CC;stroke:#B9B29A;stroke-width:1.6"/>
+<path d="M10 16h12" style="stroke:var(--wdw-gold,#E2A63C);stroke-width:1.6;stroke-linecap:round"/>
+<rect x="35" y="3" width="26" height="26" rx="4" style="fill:#E7E0CC;stroke:#B9B29A;stroke-width:1.6"/>
+<path d="M42 16h12" style="stroke:var(--wdw-gold,#E2A63C);stroke-width:1.6;stroke-linecap:round"/>
+<rect x="3" y="35" width="26" height="26" rx="4" style="fill:#E7E0CC;stroke:#B9B29A;stroke-width:1.6"/>
+<path d="M10 48h12" style="stroke:var(--wdw-gold,#E2A63C);stroke-width:1.6;stroke-linecap:round"/>
+<rect x="35" y="35" width="26" height="26" rx="4" style="fill:#E7E0CC;stroke:#B9B29A;stroke-width:1.6"/>
+<path d="M42 48h12" style="stroke:var(--wdw-gold,#E2A63C);stroke-width:1.6;stroke-linecap:round"/>
+<rect width="64" height="64" filter="url(#tile-path-grain)" style="mix-blend-mode:multiply;pointer-events:none"/>
+</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Path">
+<title>石径 / Path</title>
+<defs>
+<filter id="tile-path-grain" x="0" y="0" width="100%" height="100%">
+<feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="11"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.11 0 0 0 0 0.11 0 0 0 0 0.14 0 0 0 0.22 0"/>
+<feComposite in2="SourceGraphic" operator="in"/>
+</filter>
+</defs>
+
+<rect width="64" height="64" style="fill:var(--wdw-t-path,#DCD6C2)"/>
+<rect x="3" y="3" width="26" height="26" rx="4" style="fill:#E7E0CC;stroke:#B9B29A;stroke-width:1.6"/>
+<path d="M10 16h12" style="stroke:var(--wdw-gold,#E2A63C);stroke-width:1.6;stroke-linecap:round"/>
+<rect x="35" y="3" width="26" height="26" rx="4" style="fill:#E7E0CC;stroke:#B9B29A;stroke-width:1.6"/>
+<path d="M42 16h12" style="stroke:var(--wdw-gold,#E2A63C);stroke-width:1.6;stroke-linecap:round"/>
+<rect x="3" y="35" width="26" height="26" rx="4" style="fill:#E7E0CC;stroke:#B9B29A;stroke-width:1.6"/>
+<path d="M10 48h12" style="stroke:var(--wdw-gold,#E2A63C);stroke-width:1.6;stroke-linecap:round"/>
+<rect x="35" y="35" width="26" height="26" rx="4" style="fill:#E7E0CC;stroke:#B9B29A;stroke-width:1.6"/>
+<path d="M42 48h12" style="stroke:var(--wdw-gold,#E2A63C);stroke-width:1.6;stroke-linecap:round"/>
+<rect width="64" height="64" filter="url(#tile-path-grain)" style="mix-blend-mode:multiply;pointer-events:none"/>
+</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Path">
+<title>石径 / Path</title>
+<defs>
+<filter id="tile-path-grain" x="0" y="0" width="100%" height="100%">
+<feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="11"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.11 0 0 0 0 0.11 0 0 0 0 0.14 0 0 0 0.22 0"/>
+<feComposite in2="SourceGraphic" operator="in"/>
+</filter>
+</defs>
+
+<rect width="64" height="64" style="fill:var(--wdw-t-path,#DCD6C2)"/>
+<rect x="3" y="3" width="26" height="26" rx="4" style="fill:#E7E0CC;stroke:#B9B29A;stroke-width:1.6"/>
+<path d="M10 16h12" style="stroke:var(--wdw-gold,#E2A63C);stroke-width:1.6;stroke-linecap:round"/>
+<rect x="35" y="3" width="26" height="26" rx="4" style="fill:#E7E0CC;stroke:#B9B29A;stroke-width:1.6"/>
+<path d="M42 16h12" style="stroke:var(--wdw-gold,#E2A63C);stroke-width:1.6;stroke-linecap:round"/>
+<rect x="3" y="35" width="26" height="26" rx="4" style="fill:#E7E0CC;stroke:#B9B29A;stroke-width:1.6"/>
+<path d="M10 48h12" style="stroke:var(--wdw-gold,#E2A63C);stroke-width:1.6;stroke-linecap:round"/>
+<rect x="35" y="35" width="26" height="26" rx="4" style="fill:#E7E0CC;stroke:#B9B29A;stroke-width:1.6"/>
+<path d="M42 48h12" style="stroke:var(--wdw-gold,#E2A63C);stroke-width:1.6;stroke-linecap:round"/>
+<rect width="64" height="64" filter="url(#tile-path-grain)" style="mix-blend-mode:multiply;pointer-events:none"/>
+</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Path">
+<title>石径 / Path</title>
+<defs>
+<filter id="tile-path-grain" x="0" y="0" width="100%" height="100%">
+<feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="11"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.11 0 0 0 0 0.11 0 0 0 0 0.14 0 0 0 0.22 0"/>
+<feComposite in2="SourceGraphic" operator="in"/>
+</filter>
+</defs>
+
+<rect width="64" height="64" style="fill:var(--wdw-t-path,#DCD6C2)"/>
+<rect x="3" y="3" width="26" height="26" rx="4" style="fill:#E7E0CC;stroke:#B9B29A;stroke-width:1.6"/>
+<path d="M10 16h12" style="stroke:var(--wdw-gold,#E2A63C);stroke-width:1.6;stroke-linecap:round"/>
+<rect x="35" y="3" width="26" height="26" rx="4" style="fill:#E7E0CC;stroke:#B9B29A;stroke-width:1.6"/>
+<path d="M42 16h12" style="stroke:var(--wdw-gold,#E2A63C);stroke-width:1.6;stroke-linecap:round"/>
+<rect x="3" y="35" width="26" height="26" rx="4" style="fill:#E7E0CC;stroke:#B9B29A;stroke-width:1.6"/>
+<path d="M10 48h12" style="stroke:var(--wdw-gold,#E2A63C);stroke-width:1.6;stroke-linecap:round"/>
+<rect x="35" y="35" width="26" height="26" rx="4" style="fill:#E7E0CC;stroke:#B9B29A;stroke-width:1.6"/>
+<path d="M42 48h12" style="stroke:var(--wdw-gold,#E2A63C);stroke-width:1.6;stroke-linecap:round"/>
+<rect width="64" height="64" filter="url(#tile-path-grain)" style="mix-blend-mode:multiply;pointer-events:none"/>
+</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Path">
+<title>石径 / Path</title>
+<defs>
+<filter id="tile-path-grain" x="0" y="0" width="100%" height="100%">
+<feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="11"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.11 0 0 0 0 0.11 0 0 0 0 0.14 0 0 0 0.22 0"/>
+<feComposite in2="SourceGraphic" operator="in"/>
+</filter>
+</defs>
+
+<rect width="64" height="64" style="fill:var(--wdw-t-path,#DCD6C2)"/>
+<rect x="3" y="3" width="26" height="26" rx="4" style="fill:#E7E0CC;stroke:#B9B29A;stroke-width:1.6"/>
+<path d="M10 16h12" style="stroke:var(--wdw-gold,#E2A63C);stroke-width:1.6;stroke-linecap:round"/>
+<rect x="35" y="3" width="26" height="26" rx="4" style="fill:#E7E0CC;stroke:#B9B29A;stroke-width:1.6"/>
+<path d="M42 16h12" style="stroke:var(--wdw-gold,#E2A63C);stroke-width:1.6;stroke-linecap:round"/>
+<rect x="3" y="35" width="26" height="26" rx="4" style="fill:#E7E0CC;stroke:#B9B29A;stroke-width:1.6"/>
+<path d="M10 48h12" style="stroke:var(--wdw-gold,#E2A63C);stroke-width:1.6;stroke-linecap:round"/>
+<rect x="35" y="35" width="26" height="26" rx="4" style="fill:#E7E0CC;stroke:#B9B29A;stroke-width:1.6"/>
+<path d="M42 48h12" style="stroke:var(--wdw-gold,#E2A63C);stroke-width:1.6;stroke-linecap:round"/>
+<rect width="64" height="64" filter="url(#tile-path-grain)" style="mix-blend-mode:multiply;pointer-events:none"/>
+</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Path">
+<title>石径 / Path</title>
+<defs>
+<filter id="tile-path-grain" x="0" y="0" width="100%" height="100%">
+<feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="11"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.11 0 0 0 0 0.11 0 0 0 0 0.14 0 0 0 0.22 0"/>
+<feComposite in2="SourceGraphic" operator="in"/>
+</filter>
+</defs>
+
+<rect width="64" height="64" style="fill:var(--wdw-t-path,#DCD6C2)"/>
+<rect x="3" y="3" width="26" height="26" rx="4" style="fill:#E7E0CC;stroke:#B9B29A;stroke-width:1.6"/>
+<path d="M10 16h12" style="stroke:var(--wdw-gold,#E2A63C);stroke-width:1.6;stroke-linecap:round"/>
+<rect x="35" y="3" width="26" height="26" rx="4" style="fill:#E7E0CC;stroke:#B9B29A;stroke-width:1.6"/>
+<path d="M42 16h12" style="stroke:var(--wdw-gold,#E2A63C);stroke-width:1.6;stroke-linecap:round"/>
+<rect x="3" y="35" width="26" height="26" rx="4" style="fill:#E7E0CC;stroke:#B9B29A;stroke-width:1.6"/>
+<path d="M10 48h12" style="stroke:var(--wdw-gold,#E2A63C);stroke-width:1.6;stroke-linecap:round"/>
+<rect x="35" y="35" width="26" height="26" rx="4" style="fill:#E7E0CC;stroke:#B9B29A;stroke-width:1.6"/>
+<path d="M42 48h12" style="stroke:var(--wdw-gold,#E2A63C);stroke-width:1.6;stroke-linecap:round"/>
+<rect width="64" height="64" filter="url(#tile-path-grain)" style="mix-blend-mode:multiply;pointer-events:none"/>
+</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Path">
+<title>石径 / Path</title>
+<defs>
+<filter id="tile-path-grain" x="0" y="0" width="100%" height="100%">
+<feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="11"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.11 0 0 0 0 0.11 0 0 0 0 0.14 0 0 0 0.22 0"/>
+<feComposite in2="SourceGraphic" operator="in"/>
+</filter>
+</defs>
+
+<rect width="64" height="64" style="fill:var(--wdw-t-path,#DCD6C2)"/>
+<rect x="3" y="3" width="26" height="26" rx="4" style="fill:#E7E0CC;stroke:#B9B29A;stroke-width:1.6"/>
+<path d="M10 16h12" style="stroke:var(--wdw-gold,#E2A63C);stroke-width:1.6;stroke-linecap:round"/>
+<rect x="35" y="3" width="26" height="26" rx="4" style="fill:#E7E0CC;stroke:#B9B29A;stroke-width:1.6"/>
+<path d="M42 16h12" style="stroke:var(--wdw-gold,#E2A63C);stroke-width:1.6;stroke-linecap:round"/>
+<rect x="3" y="35" width="26" height="26" rx="4" style="fill:#E7E0CC;stroke:#B9B29A;stroke-width:1.6"/>
+<path d="M10 48h12" style="stroke:var(--wdw-gold,#E2A63C);stroke-width:1.6;stroke-linecap:round"/>
+<rect x="35" y="35" width="26" height="26" rx="4" style="fill:#E7E0CC;stroke:#B9B29A;stroke-width:1.6"/>
+<path d="M42 48h12" style="stroke:var(--wdw-gold,#E2A63C);stroke-width:1.6;stroke-linecap:round"/>
+<rect width="64" height="64" filter="url(#tile-path-grain)" style="mix-blend-mode:multiply;pointer-events:none"/>
+</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Path">
+<title>石径 / Path</title>
+<defs>
+<filter id="tile-path-grain" x="0" y="0" width="100%" height="100%">
+<feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="11"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.11 0 0 0 0 0.11 0 0 0 0 0.14 0 0 0 0.22 0"/>
+<feComposite in2="SourceGraphic" operator="in"/>
+</filter>
+</defs>
+
+<rect width="64" height="64" style="fill:var(--wdw-t-path,#DCD6C2)"/>
+<rect x="3" y="3" width="26" height="26" rx="4" style="fill:#E7E0CC;stroke:#B9B29A;stroke-width:1.6"/>
+<path d="M10 16h12" style="stroke:var(--wdw-gold,#E2A63C);stroke-width:1.6;stroke-linecap:round"/>
+<rect x="35" y="3" width="26" height="26" rx="4" style="fill:#E7E0CC;stroke:#B9B29A;stroke-width:1.6"/>
+<path d="M42 16h12" style="stroke:var(--wdw-gold,#E2A63C);stroke-width:1.6;stroke-linecap:round"/>
+<rect x="3" y="35" width="26" height="26" rx="4" style="fill:#E7E0CC;stroke:#B9B29A;stroke-width:1.6"/>
+<path d="M10 48h12" style="stroke:var(--wdw-gold,#E2A63C);stroke-width:1.6;stroke-linecap:round"/>
+<rect x="35" y="35" width="26" height="26" rx="4" style="fill:#E7E0CC;stroke:#B9B29A;stroke-width:1.6"/>
+<path d="M42 48h12" style="stroke:var(--wdw-gold,#E2A63C);stroke-width:1.6;stroke-linecap:round"/>
+<rect width="64" height="64" filter="url(#tile-path-grain)" style="mix-blend-mode:multiply;pointer-events:none"/>
+</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Path">
+<title>石径 / Path</title>
+<defs>
+<filter id="tile-path-grain" x="0" y="0" width="100%" height="100%">
+<feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="11"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.11 0 0 0 0 0.11 0 0 0 0 0.14 0 0 0 0.22 0"/>
+<feComposite in2="SourceGraphic" operator="in"/>
+</filter>
+</defs>
+
+<rect width="64" height="64" style="fill:var(--wdw-t-path,#DCD6C2)"/>
+<rect x="3" y="3" width="26" height="26" rx="4" style="fill:#E7E0CC;stroke:#B9B29A;stroke-width:1.6"/>
+<path d="M10 16h12" style="stroke:var(--wdw-gold,#E2A63C);stroke-width:1.6;stroke-linecap:round"/>
+<rect x="35" y="3" width="26" height="26" rx="4" style="fill:#E7E0CC;stroke:#B9B29A;stroke-width:1.6"/>
+<path d="M42 16h12" style="stroke:var(--wdw-gold,#E2A63C);stroke-width:1.6;stroke-linecap:round"/>
+<rect x="3" y="35" width="26" height="26" rx="4" style="fill:#E7E0CC;stroke:#B9B29A;stroke-width:1.6"/>
+<path d="M10 48h12" style="stroke:var(--wdw-gold,#E2A63C);stroke-width:1.6;stroke-linecap:round"/>
+<rect x="35" y="35" width="26" height="26" rx="4" style="fill:#E7E0CC;stroke:#B9B29A;stroke-width:1.6"/>
+<path d="M42 48h12" style="stroke:var(--wdw-gold,#E2A63C);stroke-width:1.6;stroke-linecap:round"/>
+<rect width="64" height="64" filter="url(#tile-path-grain)" style="mix-blend-mode:multiply;pointer-events:none"/>
+</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Path">
+<title>石径 / Path</title>
+<defs>
+<filter id="tile-path-grain" x="0" y="0" width="100%" height="100%">
+<feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="11"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.11 0 0 0 0 0.11 0 0 0 0 0.14 0 0 0 0.22 0"/>
+<feComposite in2="SourceGraphic" operator="in"/>
+</filter>
+</defs>
+
+<rect width="64" height="64" style="fill:var(--wdw-t-path,#DCD6C2)"/>
+<rect x="3" y="3" width="26" height="26" rx="4" style="fill:#E7E0CC;stroke:#B9B29A;stroke-width:1.6"/>
+<path d="M10 16h12" style="stroke:var(--wdw-gold,#E2A63C);stroke-width:1.6;stroke-linecap:round"/>
+<rect x="35" y="3" width="26" height="26" rx="4" style="fill:#E7E0CC;stroke:#B9B29A;stroke-width:1.6"/>
+<path d="M42 16h12" style="stroke:var(--wdw-gold,#E2A63C);stroke-width:1.6;stroke-linecap:round"/>
+<rect x="3" y="35" width="26" height="26" rx="4" style="fill:#E7E0CC;stroke:#B9B29A;stroke-width:1.6"/>
+<path d="M10 48h12" style="stroke:var(--wdw-gold,#E2A63C);stroke-width:1.6;stroke-linecap:round"/>
+<rect x="35" y="35" width="26" height="26" rx="4" style="fill:#E7E0CC;stroke:#B9B29A;stroke-width:1.6"/>
+<path d="M42 48h12" style="stroke:var(--wdw-gold,#E2A63C);stroke-width:1.6;stroke-linecap:round"/>
+<rect width="64" height="64" filter="url(#tile-path-grain)" style="mix-blend-mode:multiply;pointer-events:none"/>
+</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Path">
+<title>石径 / Path</title>
+<defs>
+<filter id="tile-path-grain" x="0" y="0" width="100%" height="100%">
+<feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="11"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.11 0 0 0 0 0.11 0 0 0 0 0.14 0 0 0 0.22 0"/>
+<feComposite in2="SourceGraphic" operator="in"/>
+</filter>
+</defs>
+
+<rect width="64" height="64" style="fill:var(--wdw-t-path,#DCD6C2)"/>
+<rect x="3" y="3" width="26" height="26" rx="4" style="fill:#E7E0CC;stroke:#B9B29A;stroke-width:1.6"/>
+<path d="M10 16h12" style="stroke:var(--wdw-gold,#E2A63C);stroke-width:1.6;stroke-linecap:round"/>
+<rect x="35" y="3" width="26" height="26" rx="4" style="fill:#E7E0CC;stroke:#B9B29A;stroke-width:1.6"/>
+<path d="M42 16h12" style="stroke:var(--wdw-gold,#E2A63C);stroke-width:1.6;stroke-linecap:round"/>
+<rect x="3" y="35" width="26" height="26" rx="4" style="fill:#E7E0CC;stroke:#B9B29A;stroke-width:1.6"/>
+<path d="M10 48h12" style="stroke:var(--wdw-gold,#E2A63C);stroke-width:1.6;stroke-linecap:round"/>
+<rect x="35" y="35" width="26" height="26" rx="4" style="fill:#E7E0CC;stroke:#B9B29A;stroke-width:1.6"/>
+<path d="M42 48h12" style="stroke:var(--wdw-gold,#E2A63C);stroke-width:1.6;stroke-linecap:round"/>
+<rect width="64" height="64" filter="url(#tile-path-grain)" style="mix-blend-mode:multiply;pointer-events:none"/>
+</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Path">
+<title>石径 / Path</title>
+<defs>
+<filter id="tile-path-grain" x="0" y="0" width="100%" height="100%">
+<feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="11"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.11 0 0 0 0 0.11 0 0 0 0 0.14 0 0 0 0.22 0"/>
+<feComposite in2="SourceGraphic" operator="in"/>
+</filter>
+</defs>
+
+<rect width="64" height="64" style="fill:var(--wdw-t-path,#DCD6C2)"/>
+<rect x="3" y="3" width="26" height="26" rx="4" style="fill:#E7E0CC;stroke:#B9B29A;stroke-width:1.6"/>
+<path d="M10 16h12" style="stroke:var(--wdw-gold,#E2A63C);stroke-width:1.6;stroke-linecap:round"/>
+<rect x="35" y="3" width="26" height="26" rx="4" style="fill:#E7E0CC;stroke:#B9B29A;stroke-width:1.6"/>
+<path d="M42 16h12" style="stroke:var(--wdw-gold,#E2A63C);stroke-width:1.6;stroke-linecap:round"/>
+<rect x="3" y="35" width="26" height="26" rx="4" style="fill:#E7E0CC;stroke:#B9B29A;stroke-width:1.6"/>
+<path d="M10 48h12" style="stroke:var(--wdw-gold,#E2A63C);stroke-width:1.6;stroke-linecap:round"/>
+<rect x="35" y="35" width="26" height="26" rx="4" style="fill:#E7E0CC;stroke:#B9B29A;stroke-width:1.6"/>
+<path d="M42 48h12" style="stroke:var(--wdw-gold,#E2A63C);stroke-width:1.6;stroke-linecap:round"/>
+<rect width="64" height="64" filter="url(#tile-path-grain)" style="mix-blend-mode:multiply;pointer-events:none"/>
+</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Path">
+<title>石径 / Path</title>
+<defs>
+<filter id="tile-path-grain" x="0" y="0" width="100%" height="100%">
+<feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="11"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.11 0 0 0 0 0.11 0 0 0 0 0.14 0 0 0 0.22 0"/>
+<feComposite in2="SourceGraphic" operator="in"/>
+</filter>
+</defs>
+
+<rect width="64" height="64" style="fill:var(--wdw-t-path,#DCD6C2)"/>
+<rect x="3" y="3" width="26" height="26" rx="4" style="fill:#E7E0CC;stroke:#B9B29A;stroke-width:1.6"/>
+<path d="M10 16h12" style="stroke:var(--wdw-gold,#E2A63C);stroke-width:1.6;stroke-linecap:round"/>
+<rect x="35" y="3" width="26" height="26" rx="4" style="fill:#E7E0CC;stroke:#B9B29A;stroke-width:1.6"/>
+<path d="M42 16h12" style="stroke:var(--wdw-gold,#E2A63C);stroke-width:1.6;stroke-linecap:round"/>
+<rect x="3" y="35" width="26" height="26" rx="4" style="fill:#E7E0CC;stroke:#B9B29A;stroke-width:1.6"/>
+<path d="M10 48h12" style="stroke:var(--wdw-gold,#E2A63C);stroke-width:1.6;stroke-linecap:round"/>
+<rect x="35" y="35" width="26" height="26" rx="4" style="fill:#E7E0CC;stroke:#B9B29A;stroke-width:1.6"/>
+<path d="M42 48h12" style="stroke:var(--wdw-gold,#E2A63C);stroke-width:1.6;stroke-linecap:round"/>
+<rect width="64" height="64" filter="url(#tile-path-grain)" style="mix-blend-mode:multiply;pointer-events:none"/>
+</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Path">
+<title>石径 / Path</title>
+<defs>
+<filter id="tile-path-grain" x="0" y="0" width="100%" height="100%">
+<feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="11"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.11 0 0 0 0 0.11 0 0 0 0 0.14 0 0 0 0.22 0"/>
+<feComposite in2="SourceGraphic" operator="in"/>
+</filter>
+</defs>
+
+<rect width="64" height="64" style="fill:var(--wdw-t-path,#DCD6C2)"/>
+<rect x="3" y="3" width="26" height="26" rx="4" style="fill:#E7E0CC;stroke:#B9B29A;stroke-width:1.6"/>
+<path d="M10 16h12" style="stroke:var(--wdw-gold,#E2A63C);stroke-width:1.6;stroke-linecap:round"/>
+<rect x="35" y="3" width="26" height="26" rx="4" style="fill:#E7E0CC;stroke:#B9B29A;stroke-width:1.6"/>
+<path d="M42 16h12" style="stroke:var(--wdw-gold,#E2A63C);stroke-width:1.6;stroke-linecap:round"/>
+<rect x="3" y="35" width="26" height="26" rx="4" style="fill:#E7E0CC;stroke:#B9B29A;stroke-width:1.6"/>
+<path d="M10 48h12" style="stroke:var(--wdw-gold,#E2A63C);stroke-width:1.6;stroke-linecap:round"/>
+<rect x="35" y="35" width="26" height="26" rx="4" style="fill:#E7E0CC;stroke:#B9B29A;stroke-width:1.6"/>
+<path d="M42 48h12" style="stroke:var(--wdw-gold,#E2A63C);stroke-width:1.6;stroke-linecap:round"/>
+<rect width="64" height="64" filter="url(#tile-path-grain)" style="mix-blend-mode:multiply;pointer-events:none"/>
+</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Path">
+<title>石径 / Path</title>
+<defs>
+<filter id="tile-path-grain" x="0" y="0" width="100%" height="100%">
+<feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="11"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.11 0 0 0 0 0.11 0 0 0 0 0.14 0 0 0 0.22 0"/>
+<feComposite in2="SourceGraphic" operator="in"/>
+</filter>
+</defs>
+
+<rect width="64" height="64" style="fill:var(--wdw-t-path,#DCD6C2)"/>
+<rect x="3" y="3" width="26" height="26" rx="4" style="fill:#E7E0CC;stroke:#B9B29A;stroke-width:1.6"/>
+<path d="M10 16h12" style="stroke:var(--wdw-gold,#E2A63C);stroke-width:1.6;stroke-linecap:round"/>
+<rect x="35" y="3" width="26" height="26" rx="4" style="fill:#E7E0CC;stroke:#B9B29A;stroke-width:1.6"/>
+<path d="M42 16h12" style="stroke:var(--wdw-gold,#E2A63C);stroke-width:1.6;stroke-linecap:round"/>
+<rect x="3" y="35" width="26" height="26" rx="4" style="fill:#E7E0CC;stroke:#B9B29A;stroke-width:1.6"/>
+<path d="M10 48h12" style="stroke:var(--wdw-gold,#E2A63C);stroke-width:1.6;stroke-linecap:round"/>
+<rect x="35" y="35" width="26" height="26" rx="4" style="fill:#E7E0CC;stroke:#B9B29A;stroke-width:1.6"/>
+<path d="M42 48h12" style="stroke:var(--wdw-gold,#E2A63C);stroke-width:1.6;stroke-linecap:round"/>
+<rect width="64" height="64" filter="url(#tile-path-grain)" style="mix-blend-mode:multiply;pointer-events:none"/>
+</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Path">
+<title>石径 / Path</title>
+<defs>
+<filter id="tile-path-grain" x="0" y="0" width="100%" height="100%">
+<feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="11"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.11 0 0 0 0 0.11 0 0 0 0 0.14 0 0 0 0.22 0"/>
+<feComposite in2="SourceGraphic" operator="in"/>
+</filter>
+</defs>
+
+<rect width="64" height="64" style="fill:var(--wdw-t-path,#DCD6C2)"/>
+<rect x="3" y="3" width="26" height="26" rx="4" style="fill:#E7E0CC;stroke:#B9B29A;stroke-width:1.6"/>
+<path d="M10 16h12" style="stroke:var(--wdw-gold,#E2A63C);stroke-width:1.6;stroke-linecap:round"/>
+<rect x="35" y="3" width="26" height="26" rx="4" style="fill:#E7E0CC;stroke:#B9B29A;stroke-width:1.6"/>
+<path d="M42 16h12" style="stroke:var(--wdw-gold,#E2A63C);stroke-width:1.6;stroke-linecap:round"/>
+<rect x="3" y="35" width="26" height="26" rx="4" style="fill:#E7E0CC;stroke:#B9B29A;stroke-width:1.6"/>
+<path d="M10 48h12" style="stroke:var(--wdw-gold,#E2A63C);stroke-width:1.6;stroke-linecap:round"/>
+<rect x="35" y="35" width="26" height="26" rx="4" style="fill:#E7E0CC;stroke:#B9B29A;stroke-width:1.6"/>
+<path d="M42 48h12" style="stroke:var(--wdw-gold,#E2A63C);stroke-width:1.6;stroke-linecap:round"/>
+<rect width="64" height="64" filter="url(#tile-path-grain)" style="mix-blend-mode:multiply;pointer-events:none"/>
+</svg>
+</div>
+<figcaption><b>石径</b><span>tile-path</span><em>4×4 平铺</em></figcaption>
+</figure>
+<figure class="card" data-palette="">
+<div class="tilemap"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Water">
+<title>水域 / Water</title>
+<defs>
+<filter id="tile-water-grain" x="0" y="0" width="100%" height="100%">
+<feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="11"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.11 0 0 0 0 0.11 0 0 0 0 0.14 0 0 0 0.22 0"/>
+<feComposite in2="SourceGraphic" operator="in"/>
+</filter>
+</defs>
+
+<rect width="64" height="64" style="fill:var(--wdw-t-water,#7FC4E8)"/>
+<path d="M0 20q8-5 16 0t16 0 16 0 16 0" style="fill:none;stroke:var(--wdw-ivory,#F4F1E6);stroke-width:2;stroke-linecap:round" opacity="0.7"/>
+<path d="M-16 44q8-5 16 0t16 0 16 0 16 0 16 0" style="fill:none;stroke:var(--wdw-ivory,#F4F1E6);stroke-width:2;stroke-linecap:round" opacity="0.55"/>
+<circle cx="48" cy="32" r="1.8" style="fill:var(--wdw-ivory,#F4F1E6)" opacity="0.85"/>
+<circle cx="14" cy="54" r="1.5" style="fill:var(--wdw-ivory,#F4F1E6)" opacity="0.7"/>
+<rect width="64" height="64" filter="url(#tile-water-grain)" style="mix-blend-mode:multiply;pointer-events:none"/>
+</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Water">
+<title>水域 / Water</title>
+<defs>
+<filter id="tile-water-grain" x="0" y="0" width="100%" height="100%">
+<feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="11"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.11 0 0 0 0 0.11 0 0 0 0 0.14 0 0 0 0.22 0"/>
+<feComposite in2="SourceGraphic" operator="in"/>
+</filter>
+</defs>
+
+<rect width="64" height="64" style="fill:var(--wdw-t-water,#7FC4E8)"/>
+<path d="M0 20q8-5 16 0t16 0 16 0 16 0" style="fill:none;stroke:var(--wdw-ivory,#F4F1E6);stroke-width:2;stroke-linecap:round" opacity="0.7"/>
+<path d="M-16 44q8-5 16 0t16 0 16 0 16 0 16 0" style="fill:none;stroke:var(--wdw-ivory,#F4F1E6);stroke-width:2;stroke-linecap:round" opacity="0.55"/>
+<circle cx="48" cy="32" r="1.8" style="fill:var(--wdw-ivory,#F4F1E6)" opacity="0.85"/>
+<circle cx="14" cy="54" r="1.5" style="fill:var(--wdw-ivory,#F4F1E6)" opacity="0.7"/>
+<rect width="64" height="64" filter="url(#tile-water-grain)" style="mix-blend-mode:multiply;pointer-events:none"/>
+</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Water">
+<title>水域 / Water</title>
+<defs>
+<filter id="tile-water-grain" x="0" y="0" width="100%" height="100%">
+<feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="11"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.11 0 0 0 0 0.11 0 0 0 0 0.14 0 0 0 0.22 0"/>
+<feComposite in2="SourceGraphic" operator="in"/>
+</filter>
+</defs>
+
+<rect width="64" height="64" style="fill:var(--wdw-t-water,#7FC4E8)"/>
+<path d="M0 20q8-5 16 0t16 0 16 0 16 0" style="fill:none;stroke:var(--wdw-ivory,#F4F1E6);stroke-width:2;stroke-linecap:round" opacity="0.7"/>
+<path d="M-16 44q8-5 16 0t16 0 16 0 16 0 16 0" style="fill:none;stroke:var(--wdw-ivory,#F4F1E6);stroke-width:2;stroke-linecap:round" opacity="0.55"/>
+<circle cx="48" cy="32" r="1.8" style="fill:var(--wdw-ivory,#F4F1E6)" opacity="0.85"/>
+<circle cx="14" cy="54" r="1.5" style="fill:var(--wdw-ivory,#F4F1E6)" opacity="0.7"/>
+<rect width="64" height="64" filter="url(#tile-water-grain)" style="mix-blend-mode:multiply;pointer-events:none"/>
+</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Water">
+<title>水域 / Water</title>
+<defs>
+<filter id="tile-water-grain" x="0" y="0" width="100%" height="100%">
+<feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="11"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.11 0 0 0 0 0.11 0 0 0 0 0.14 0 0 0 0.22 0"/>
+<feComposite in2="SourceGraphic" operator="in"/>
+</filter>
+</defs>
+
+<rect width="64" height="64" style="fill:var(--wdw-t-water,#7FC4E8)"/>
+<path d="M0 20q8-5 16 0t16 0 16 0 16 0" style="fill:none;stroke:var(--wdw-ivory,#F4F1E6);stroke-width:2;stroke-linecap:round" opacity="0.7"/>
+<path d="M-16 44q8-5 16 0t16 0 16 0 16 0 16 0" style="fill:none;stroke:var(--wdw-ivory,#F4F1E6);stroke-width:2;stroke-linecap:round" opacity="0.55"/>
+<circle cx="48" cy="32" r="1.8" style="fill:var(--wdw-ivory,#F4F1E6)" opacity="0.85"/>
+<circle cx="14" cy="54" r="1.5" style="fill:var(--wdw-ivory,#F4F1E6)" opacity="0.7"/>
+<rect width="64" height="64" filter="url(#tile-water-grain)" style="mix-blend-mode:multiply;pointer-events:none"/>
+</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Water">
+<title>水域 / Water</title>
+<defs>
+<filter id="tile-water-grain" x="0" y="0" width="100%" height="100%">
+<feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="11"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.11 0 0 0 0 0.11 0 0 0 0 0.14 0 0 0 0.22 0"/>
+<feComposite in2="SourceGraphic" operator="in"/>
+</filter>
+</defs>
+
+<rect width="64" height="64" style="fill:var(--wdw-t-water,#7FC4E8)"/>
+<path d="M0 20q8-5 16 0t16 0 16 0 16 0" style="fill:none;stroke:var(--wdw-ivory,#F4F1E6);stroke-width:2;stroke-linecap:round" opacity="0.7"/>
+<path d="M-16 44q8-5 16 0t16 0 16 0 16 0 16 0" style="fill:none;stroke:var(--wdw-ivory,#F4F1E6);stroke-width:2;stroke-linecap:round" opacity="0.55"/>
+<circle cx="48" cy="32" r="1.8" style="fill:var(--wdw-ivory,#F4F1E6)" opacity="0.85"/>
+<circle cx="14" cy="54" r="1.5" style="fill:var(--wdw-ivory,#F4F1E6)" opacity="0.7"/>
+<rect width="64" height="64" filter="url(#tile-water-grain)" style="mix-blend-mode:multiply;pointer-events:none"/>
+</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Water">
+<title>水域 / Water</title>
+<defs>
+<filter id="tile-water-grain" x="0" y="0" width="100%" height="100%">
+<feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="11"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.11 0 0 0 0 0.11 0 0 0 0 0.14 0 0 0 0.22 0"/>
+<feComposite in2="SourceGraphic" operator="in"/>
+</filter>
+</defs>
+
+<rect width="64" height="64" style="fill:var(--wdw-t-water,#7FC4E8)"/>
+<path d="M0 20q8-5 16 0t16 0 16 0 16 0" style="fill:none;stroke:var(--wdw-ivory,#F4F1E6);stroke-width:2;stroke-linecap:round" opacity="0.7"/>
+<path d="M-16 44q8-5 16 0t16 0 16 0 16 0 16 0" style="fill:none;stroke:var(--wdw-ivory,#F4F1E6);stroke-width:2;stroke-linecap:round" opacity="0.55"/>
+<circle cx="48" cy="32" r="1.8" style="fill:var(--wdw-ivory,#F4F1E6)" opacity="0.85"/>
+<circle cx="14" cy="54" r="1.5" style="fill:var(--wdw-ivory,#F4F1E6)" opacity="0.7"/>
+<rect width="64" height="64" filter="url(#tile-water-grain)" style="mix-blend-mode:multiply;pointer-events:none"/>
+</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Water">
+<title>水域 / Water</title>
+<defs>
+<filter id="tile-water-grain" x="0" y="0" width="100%" height="100%">
+<feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="11"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.11 0 0 0 0 0.11 0 0 0 0 0.14 0 0 0 0.22 0"/>
+<feComposite in2="SourceGraphic" operator="in"/>
+</filter>
+</defs>
+
+<rect width="64" height="64" style="fill:var(--wdw-t-water,#7FC4E8)"/>
+<path d="M0 20q8-5 16 0t16 0 16 0 16 0" style="fill:none;stroke:var(--wdw-ivory,#F4F1E6);stroke-width:2;stroke-linecap:round" opacity="0.7"/>
+<path d="M-16 44q8-5 16 0t16 0 16 0 16 0 16 0" style="fill:none;stroke:var(--wdw-ivory,#F4F1E6);stroke-width:2;stroke-linecap:round" opacity="0.55"/>
+<circle cx="48" cy="32" r="1.8" style="fill:var(--wdw-ivory,#F4F1E6)" opacity="0.85"/>
+<circle cx="14" cy="54" r="1.5" style="fill:var(--wdw-ivory,#F4F1E6)" opacity="0.7"/>
+<rect width="64" height="64" filter="url(#tile-water-grain)" style="mix-blend-mode:multiply;pointer-events:none"/>
+</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Water">
+<title>水域 / Water</title>
+<defs>
+<filter id="tile-water-grain" x="0" y="0" width="100%" height="100%">
+<feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="11"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.11 0 0 0 0 0.11 0 0 0 0 0.14 0 0 0 0.22 0"/>
+<feComposite in2="SourceGraphic" operator="in"/>
+</filter>
+</defs>
+
+<rect width="64" height="64" style="fill:var(--wdw-t-water,#7FC4E8)"/>
+<path d="M0 20q8-5 16 0t16 0 16 0 16 0" style="fill:none;stroke:var(--wdw-ivory,#F4F1E6);stroke-width:2;stroke-linecap:round" opacity="0.7"/>
+<path d="M-16 44q8-5 16 0t16 0 16 0 16 0 16 0" style="fill:none;stroke:var(--wdw-ivory,#F4F1E6);stroke-width:2;stroke-linecap:round" opacity="0.55"/>
+<circle cx="48" cy="32" r="1.8" style="fill:var(--wdw-ivory,#F4F1E6)" opacity="0.85"/>
+<circle cx="14" cy="54" r="1.5" style="fill:var(--wdw-ivory,#F4F1E6)" opacity="0.7"/>
+<rect width="64" height="64" filter="url(#tile-water-grain)" style="mix-blend-mode:multiply;pointer-events:none"/>
+</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Water">
+<title>水域 / Water</title>
+<defs>
+<filter id="tile-water-grain" x="0" y="0" width="100%" height="100%">
+<feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="11"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.11 0 0 0 0 0.11 0 0 0 0 0.14 0 0 0 0.22 0"/>
+<feComposite in2="SourceGraphic" operator="in"/>
+</filter>
+</defs>
+
+<rect width="64" height="64" style="fill:var(--wdw-t-water,#7FC4E8)"/>
+<path d="M0 20q8-5 16 0t16 0 16 0 16 0" style="fill:none;stroke:var(--wdw-ivory,#F4F1E6);stroke-width:2;stroke-linecap:round" opacity="0.7"/>
+<path d="M-16 44q8-5 16 0t16 0 16 0 16 0 16 0" style="fill:none;stroke:var(--wdw-ivory,#F4F1E6);stroke-width:2;stroke-linecap:round" opacity="0.55"/>
+<circle cx="48" cy="32" r="1.8" style="fill:var(--wdw-ivory,#F4F1E6)" opacity="0.85"/>
+<circle cx="14" cy="54" r="1.5" style="fill:var(--wdw-ivory,#F4F1E6)" opacity="0.7"/>
+<rect width="64" height="64" filter="url(#tile-water-grain)" style="mix-blend-mode:multiply;pointer-events:none"/>
+</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Water">
+<title>水域 / Water</title>
+<defs>
+<filter id="tile-water-grain" x="0" y="0" width="100%" height="100%">
+<feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="11"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.11 0 0 0 0 0.11 0 0 0 0 0.14 0 0 0 0.22 0"/>
+<feComposite in2="SourceGraphic" operator="in"/>
+</filter>
+</defs>
+
+<rect width="64" height="64" style="fill:var(--wdw-t-water,#7FC4E8)"/>
+<path d="M0 20q8-5 16 0t16 0 16 0 16 0" style="fill:none;stroke:var(--wdw-ivory,#F4F1E6);stroke-width:2;stroke-linecap:round" opacity="0.7"/>
+<path d="M-16 44q8-5 16 0t16 0 16 0 16 0 16 0" style="fill:none;stroke:var(--wdw-ivory,#F4F1E6);stroke-width:2;stroke-linecap:round" opacity="0.55"/>
+<circle cx="48" cy="32" r="1.8" style="fill:var(--wdw-ivory,#F4F1E6)" opacity="0.85"/>
+<circle cx="14" cy="54" r="1.5" style="fill:var(--wdw-ivory,#F4F1E6)" opacity="0.7"/>
+<rect width="64" height="64" filter="url(#tile-water-grain)" style="mix-blend-mode:multiply;pointer-events:none"/>
+</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Water">
+<title>水域 / Water</title>
+<defs>
+<filter id="tile-water-grain" x="0" y="0" width="100%" height="100%">
+<feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="11"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.11 0 0 0 0 0.11 0 0 0 0 0.14 0 0 0 0.22 0"/>
+<feComposite in2="SourceGraphic" operator="in"/>
+</filter>
+</defs>
+
+<rect width="64" height="64" style="fill:var(--wdw-t-water,#7FC4E8)"/>
+<path d="M0 20q8-5 16 0t16 0 16 0 16 0" style="fill:none;stroke:var(--wdw-ivory,#F4F1E6);stroke-width:2;stroke-linecap:round" opacity="0.7"/>
+<path d="M-16 44q8-5 16 0t16 0 16 0 16 0 16 0" style="fill:none;stroke:var(--wdw-ivory,#F4F1E6);stroke-width:2;stroke-linecap:round" opacity="0.55"/>
+<circle cx="48" cy="32" r="1.8" style="fill:var(--wdw-ivory,#F4F1E6)" opacity="0.85"/>
+<circle cx="14" cy="54" r="1.5" style="fill:var(--wdw-ivory,#F4F1E6)" opacity="0.7"/>
+<rect width="64" height="64" filter="url(#tile-water-grain)" style="mix-blend-mode:multiply;pointer-events:none"/>
+</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Water">
+<title>水域 / Water</title>
+<defs>
+<filter id="tile-water-grain" x="0" y="0" width="100%" height="100%">
+<feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="11"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.11 0 0 0 0 0.11 0 0 0 0 0.14 0 0 0 0.22 0"/>
+<feComposite in2="SourceGraphic" operator="in"/>
+</filter>
+</defs>
+
+<rect width="64" height="64" style="fill:var(--wdw-t-water,#7FC4E8)"/>
+<path d="M0 20q8-5 16 0t16 0 16 0 16 0" style="fill:none;stroke:var(--wdw-ivory,#F4F1E6);stroke-width:2;stroke-linecap:round" opacity="0.7"/>
+<path d="M-16 44q8-5 16 0t16 0 16 0 16 0 16 0" style="fill:none;stroke:var(--wdw-ivory,#F4F1E6);stroke-width:2;stroke-linecap:round" opacity="0.55"/>
+<circle cx="48" cy="32" r="1.8" style="fill:var(--wdw-ivory,#F4F1E6)" opacity="0.85"/>
+<circle cx="14" cy="54" r="1.5" style="fill:var(--wdw-ivory,#F4F1E6)" opacity="0.7"/>
+<rect width="64" height="64" filter="url(#tile-water-grain)" style="mix-blend-mode:multiply;pointer-events:none"/>
+</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Water">
+<title>水域 / Water</title>
+<defs>
+<filter id="tile-water-grain" x="0" y="0" width="100%" height="100%">
+<feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="11"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.11 0 0 0 0 0.11 0 0 0 0 0.14 0 0 0 0.22 0"/>
+<feComposite in2="SourceGraphic" operator="in"/>
+</filter>
+</defs>
+
+<rect width="64" height="64" style="fill:var(--wdw-t-water,#7FC4E8)"/>
+<path d="M0 20q8-5 16 0t16 0 16 0 16 0" style="fill:none;stroke:var(--wdw-ivory,#F4F1E6);stroke-width:2;stroke-linecap:round" opacity="0.7"/>
+<path d="M-16 44q8-5 16 0t16 0 16 0 16 0 16 0" style="fill:none;stroke:var(--wdw-ivory,#F4F1E6);stroke-width:2;stroke-linecap:round" opacity="0.55"/>
+<circle cx="48" cy="32" r="1.8" style="fill:var(--wdw-ivory,#F4F1E6)" opacity="0.85"/>
+<circle cx="14" cy="54" r="1.5" style="fill:var(--wdw-ivory,#F4F1E6)" opacity="0.7"/>
+<rect width="64" height="64" filter="url(#tile-water-grain)" style="mix-blend-mode:multiply;pointer-events:none"/>
+</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Water">
+<title>水域 / Water</title>
+<defs>
+<filter id="tile-water-grain" x="0" y="0" width="100%" height="100%">
+<feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="11"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.11 0 0 0 0 0.11 0 0 0 0 0.14 0 0 0 0.22 0"/>
+<feComposite in2="SourceGraphic" operator="in"/>
+</filter>
+</defs>
+
+<rect width="64" height="64" style="fill:var(--wdw-t-water,#7FC4E8)"/>
+<path d="M0 20q8-5 16 0t16 0 16 0 16 0" style="fill:none;stroke:var(--wdw-ivory,#F4F1E6);stroke-width:2;stroke-linecap:round" opacity="0.7"/>
+<path d="M-16 44q8-5 16 0t16 0 16 0 16 0 16 0" style="fill:none;stroke:var(--wdw-ivory,#F4F1E6);stroke-width:2;stroke-linecap:round" opacity="0.55"/>
+<circle cx="48" cy="32" r="1.8" style="fill:var(--wdw-ivory,#F4F1E6)" opacity="0.85"/>
+<circle cx="14" cy="54" r="1.5" style="fill:var(--wdw-ivory,#F4F1E6)" opacity="0.7"/>
+<rect width="64" height="64" filter="url(#tile-water-grain)" style="mix-blend-mode:multiply;pointer-events:none"/>
+</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Water">
+<title>水域 / Water</title>
+<defs>
+<filter id="tile-water-grain" x="0" y="0" width="100%" height="100%">
+<feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="11"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.11 0 0 0 0 0.11 0 0 0 0 0.14 0 0 0 0.22 0"/>
+<feComposite in2="SourceGraphic" operator="in"/>
+</filter>
+</defs>
+
+<rect width="64" height="64" style="fill:var(--wdw-t-water,#7FC4E8)"/>
+<path d="M0 20q8-5 16 0t16 0 16 0 16 0" style="fill:none;stroke:var(--wdw-ivory,#F4F1E6);stroke-width:2;stroke-linecap:round" opacity="0.7"/>
+<path d="M-16 44q8-5 16 0t16 0 16 0 16 0 16 0" style="fill:none;stroke:var(--wdw-ivory,#F4F1E6);stroke-width:2;stroke-linecap:round" opacity="0.55"/>
+<circle cx="48" cy="32" r="1.8" style="fill:var(--wdw-ivory,#F4F1E6)" opacity="0.85"/>
+<circle cx="14" cy="54" r="1.5" style="fill:var(--wdw-ivory,#F4F1E6)" opacity="0.7"/>
+<rect width="64" height="64" filter="url(#tile-water-grain)" style="mix-blend-mode:multiply;pointer-events:none"/>
+</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Water">
+<title>水域 / Water</title>
+<defs>
+<filter id="tile-water-grain" x="0" y="0" width="100%" height="100%">
+<feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="11"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.11 0 0 0 0 0.11 0 0 0 0 0.14 0 0 0 0.22 0"/>
+<feComposite in2="SourceGraphic" operator="in"/>
+</filter>
+</defs>
+
+<rect width="64" height="64" style="fill:var(--wdw-t-water,#7FC4E8)"/>
+<path d="M0 20q8-5 16 0t16 0 16 0 16 0" style="fill:none;stroke:var(--wdw-ivory,#F4F1E6);stroke-width:2;stroke-linecap:round" opacity="0.7"/>
+<path d="M-16 44q8-5 16 0t16 0 16 0 16 0 16 0" style="fill:none;stroke:var(--wdw-ivory,#F4F1E6);stroke-width:2;stroke-linecap:round" opacity="0.55"/>
+<circle cx="48" cy="32" r="1.8" style="fill:var(--wdw-ivory,#F4F1E6)" opacity="0.85"/>
+<circle cx="14" cy="54" r="1.5" style="fill:var(--wdw-ivory,#F4F1E6)" opacity="0.7"/>
+<rect width="64" height="64" filter="url(#tile-water-grain)" style="mix-blend-mode:multiply;pointer-events:none"/>
+</svg>
+</div>
+<figcaption><b>水域</b><span>tile-water</span><em>4×4 平铺</em></figcaption>
+</figure>
+<figure class="card" data-palette="">
+<div class="tilemap"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Cliff">
+<title>崖壁 / Cliff</title>
+<defs>
+<filter id="tile-cliff-grain" x="0" y="0" width="100%" height="100%">
+<feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="11"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.11 0 0 0 0 0.11 0 0 0 0 0.14 0 0 0 0.22 0"/>
+<feComposite in2="SourceGraphic" operator="in"/>
+</filter>
+</defs>
+
+<rect width="64" height="64" style="fill:var(--wdw-t-cliff,#2E4A7A)"/>
+<path d="M0 22L14 10l16 10L46 8l18 14v42H0z" style="fill:var(--wdw-cobalt,#3A5FC8);stroke:var(--wdw-ink,#1B1B22);stroke-width:2;stroke-linejoin:round" opacity="0.75"/>
+<path d="M0 44l18-8 16 10 16-12 14 10v20H0z" style="fill:var(--wdw-night,#16224F);stroke:var(--wdw-ink,#1B1B22);stroke-width:2;stroke-linejoin:round" opacity="0.55"/>
+<path d="M0 22L14 10l16 10L46 8l18 14" style="fill:none;stroke:var(--wdw-gold,#E2A63C);stroke-width:1.6;stroke-linejoin:round"/>
+<rect width="64" height="64" filter="url(#tile-cliff-grain)" style="mix-blend-mode:multiply;pointer-events:none"/>
+</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Cliff">
+<title>崖壁 / Cliff</title>
+<defs>
+<filter id="tile-cliff-grain" x="0" y="0" width="100%" height="100%">
+<feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="11"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.11 0 0 0 0 0.11 0 0 0 0 0.14 0 0 0 0.22 0"/>
+<feComposite in2="SourceGraphic" operator="in"/>
+</filter>
+</defs>
+
+<rect width="64" height="64" style="fill:var(--wdw-t-cliff,#2E4A7A)"/>
+<path d="M0 22L14 10l16 10L46 8l18 14v42H0z" style="fill:var(--wdw-cobalt,#3A5FC8);stroke:var(--wdw-ink,#1B1B22);stroke-width:2;stroke-linejoin:round" opacity="0.75"/>
+<path d="M0 44l18-8 16 10 16-12 14 10v20H0z" style="fill:var(--wdw-night,#16224F);stroke:var(--wdw-ink,#1B1B22);stroke-width:2;stroke-linejoin:round" opacity="0.55"/>
+<path d="M0 22L14 10l16 10L46 8l18 14" style="fill:none;stroke:var(--wdw-gold,#E2A63C);stroke-width:1.6;stroke-linejoin:round"/>
+<rect width="64" height="64" filter="url(#tile-cliff-grain)" style="mix-blend-mode:multiply;pointer-events:none"/>
+</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Cliff">
+<title>崖壁 / Cliff</title>
+<defs>
+<filter id="tile-cliff-grain" x="0" y="0" width="100%" height="100%">
+<feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="11"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.11 0 0 0 0 0.11 0 0 0 0 0.14 0 0 0 0.22 0"/>
+<feComposite in2="SourceGraphic" operator="in"/>
+</filter>
+</defs>
+
+<rect width="64" height="64" style="fill:var(--wdw-t-cliff,#2E4A7A)"/>
+<path d="M0 22L14 10l16 10L46 8l18 14v42H0z" style="fill:var(--wdw-cobalt,#3A5FC8);stroke:var(--wdw-ink,#1B1B22);stroke-width:2;stroke-linejoin:round" opacity="0.75"/>
+<path d="M0 44l18-8 16 10 16-12 14 10v20H0z" style="fill:var(--wdw-night,#16224F);stroke:var(--wdw-ink,#1B1B22);stroke-width:2;stroke-linejoin:round" opacity="0.55"/>
+<path d="M0 22L14 10l16 10L46 8l18 14" style="fill:none;stroke:var(--wdw-gold,#E2A63C);stroke-width:1.6;stroke-linejoin:round"/>
+<rect width="64" height="64" filter="url(#tile-cliff-grain)" style="mix-blend-mode:multiply;pointer-events:none"/>
+</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Cliff">
+<title>崖壁 / Cliff</title>
+<defs>
+<filter id="tile-cliff-grain" x="0" y="0" width="100%" height="100%">
+<feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="11"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.11 0 0 0 0 0.11 0 0 0 0 0.14 0 0 0 0.22 0"/>
+<feComposite in2="SourceGraphic" operator="in"/>
+</filter>
+</defs>
+
+<rect width="64" height="64" style="fill:var(--wdw-t-cliff,#2E4A7A)"/>
+<path d="M0 22L14 10l16 10L46 8l18 14v42H0z" style="fill:var(--wdw-cobalt,#3A5FC8);stroke:var(--wdw-ink,#1B1B22);stroke-width:2;stroke-linejoin:round" opacity="0.75"/>
+<path d="M0 44l18-8 16 10 16-12 14 10v20H0z" style="fill:var(--wdw-night,#16224F);stroke:var(--wdw-ink,#1B1B22);stroke-width:2;stroke-linejoin:round" opacity="0.55"/>
+<path d="M0 22L14 10l16 10L46 8l18 14" style="fill:none;stroke:var(--wdw-gold,#E2A63C);stroke-width:1.6;stroke-linejoin:round"/>
+<rect width="64" height="64" filter="url(#tile-cliff-grain)" style="mix-blend-mode:multiply;pointer-events:none"/>
+</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Cliff">
+<title>崖壁 / Cliff</title>
+<defs>
+<filter id="tile-cliff-grain" x="0" y="0" width="100%" height="100%">
+<feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="11"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.11 0 0 0 0 0.11 0 0 0 0 0.14 0 0 0 0.22 0"/>
+<feComposite in2="SourceGraphic" operator="in"/>
+</filter>
+</defs>
+
+<rect width="64" height="64" style="fill:var(--wdw-t-cliff,#2E4A7A)"/>
+<path d="M0 22L14 10l16 10L46 8l18 14v42H0z" style="fill:var(--wdw-cobalt,#3A5FC8);stroke:var(--wdw-ink,#1B1B22);stroke-width:2;stroke-linejoin:round" opacity="0.75"/>
+<path d="M0 44l18-8 16 10 16-12 14 10v20H0z" style="fill:var(--wdw-night,#16224F);stroke:var(--wdw-ink,#1B1B22);stroke-width:2;stroke-linejoin:round" opacity="0.55"/>
+<path d="M0 22L14 10l16 10L46 8l18 14" style="fill:none;stroke:var(--wdw-gold,#E2A63C);stroke-width:1.6;stroke-linejoin:round"/>
+<rect width="64" height="64" filter="url(#tile-cliff-grain)" style="mix-blend-mode:multiply;pointer-events:none"/>
+</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Cliff">
+<title>崖壁 / Cliff</title>
+<defs>
+<filter id="tile-cliff-grain" x="0" y="0" width="100%" height="100%">
+<feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="11"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.11 0 0 0 0 0.11 0 0 0 0 0.14 0 0 0 0.22 0"/>
+<feComposite in2="SourceGraphic" operator="in"/>
+</filter>
+</defs>
+
+<rect width="64" height="64" style="fill:var(--wdw-t-cliff,#2E4A7A)"/>
+<path d="M0 22L14 10l16 10L46 8l18 14v42H0z" style="fill:var(--wdw-cobalt,#3A5FC8);stroke:var(--wdw-ink,#1B1B22);stroke-width:2;stroke-linejoin:round" opacity="0.75"/>
+<path d="M0 44l18-8 16 10 16-12 14 10v20H0z" style="fill:var(--wdw-night,#16224F);stroke:var(--wdw-ink,#1B1B22);stroke-width:2;stroke-linejoin:round" opacity="0.55"/>
+<path d="M0 22L14 10l16 10L46 8l18 14" style="fill:none;stroke:var(--wdw-gold,#E2A63C);stroke-width:1.6;stroke-linejoin:round"/>
+<rect width="64" height="64" filter="url(#tile-cliff-grain)" style="mix-blend-mode:multiply;pointer-events:none"/>
+</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Cliff">
+<title>崖壁 / Cliff</title>
+<defs>
+<filter id="tile-cliff-grain" x="0" y="0" width="100%" height="100%">
+<feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="11"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.11 0 0 0 0 0.11 0 0 0 0 0.14 0 0 0 0.22 0"/>
+<feComposite in2="SourceGraphic" operator="in"/>
+</filter>
+</defs>
+
+<rect width="64" height="64" style="fill:var(--wdw-t-cliff,#2E4A7A)"/>
+<path d="M0 22L14 10l16 10L46 8l18 14v42H0z" style="fill:var(--wdw-cobalt,#3A5FC8);stroke:var(--wdw-ink,#1B1B22);stroke-width:2;stroke-linejoin:round" opacity="0.75"/>
+<path d="M0 44l18-8 16 10 16-12 14 10v20H0z" style="fill:var(--wdw-night,#16224F);stroke:var(--wdw-ink,#1B1B22);stroke-width:2;stroke-linejoin:round" opacity="0.55"/>
+<path d="M0 22L14 10l16 10L46 8l18 14" style="fill:none;stroke:var(--wdw-gold,#E2A63C);stroke-width:1.6;stroke-linejoin:round"/>
+<rect width="64" height="64" filter="url(#tile-cliff-grain)" style="mix-blend-mode:multiply;pointer-events:none"/>
+</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Cliff">
+<title>崖壁 / Cliff</title>
+<defs>
+<filter id="tile-cliff-grain" x="0" y="0" width="100%" height="100%">
+<feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="11"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.11 0 0 0 0 0.11 0 0 0 0 0.14 0 0 0 0.22 0"/>
+<feComposite in2="SourceGraphic" operator="in"/>
+</filter>
+</defs>
+
+<rect width="64" height="64" style="fill:var(--wdw-t-cliff,#2E4A7A)"/>
+<path d="M0 22L14 10l16 10L46 8l18 14v42H0z" style="fill:var(--wdw-cobalt,#3A5FC8);stroke:var(--wdw-ink,#1B1B22);stroke-width:2;stroke-linejoin:round" opacity="0.75"/>
+<path d="M0 44l18-8 16 10 16-12 14 10v20H0z" style="fill:var(--wdw-night,#16224F);stroke:var(--wdw-ink,#1B1B22);stroke-width:2;stroke-linejoin:round" opacity="0.55"/>
+<path d="M0 22L14 10l16 10L46 8l18 14" style="fill:none;stroke:var(--wdw-gold,#E2A63C);stroke-width:1.6;stroke-linejoin:round"/>
+<rect width="64" height="64" filter="url(#tile-cliff-grain)" style="mix-blend-mode:multiply;pointer-events:none"/>
+</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Cliff">
+<title>崖壁 / Cliff</title>
+<defs>
+<filter id="tile-cliff-grain" x="0" y="0" width="100%" height="100%">
+<feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="11"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.11 0 0 0 0 0.11 0 0 0 0 0.14 0 0 0 0.22 0"/>
+<feComposite in2="SourceGraphic" operator="in"/>
+</filter>
+</defs>
+
+<rect width="64" height="64" style="fill:var(--wdw-t-cliff,#2E4A7A)"/>
+<path d="M0 22L14 10l16 10L46 8l18 14v42H0z" style="fill:var(--wdw-cobalt,#3A5FC8);stroke:var(--wdw-ink,#1B1B22);stroke-width:2;stroke-linejoin:round" opacity="0.75"/>
+<path d="M0 44l18-8 16 10 16-12 14 10v20H0z" style="fill:var(--wdw-night,#16224F);stroke:var(--wdw-ink,#1B1B22);stroke-width:2;stroke-linejoin:round" opacity="0.55"/>
+<path d="M0 22L14 10l16 10L46 8l18 14" style="fill:none;stroke:var(--wdw-gold,#E2A63C);stroke-width:1.6;stroke-linejoin:round"/>
+<rect width="64" height="64" filter="url(#tile-cliff-grain)" style="mix-blend-mode:multiply;pointer-events:none"/>
+</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Cliff">
+<title>崖壁 / Cliff</title>
+<defs>
+<filter id="tile-cliff-grain" x="0" y="0" width="100%" height="100%">
+<feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="11"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.11 0 0 0 0 0.11 0 0 0 0 0.14 0 0 0 0.22 0"/>
+<feComposite in2="SourceGraphic" operator="in"/>
+</filter>
+</defs>
+
+<rect width="64" height="64" style="fill:var(--wdw-t-cliff,#2E4A7A)"/>
+<path d="M0 22L14 10l16 10L46 8l18 14v42H0z" style="fill:var(--wdw-cobalt,#3A5FC8);stroke:var(--wdw-ink,#1B1B22);stroke-width:2;stroke-linejoin:round" opacity="0.75"/>
+<path d="M0 44l18-8 16 10 16-12 14 10v20H0z" style="fill:var(--wdw-night,#16224F);stroke:var(--wdw-ink,#1B1B22);stroke-width:2;stroke-linejoin:round" opacity="0.55"/>
+<path d="M0 22L14 10l16 10L46 8l18 14" style="fill:none;stroke:var(--wdw-gold,#E2A63C);stroke-width:1.6;stroke-linejoin:round"/>
+<rect width="64" height="64" filter="url(#tile-cliff-grain)" style="mix-blend-mode:multiply;pointer-events:none"/>
+</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Cliff">
+<title>崖壁 / Cliff</title>
+<defs>
+<filter id="tile-cliff-grain" x="0" y="0" width="100%" height="100%">
+<feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="11"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.11 0 0 0 0 0.11 0 0 0 0 0.14 0 0 0 0.22 0"/>
+<feComposite in2="SourceGraphic" operator="in"/>
+</filter>
+</defs>
+
+<rect width="64" height="64" style="fill:var(--wdw-t-cliff,#2E4A7A)"/>
+<path d="M0 22L14 10l16 10L46 8l18 14v42H0z" style="fill:var(--wdw-cobalt,#3A5FC8);stroke:var(--wdw-ink,#1B1B22);stroke-width:2;stroke-linejoin:round" opacity="0.75"/>
+<path d="M0 44l18-8 16 10 16-12 14 10v20H0z" style="fill:var(--wdw-night,#16224F);stroke:var(--wdw-ink,#1B1B22);stroke-width:2;stroke-linejoin:round" opacity="0.55"/>
+<path d="M0 22L14 10l16 10L46 8l18 14" style="fill:none;stroke:var(--wdw-gold,#E2A63C);stroke-width:1.6;stroke-linejoin:round"/>
+<rect width="64" height="64" filter="url(#tile-cliff-grain)" style="mix-blend-mode:multiply;pointer-events:none"/>
+</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Cliff">
+<title>崖壁 / Cliff</title>
+<defs>
+<filter id="tile-cliff-grain" x="0" y="0" width="100%" height="100%">
+<feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="11"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.11 0 0 0 0 0.11 0 0 0 0 0.14 0 0 0 0.22 0"/>
+<feComposite in2="SourceGraphic" operator="in"/>
+</filter>
+</defs>
+
+<rect width="64" height="64" style="fill:var(--wdw-t-cliff,#2E4A7A)"/>
+<path d="M0 22L14 10l16 10L46 8l18 14v42H0z" style="fill:var(--wdw-cobalt,#3A5FC8);stroke:var(--wdw-ink,#1B1B22);stroke-width:2;stroke-linejoin:round" opacity="0.75"/>
+<path d="M0 44l18-8 16 10 16-12 14 10v20H0z" style="fill:var(--wdw-night,#16224F);stroke:var(--wdw-ink,#1B1B22);stroke-width:2;stroke-linejoin:round" opacity="0.55"/>
+<path d="M0 22L14 10l16 10L46 8l18 14" style="fill:none;stroke:var(--wdw-gold,#E2A63C);stroke-width:1.6;stroke-linejoin:round"/>
+<rect width="64" height="64" filter="url(#tile-cliff-grain)" style="mix-blend-mode:multiply;pointer-events:none"/>
+</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Cliff">
+<title>崖壁 / Cliff</title>
+<defs>
+<filter id="tile-cliff-grain" x="0" y="0" width="100%" height="100%">
+<feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="11"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.11 0 0 0 0 0.11 0 0 0 0 0.14 0 0 0 0.22 0"/>
+<feComposite in2="SourceGraphic" operator="in"/>
+</filter>
+</defs>
+
+<rect width="64" height="64" style="fill:var(--wdw-t-cliff,#2E4A7A)"/>
+<path d="M0 22L14 10l16 10L46 8l18 14v42H0z" style="fill:var(--wdw-cobalt,#3A5FC8);stroke:var(--wdw-ink,#1B1B22);stroke-width:2;stroke-linejoin:round" opacity="0.75"/>
+<path d="M0 44l18-8 16 10 16-12 14 10v20H0z" style="fill:var(--wdw-night,#16224F);stroke:var(--wdw-ink,#1B1B22);stroke-width:2;stroke-linejoin:round" opacity="0.55"/>
+<path d="M0 22L14 10l16 10L46 8l18 14" style="fill:none;stroke:var(--wdw-gold,#E2A63C);stroke-width:1.6;stroke-linejoin:round"/>
+<rect width="64" height="64" filter="url(#tile-cliff-grain)" style="mix-blend-mode:multiply;pointer-events:none"/>
+</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Cliff">
+<title>崖壁 / Cliff</title>
+<defs>
+<filter id="tile-cliff-grain" x="0" y="0" width="100%" height="100%">
+<feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="11"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.11 0 0 0 0 0.11 0 0 0 0 0.14 0 0 0 0.22 0"/>
+<feComposite in2="SourceGraphic" operator="in"/>
+</filter>
+</defs>
+
+<rect width="64" height="64" style="fill:var(--wdw-t-cliff,#2E4A7A)"/>
+<path d="M0 22L14 10l16 10L46 8l18 14v42H0z" style="fill:var(--wdw-cobalt,#3A5FC8);stroke:var(--wdw-ink,#1B1B22);stroke-width:2;stroke-linejoin:round" opacity="0.75"/>
+<path d="M0 44l18-8 16 10 16-12 14 10v20H0z" style="fill:var(--wdw-night,#16224F);stroke:var(--wdw-ink,#1B1B22);stroke-width:2;stroke-linejoin:round" opacity="0.55"/>
+<path d="M0 22L14 10l16 10L46 8l18 14" style="fill:none;stroke:var(--wdw-gold,#E2A63C);stroke-width:1.6;stroke-linejoin:round"/>
+<rect width="64" height="64" filter="url(#tile-cliff-grain)" style="mix-blend-mode:multiply;pointer-events:none"/>
+</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Cliff">
+<title>崖壁 / Cliff</title>
+<defs>
+<filter id="tile-cliff-grain" x="0" y="0" width="100%" height="100%">
+<feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="11"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.11 0 0 0 0 0.11 0 0 0 0 0.14 0 0 0 0.22 0"/>
+<feComposite in2="SourceGraphic" operator="in"/>
+</filter>
+</defs>
+
+<rect width="64" height="64" style="fill:var(--wdw-t-cliff,#2E4A7A)"/>
+<path d="M0 22L14 10l16 10L46 8l18 14v42H0z" style="fill:var(--wdw-cobalt,#3A5FC8);stroke:var(--wdw-ink,#1B1B22);stroke-width:2;stroke-linejoin:round" opacity="0.75"/>
+<path d="M0 44l18-8 16 10 16-12 14 10v20H0z" style="fill:var(--wdw-night,#16224F);stroke:var(--wdw-ink,#1B1B22);stroke-width:2;stroke-linejoin:round" opacity="0.55"/>
+<path d="M0 22L14 10l16 10L46 8l18 14" style="fill:none;stroke:var(--wdw-gold,#E2A63C);stroke-width:1.6;stroke-linejoin:round"/>
+<rect width="64" height="64" filter="url(#tile-cliff-grain)" style="mix-blend-mode:multiply;pointer-events:none"/>
+</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Cliff">
+<title>崖壁 / Cliff</title>
+<defs>
+<filter id="tile-cliff-grain" x="0" y="0" width="100%" height="100%">
+<feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="11"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.11 0 0 0 0 0.11 0 0 0 0 0.14 0 0 0 0.22 0"/>
+<feComposite in2="SourceGraphic" operator="in"/>
+</filter>
+</defs>
+
+<rect width="64" height="64" style="fill:var(--wdw-t-cliff,#2E4A7A)"/>
+<path d="M0 22L14 10l16 10L46 8l18 14v42H0z" style="fill:var(--wdw-cobalt,#3A5FC8);stroke:var(--wdw-ink,#1B1B22);stroke-width:2;stroke-linejoin:round" opacity="0.75"/>
+<path d="M0 44l18-8 16 10 16-12 14 10v20H0z" style="fill:var(--wdw-night,#16224F);stroke:var(--wdw-ink,#1B1B22);stroke-width:2;stroke-linejoin:round" opacity="0.55"/>
+<path d="M0 22L14 10l16 10L46 8l18 14" style="fill:none;stroke:var(--wdw-gold,#E2A63C);stroke-width:1.6;stroke-linejoin:round"/>
+<rect width="64" height="64" filter="url(#tile-cliff-grain)" style="mix-blend-mode:multiply;pointer-events:none"/>
+</svg>
+</div>
+<figcaption><b>崖壁</b><span>tile-cliff</span><em>4×4 平铺</em></figcaption>
+</figure></div>
+</section>
+<section>
+<h2>装饰</h2>
+<p class="note">叠在地块上的独立图层。</p>
+<div class="grid"><figure class="card" data-palette="">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Glass Lily Cluster">
+<title>琉璃花丛 / Glass Lily Cluster</title>
+<defs>
+<filter id="deco-flower-grain" x="-4%" y="-4%" width="108%" height="108%">
+<feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="11" result="n"/>
+<feColorMatrix in="n" type="matrix" values="0 0 0 0 0.11 0 0 0 0 0.11 0 0 0 0 0.14 0 0 0 0.2 0" result="g"/>
+<feComposite in="g" in2="SourceGraphic" operator="in" result="gc"/>
+<feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="gc"/></feMerge>
+</filter>
+<linearGradient id="df-petal" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" style="stop-color:var(--wdw-ivory,#F4F1E6)"/>
+<stop offset="1" style="stop-color:var(--wdw-c2,#5CC9C4)"/>
+</linearGradient>
+</defs>
+<g filter="url(#deco-flower-grain)">
+<path d="M32 58C24 48 14 44 6 44M32 58c8-10 18-14 26-14" style="fill:none;stroke:var(--wdw-c1,#3E8F7C);stroke-width:2.5;stroke-linecap:round"/>
+<g transform="translate(20 34) scale(1)">
+<path transform="rotate(0)" d="M0 0C-5-8-4-16 0-20 4-16 5-8 0 0z" fill="url(#df-petal)" style="stroke:var(--wdw-c1,#3E8F7C);stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round"/><path transform="rotate(72)" d="M0 0C-5-8-4-16 0-20 4-16 5-8 0 0z" fill="url(#df-petal)" style="stroke:var(--wdw-c1,#3E8F7C);stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round"/><path transform="rotate(144)" d="M0 0C-5-8-4-16 0-20 4-16 5-8 0 0z" fill="url(#df-petal)" style="stroke:var(--wdw-c1,#3E8F7C);stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round"/><path transform="rotate(216)" d="M0 0C-5-8-4-16 0-20 4-16 5-8 0 0z" fill="url(#df-petal)" style="stroke:var(--wdw-c1,#3E8F7C);stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round"/><path transform="rotate(288)" d="M0 0C-5-8-4-16 0-20 4-16 5-8 0 0z" fill="url(#df-petal)" style="stroke:var(--wdw-c1,#3E8F7C);stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round"/>
+<circle r="3" style="fill:var(--wdw-c3,#E2A63C);stroke:var(--wdw-ink,#1B1B22);stroke-width:1.4;stroke-linejoin:round;stroke-linecap:round"/>
+</g>
+<g transform="translate(44 30) scale(0.9)">
+<path transform="rotate(0)" d="M0 0C-5-8-4-16 0-20 4-16 5-8 0 0z" fill="url(#df-petal)" style="stroke:var(--wdw-c1,#3E8F7C);stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round"/><path transform="rotate(72)" d="M0 0C-5-8-4-16 0-20 4-16 5-8 0 0z" fill="url(#df-petal)" style="stroke:var(--wdw-c1,#3E8F7C);stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round"/><path transform="rotate(144)" d="M0 0C-5-8-4-16 0-20 4-16 5-8 0 0z" fill="url(#df-petal)" style="stroke:var(--wdw-c1,#3E8F7C);stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round"/><path transform="rotate(216)" d="M0 0C-5-8-4-16 0-20 4-16 5-8 0 0z" fill="url(#df-petal)" style="stroke:var(--wdw-c1,#3E8F7C);stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round"/><path transform="rotate(288)" d="M0 0C-5-8-4-16 0-20 4-16 5-8 0 0z" fill="url(#df-petal)" style="stroke:var(--wdw-c1,#3E8F7C);stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round"/>
+<circle r="3" style="fill:var(--wdw-c3,#E2A63C);stroke:var(--wdw-ink,#1B1B22);stroke-width:1.4;stroke-linejoin:round;stroke-linecap:round"/>
+</g>
+<g transform="translate(32 20) scale(1.1)">
+<path transform="rotate(0)" d="M0 0C-5-8-4-16 0-20 4-16 5-8 0 0z" fill="url(#df-petal)" style="stroke:var(--wdw-c1,#3E8F7C);stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round"/><path transform="rotate(72)" d="M0 0C-5-8-4-16 0-20 4-16 5-8 0 0z" fill="url(#df-petal)" style="stroke:var(--wdw-c1,#3E8F7C);stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round"/><path transform="rotate(144)" d="M0 0C-5-8-4-16 0-20 4-16 5-8 0 0z" fill="url(#df-petal)" style="stroke:var(--wdw-c1,#3E8F7C);stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round"/><path transform="rotate(216)" d="M0 0C-5-8-4-16 0-20 4-16 5-8 0 0z" fill="url(#df-petal)" style="stroke:var(--wdw-c1,#3E8F7C);stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round"/><path transform="rotate(288)" d="M0 0C-5-8-4-16 0-20 4-16 5-8 0 0z" fill="url(#df-petal)" style="stroke:var(--wdw-c1,#3E8F7C);stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round"/>
+<circle r="3" style="fill:var(--wdw-c3,#E2A63C);stroke:var(--wdw-ink,#1B1B22);stroke-width:1.4;stroke-linejoin:round;stroke-linecap:round"/>
+</g>
+</g>
+</svg>
+
+<figcaption><b>琉璃花丛</b><span>deco-flower</span></figcaption>
+</figure>
+<figure class="card" data-palette="">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 128" width="96" height="128" role="img" aria-label="Ginkgo">
+<title>银杏 / Ginkgo</title>
+<defs>
+<filter id="deco-ginkgo-grain" x="-4%" y="-4%" width="108%" height="108%">
+<feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="11" result="n"/>
+<feColorMatrix in="n" type="matrix" values="0 0 0 0 0.11 0 0 0 0 0.11 0 0 0 0 0.14 0 0 0 0.2 0" result="g"/>
+<feComposite in="g" in2="SourceGraphic" operator="in" result="gc"/>
+<feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="gc"/></feMerge>
+</filter>
+<linearGradient id="dg-leaf" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" style="stop-color:var(--wdw-pale,#F6D97A)"/>
+<stop offset="1" style="stop-color:var(--wdw-gold,#E2A63C)"/>
+</linearGradient>
+</defs>
+<g filter="url(#deco-ginkgo-grain)">
+<ellipse cx="48" cy="122" rx="24" ry="6" style="fill:var(--wdw-ink,#1B1B22)" opacity="0.18"/>
+<path d="M48 122V74" style="stroke:var(--wdw-ink,#1B1B22);stroke-width:6;stroke-linecap:round" fill="none"/>
+<path d="M48 94L30 76M48 88l18-14" style="stroke:var(--wdw-ink,#1B1B22);stroke-width:4.5;stroke-linecap:round" fill="none"/>
+<ellipse cx="48" cy="46" rx="34" ry="26" fill="url(#dg-leaf)" style="stroke:var(--wdw-ink,#1B1B22);stroke-width:3;stroke-linejoin:round;stroke-linecap:round"/>
+<path transform="translate(18.5 42.2) rotate(-80)" d="M0 0L-11-15a16 16 0 0 1 22 0z" fill="url(#dg-leaf)" style="stroke:var(--wdw-ink,#1B1B22);stroke-width:2;stroke-linejoin:round;stroke-linecap:round"/>
+<path transform="translate(25.0 31.9) rotate(-50)" d="M0 0L-11-15a16 16 0 0 1 22 0z" fill="url(#dg-leaf)" style="stroke:var(--wdw-ink,#1B1B22);stroke-width:2;stroke-linejoin:round;stroke-linecap:round"/>
+<path transform="translate(37.7 25.3) rotate(-20)" d="M0 0L-11-15a16 16 0 0 1 22 0z" fill="url(#dg-leaf)" style="stroke:var(--wdw-ink,#1B1B22);stroke-width:2;stroke-linejoin:round;stroke-linecap:round"/>
+<path transform="translate(53.2 24.3) rotate(10)" d="M0 0L-11-15a16 16 0 0 1 22 0z" fill="url(#dg-leaf)" style="stroke:var(--wdw-ink,#1B1B22);stroke-width:2;stroke-linejoin:round;stroke-linecap:round"/>
+<path transform="translate(67.3 29.1) rotate(40)" d="M0 0L-11-15a16 16 0 0 1 22 0z" fill="url(#dg-leaf)" style="stroke:var(--wdw-ink,#1B1B22);stroke-width:2;stroke-linejoin:round;stroke-linecap:round"/>
+<path transform="translate(76.2 38.5) rotate(70)" d="M0 0L-11-15a16 16 0 0 1 22 0z" fill="url(#dg-leaf)" style="stroke:var(--wdw-ink,#1B1B22);stroke-width:2;stroke-linejoin:round;stroke-linecap:round"/>
+<path transform="translate(77.0 51.7) rotate(105)" d="M0 0L-11-15a16 16 0 0 1 22 0z" fill="url(#dg-leaf)" style="stroke:var(--wdw-ink,#1B1B22);stroke-width:2;stroke-linejoin:round;stroke-linecap:round"/>
+<path transform="translate(71.0 60.1) rotate(130)" d="M0 0L-11-15a16 16 0 0 1 22 0z" fill="url(#dg-leaf)" style="stroke:var(--wdw-ink,#1B1B22);stroke-width:2;stroke-linejoin:round;stroke-linecap:round"/>
+<path transform="translate(25.0 60.1) rotate(230)" d="M0 0L-11-15a16 16 0 0 1 22 0z" fill="url(#dg-leaf)" style="stroke:var(--wdw-ink,#1B1B22);stroke-width:2;stroke-linejoin:round;stroke-linecap:round"/>
+<path d="M48 46l-8-10M48 46l10-8M48 46l0 14" style="stroke:var(--wdw-c3,#E2A63C);stroke-width:2;stroke-linecap:round" fill="none" opacity="0.8"/>
+<path transform="translate(74 104) rotate(140)" d="M0 0L-8-11a12 12 0 0 1 16 0z" fill="url(#dg-leaf)" style="stroke:var(--wdw-ink,#1B1B22);stroke-width:2;stroke-linejoin:round;stroke-linecap:round"/>
+</g>
+</svg>
+
+<figcaption><b>银杏</b><span>deco-ginkgo</span></figcaption>
+</figure>
+<figure class="card" data-palette="">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 96" width="64" height="96" role="img" aria-label="Old Stele">
+<title>古碑 / Old Stele</title>
+<defs>
+<filter id="deco-stele-grain" x="-4%" y="-4%" width="108%" height="108%">
+<feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="11" result="n"/>
+<feColorMatrix in="n" type="matrix" values="0 0 0 0 0.11 0 0 0 0 0.11 0 0 0 0 0.14 0 0 0 0.2 0" result="g"/>
+<feComposite in="g" in2="SourceGraphic" operator="in" result="gc"/>
+<feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="gc"/></feMerge>
+</filter>
+<linearGradient id="ds-stone" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" style="stop-color:var(--wdw-c2,#5CC9C4)"/>
+<stop offset="1" style="stop-color:var(--wdw-c1,#3E8F7C)"/>
+</linearGradient>
+<pattern id="ds-hui" width="16" height="16" patternUnits="userSpaceOnUse">
+<path d="M2 14V2h12v12H6V6h6v6" style="fill:none;stroke:var(--wdw-c3,#E2A63C);stroke-width:1.6;stroke-linecap:square"/>
+</pattern>
+</defs>
+<g filter="url(#deco-stele-grain)">
+<ellipse cx="32" cy="90" rx="20" ry="5" style="fill:var(--wdw-ink,#1B1B22)" opacity="0.18"/>
+<path d="M32 8l18 18v62H14V26z" fill="url(#ds-stone)" style="stroke:var(--wdw-ink,#1B1B22);stroke-width:3;stroke-linejoin:round;stroke-linecap:round"/>
+<path d="M32 18l10 10v46H22V28z" style="fill:none;stroke:var(--wdw-c3,#E2A63C);stroke-width:2;stroke-linejoin:round"/>
+<path d="M32 32l6 8-6 8-6-8z" style="fill:var(--wdw-c3,#E2A63C);stroke:var(--wdw-ink,#1B1B22);stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round"/>
+<path d="M14 78h36v10H14z" fill="url(#ds-hui)" opacity="0.55"/>
+</g>
+</svg>
+
+<figcaption><b>古碑</b><span>deco-stele</span></figcaption>
+</figure>
+<figure class="card" data-palette="">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 96" width="64" height="96" role="img" aria-label="Lamp Post">
+<title>灯柱 / Lamp Post</title>
+<defs>
+<filter id="deco-lamp-grain" x="-4%" y="-4%" width="108%" height="108%">
+<feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="11" result="n"/>
+<feColorMatrix in="n" type="matrix" values="0 0 0 0 0.11 0 0 0 0 0.11 0 0 0 0 0.14 0 0 0 0.2 0" result="g"/>
+<feComposite in="g" in2="SourceGraphic" operator="in" result="gc"/>
+<feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="gc"/></feMerge>
+</filter>
+<radialGradient id="dl-glow" cx="0.5" cy="0.5" r="0.5">
+<stop offset="0" style="stop-color:var(--wdw-lamp,#FFF2B0);stop-opacity:0.9"/>
+<stop offset="1" style="stop-color:var(--wdw-lamp,#FFF2B0);stop-opacity:0"/>
+</radialGradient>
+</defs>
+<g filter="url(#deco-lamp-grain)">
+<ellipse cx="32" cy="90" rx="14" ry="4" style="fill:var(--wdw-ink,#1B1B22)" opacity="0.18"/>
+<circle cx="32" cy="26" r="24" fill="url(#dl-glow)"/>
+<path d="M32 90V42" style="stroke:var(--wdw-ink,#1B1B22);stroke-width:5;stroke-linecap:round"/>
+<path d="M24 90h16" style="stroke:var(--wdw-ink,#1B1B22);stroke-width:5;stroke-linecap:round"/>
+<path d="M32 12l11 14-11 14-11-14z" style="fill:var(--wdw-lamp,#FFF2B0);stroke:var(--wdw-ink,#1B1B22);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round"/>
+<path d="M32 12v28M21 26h22" style="stroke:var(--wdw-c3,#E2A63C);stroke-width:1.6" fill="none"/>
+</g>
+</svg>
+
+<figcaption><b>灯柱</b><span>deco-lamp</span></figcaption>
+</figure>
+<figure class="card" data-palette="">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Ripple">
+<title>水纹 / Ripple</title>
+<defs>
+<filter id="deco-ripple-grain" x="-4%" y="-4%" width="108%" height="108%">
+<feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="11" result="n"/>
+<feColorMatrix in="n" type="matrix" values="0 0 0 0 0.11 0 0 0 0 0.11 0 0 0 0 0.14 0 0 0 0.2 0" result="g"/>
+<feComposite in="g" in2="SourceGraphic" operator="in" result="gc"/>
+<feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="gc"/></feMerge>
+</filter>
+</defs>
+<g filter="url(#deco-ripple-grain)">
+<ellipse cx="32" cy="34" rx="26" ry="10" style="fill:none;stroke:var(--wdw-ivory,#F4F1E6);stroke-width:2.2" opacity="0.85"/>
+<ellipse cx="32" cy="34" rx="16" ry="6" style="fill:none;stroke:var(--wdw-ivory,#F4F1E6);stroke-width:2" opacity="0.7"/>
+<ellipse cx="32" cy="34" rx="6" ry="2.4" style="fill:var(--wdw-ivory,#F4F1E6)" opacity="0.85"/>
+</g>
+</svg>
+
+<figcaption><b>水纹</b><span>deco-ripple</span></figcaption>
+</figure></div>
+</section>
+<section>
+<h2>远景</h2>
+<p class="note">整张地图的背景层，地图边缘外侧也用它铺底。</p>
+<div class="grid"><figure class="card wide" data-palette="">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 640" width="1024" height="640" role="img" aria-label="Lighthouse Dream Backdrop">
+<title>灯塔梦境远景 / Lighthouse Dream Backdrop</title>
+<defs>
+<filter id="backdrop-lighthouse-grain" x="0" y="0" width="100%" height="100%">
+<feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="11"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.11 0 0 0 0 0.11 0 0 0 0 0.14 0 0 0 0.22 0"/>
+<feComposite in2="SourceGraphic" operator="in"/>
+</filter>
+<linearGradient id="bd-sky" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" style="stop-color:var(--wdw-night,#16224F)"/>
+<stop offset="0.45" style="stop-color:var(--wdw-cobalt,#3A5FC8)"/>
+<stop offset="0.78" style="stop-color:var(--wdw-teal,#5CC9C4)"/>
+<stop offset="1" style="stop-color:var(--wdw-pale,#F6D97A)"/>
+</linearGradient>
+<linearGradient id="bd-hill1" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" style="stop-color:var(--wdw-c2,#5CC9C4)"/>
+<stop offset="1" style="stop-color:var(--wdw-c1,#3E8F7C)"/>
+</linearGradient>
+<linearGradient id="bd-hill2" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" style="stop-color:var(--wdw-c1,#3E8F7C)"/>
+<stop offset="1" style="stop-color:var(--wdw-deep,#1F3B8C)"/>
+</linearGradient>
+<linearGradient id="bd-river" x1="0" y1="0" x2="1" y2="0">
+<stop offset="0" style="stop-color:var(--wdw-ivory,#F4F1E6)"/>
+<stop offset="1" style="stop-color:var(--wdw-mist,#CDEEEA)"/>
+</linearGradient>
+<linearGradient id="bd-tower" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" style="stop-color:var(--wdw-ivory,#F4F1E6)"/>
+<stop offset="1" style="stop-color:var(--wdw-mist,#CDEEEA)"/>
+</linearGradient>
+<radialGradient id="bd-glow" cx="0.5" cy="0.5" r="0.5">
+<stop offset="0" style="stop-color:var(--wdw-lamp,#FFF2B0);stop-opacity:0.85"/>
+<stop offset="1" style="stop-color:var(--wdw-lamp,#FFF2B0);stop-opacity:0"/>
+</radialGradient>
+<linearGradient id="bd-flower" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" style="stop-color:var(--wdw-ivory,#F4F1E6)"/>
+<stop offset="1" style="stop-color:var(--wdw-c2,#5CC9C4)"/>
+</linearGradient>
+</defs>
+
+<rect width="1024" height="640" fill="url(#bd-sky)"/>
+<path transform="translate(140 90) scale(1.4)" d="M0-9Q1.2-1.2 9 0 1.2 1.2 0 9-1.2 1.2-9 0-1.2-1.2 0-9Z" style="fill:var(--wdw-lamp,#FFF2B0)"/>
+<path transform="translate(320 60) scale(0.9)" d="M0-9Q1.2-1.2 9 0 1.2 1.2 0 9-1.2 1.2-9 0-1.2-1.2 0-9Z" style="fill:var(--wdw-lamp,#FFF2B0)"/>
+<path transform="translate(560 110) scale(1.1)" d="M0-9Q1.2-1.2 9 0 1.2 1.2 0 9-1.2 1.2-9 0-1.2-1.2 0-9Z" style="fill:var(--wdw-lamp,#FFF2B0)"/>
+<path transform="translate(880 70) scale(1.3)" d="M0-9Q1.2-1.2 9 0 1.2 1.2 0 9-1.2 1.2-9 0-1.2-1.2 0-9Z" style="fill:var(--wdw-lamp,#FFF2B0)"/>
+<path transform="translate(960 180) scale(0.8)" d="M0-9Q1.2-1.2 9 0 1.2 1.2 0 9-1.2 1.2-9 0-1.2-1.2 0-9Z" style="fill:var(--wdw-lamp,#FFF2B0)"/>
+<path transform="translate(60 210) scale(0.8)" d="M0-9Q1.2-1.2 9 0 1.2 1.2 0 9-1.2 1.2-9 0-1.2-1.2 0-9Z" style="fill:var(--wdw-lamp,#FFF2B0)"/>
+<circle cx="760" cy="150" r="90" fill="url(#bd-glow)"/>
+<path d="M0 420C120 360 220 380 320 420s200-40 320-20 260-60 384 0v240H0z" fill="url(#bd-hill1)"/>
+<path d="M0 470c140-40 260-10 380 10s240-40 380-10 200-30 264-10v180H0z" fill="url(#bd-hill2)"/>
+<path d="M380 640c40-80 140-100 220-120s160-50 260-60h164v180z" fill="url(#bd-river)"/>
+<g transform="translate(742 216)">
+<path d="M10 190l4-110h22l4 110z" fill="url(#bd-tower)" style="stroke:var(--wdw-ink,#1B1B22);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round"/>
+<path d="M11.5 146h27l.6 12h-28.2z" style="fill:var(--wdw-c2,#5CC9C4)"/>
+<rect x="4" y="70" width="42" height="8" rx="2" style="fill:var(--wdw-c3,#E2A63C);stroke:var(--wdw-ink,#1B1B22);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round"/>
+<rect x="13" y="44" width="24" height="26" style="fill:var(--wdw-lamp,#FFF2B0);stroke:var(--wdw-ink,#1B1B22);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round"/>
+<path d="M8 44L25 18l17 26z" style="fill:var(--wdw-c1,#3E8F7C);stroke:var(--wdw-ink,#1B1B22);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round"/>
+</g>
+<g transform="translate(70 300) scale(1)">
+<path d="M40 0l24 24v110H16V24z" fill="url(#bd-hill1)" style="stroke:var(--wdw-ink,#1B1B22);stroke-width:3;stroke-linejoin:round;stroke-linecap:round"/>
+<path d="M40 14l13 13v84H27V27z" style="fill:none;stroke:var(--wdw-c3,#E2A63C);stroke-width:2.2"/>
+<path d="M40 40l7 9-7 9-7-9z" style="fill:var(--wdw-c3,#E2A63C)"/>
+</g>
+<g transform="translate(150 340) scale(0.8)">
+<path d="M40 0l24 24v110H16V24z" fill="url(#bd-hill1)" style="stroke:var(--wdw-ink,#1B1B22);stroke-width:3;stroke-linejoin:round;stroke-linecap:round"/>
+<path d="M40 14l13 13v84H27V27z" style="fill:none;stroke:var(--wdw-c3,#E2A63C);stroke-width:2.2"/>
+<path d="M40 40l7 9-7 9-7-9z" style="fill:var(--wdw-c3,#E2A63C)"/>
+</g>
+<g transform="translate(230 310) scale(0.65)">
+<path d="M40 0l24 24v110H16V24z" fill="url(#bd-hill1)" style="stroke:var(--wdw-ink,#1B1B22);stroke-width:3;stroke-linejoin:round;stroke-linecap:round"/>
+<path d="M40 14l13 13v84H27V27z" style="fill:none;stroke:var(--wdw-c3,#E2A63C);stroke-width:2.2"/>
+<path d="M40 40l7 9-7 9-7-9z" style="fill:var(--wdw-c3,#E2A63C)"/>
+</g>
+
+<g transform="translate(-70 -36) scale(3)" opacity="1">
+<path d="M12 46C2 46 0 34 10 30 6 18 20 10 30 17 34 4 58 2 62 16 74 8 90 18 86 32 98 34 98 48 86 48Z" style="fill:var(--wdw-mist,#CDEEEA);stroke:var(--wdw-deep,#1F3B8C);stroke-width:1;stroke-linejoin:round"/>
+<path d="M34 38q-10-1-10-10 0-10 11-10 10 0 10 10 0 7-7 8" style="fill:none;stroke:var(--wdw-deep,#1F3B8C);stroke-width:1;stroke-linecap:round"/>
+</g>
+
+<g transform="translate(250 -44) scale(2.6)" opacity="1">
+<path d="M12 46C2 46 0 34 10 30 6 18 20 10 30 17 34 4 58 2 62 16 74 8 90 18 86 32 98 34 98 48 86 48Z" style="fill:var(--wdw-ivory,#F4F1E6);stroke:var(--wdw-deep,#1F3B8C);stroke-width:1.1538461538461537;stroke-linejoin:round"/>
+<path d="M34 38q-10-1-10-10 0-10 11-10 10 0 10 10 0 7-7 8" style="fill:none;stroke:var(--wdw-deep,#1F3B8C);stroke-width:1.1538461538461537;stroke-linecap:round"/>
+</g>
+
+<g transform="translate(610 -26) scale(2.8)" opacity="1">
+<path d="M12 46C2 46 0 34 10 30 6 18 20 10 30 17 34 4 58 2 62 16 74 8 90 18 86 32 98 34 98 48 86 48Z" style="fill:var(--wdw-mist,#CDEEEA);stroke:var(--wdw-deep,#1F3B8C);stroke-width:1.0714285714285714;stroke-linejoin:round"/>
+<path d="M34 38q-10-1-10-10 0-10 11-10 10 0 10 10 0 7-7 8" style="fill:none;stroke:var(--wdw-deep,#1F3B8C);stroke-width:1.0714285714285714;stroke-linecap:round"/>
+</g>
+
+<g transform="translate(900 30) scale(1.1)" opacity="0.95">
+<path d="M12 46C2 46 0 34 10 30 6 18 20 10 30 17 34 4 58 2 62 16 74 8 90 18 86 32 98 34 98 48 86 48Z" style="fill:var(--wdw-ivory,#F4F1E6);stroke:var(--wdw-deep,#1F3B8C);stroke-width:2.2727272727272725;stroke-linejoin:round"/>
+<path d="M34 38q-10-1-10-10 0-10 11-10 10 0 10 10 0 7-7 8" style="fill:none;stroke:var(--wdw-deep,#1F3B8C);stroke-width:2.2727272727272725;stroke-linecap:round"/>
+</g>
+
+<g transform="translate(120 168) scale(0.9)" opacity="0.85">
+<path d="M12 46C2 46 0 34 10 30 6 18 20 10 30 17 34 4 58 2 62 16 74 8 90 18 86 32 98 34 98 48 86 48Z" style="fill:var(--wdw-ivory,#F4F1E6);stroke:var(--wdw-cobalt,#3A5FC8);stroke-width:2.4444444444444446;stroke-linejoin:round"/>
+<path d="M34 38q-10-1-10-10 0-10 11-10 10 0 10 10 0 7-7 8" style="fill:none;stroke:var(--wdw-cobalt,#3A5FC8);stroke-width:2.4444444444444446;stroke-linecap:round"/>
+</g>
+
+<g transform="translate(470 190) scale(0.8)" opacity="0.85">
+<path d="M12 46C2 46 0 34 10 30 6 18 20 10 30 17 34 4 58 2 62 16 74 8 90 18 86 32 98 34 98 48 86 48Z" style="fill:var(--wdw-mist,#CDEEEA);stroke:var(--wdw-cobalt,#3A5FC8);stroke-width:2.75;stroke-linejoin:round"/>
+<path d="M34 38q-10-1-10-10 0-10 11-10 10 0 10 10 0 7-7 8" style="fill:none;stroke:var(--wdw-cobalt,#3A5FC8);stroke-width:2.75;stroke-linecap:round"/>
+</g>
+
+<g transform="translate(900 250) scale(0.7)" opacity="0.8">
+<path d="M12 46C2 46 0 34 10 30 6 18 20 10 30 17 34 4 58 2 62 16 74 8 90 18 86 32 98 34 98 48 86 48Z" style="fill:var(--wdw-ivory,#F4F1E6);stroke:var(--wdw-cobalt,#3A5FC8);stroke-width:3.1428571428571432;stroke-linejoin:round"/>
+<path d="M34 38q-10-1-10-10 0-10 11-10 10 0 10 10 0 7-7 8" style="fill:none;stroke:var(--wdw-cobalt,#3A5FC8);stroke-width:3.1428571428571432;stroke-linecap:round"/>
+</g>
+<g transform="translate(760 560) scale(1.6)">
+<path transform="rotate(0)" d="M0 0C-5-8-4-16 0-20 4-16 5-8 0 0z" fill="url(#bd-flower)" style="stroke:var(--wdw-c1,#3E8F7C);stroke-width:1.4;stroke-linejoin:round;stroke-linecap:round"/><path transform="rotate(72)" d="M0 0C-5-8-4-16 0-20 4-16 5-8 0 0z" fill="url(#bd-flower)" style="stroke:var(--wdw-c1,#3E8F7C);stroke-width:1.4;stroke-linejoin:round;stroke-linecap:round"/><path transform="rotate(144)" d="M0 0C-5-8-4-16 0-20 4-16 5-8 0 0z" fill="url(#bd-flower)" style="stroke:var(--wdw-c1,#3E8F7C);stroke-width:1.4;stroke-linejoin:round;stroke-linecap:round"/><path transform="rotate(216)" d="M0 0C-5-8-4-16 0-20 4-16 5-8 0 0z" fill="url(#bd-flower)" style="stroke:var(--wdw-c1,#3E8F7C);stroke-width:1.4;stroke-linejoin:round;stroke-linecap:round"/><path transform="rotate(288)" d="M0 0C-5-8-4-16 0-20 4-16 5-8 0 0z" fill="url(#bd-flower)" style="stroke:var(--wdw-c1,#3E8F7C);stroke-width:1.4;stroke-linejoin:round;stroke-linecap:round"/>
+<circle r="3" style="fill:var(--wdw-c3,#E2A63C);stroke:var(--wdw-ink,#1B1B22);stroke-width:1.2;stroke-linejoin:round;stroke-linecap:round"/>
+</g>
+<g transform="translate(840 590) scale(1.3)">
+<path transform="rotate(0)" d="M0 0C-5-8-4-16 0-20 4-16 5-8 0 0z" fill="url(#bd-flower)" style="stroke:var(--wdw-c1,#3E8F7C);stroke-width:1.4;stroke-linejoin:round;stroke-linecap:round"/><path transform="rotate(72)" d="M0 0C-5-8-4-16 0-20 4-16 5-8 0 0z" fill="url(#bd-flower)" style="stroke:var(--wdw-c1,#3E8F7C);stroke-width:1.4;stroke-linejoin:round;stroke-linecap:round"/><path transform="rotate(144)" d="M0 0C-5-8-4-16 0-20 4-16 5-8 0 0z" fill="url(#bd-flower)" style="stroke:var(--wdw-c1,#3E8F7C);stroke-width:1.4;stroke-linejoin:round;stroke-linecap:round"/><path transform="rotate(216)" d="M0 0C-5-8-4-16 0-20 4-16 5-8 0 0z" fill="url(#bd-flower)" style="stroke:var(--wdw-c1,#3E8F7C);stroke-width:1.4;stroke-linejoin:round;stroke-linecap:round"/><path transform="rotate(288)" d="M0 0C-5-8-4-16 0-20 4-16 5-8 0 0z" fill="url(#bd-flower)" style="stroke:var(--wdw-c1,#3E8F7C);stroke-width:1.4;stroke-linejoin:round;stroke-linecap:round"/>
+<circle r="3" style="fill:var(--wdw-c3,#E2A63C);stroke:var(--wdw-ink,#1B1B22);stroke-width:1.2;stroke-linejoin:round;stroke-linecap:round"/>
+</g>
+<g transform="translate(690 600) scale(1.2)">
+<path transform="rotate(0)" d="M0 0C-5-8-4-16 0-20 4-16 5-8 0 0z" fill="url(#bd-flower)" style="stroke:var(--wdw-c1,#3E8F7C);stroke-width:1.4;stroke-linejoin:round;stroke-linecap:round"/><path transform="rotate(72)" d="M0 0C-5-8-4-16 0-20 4-16 5-8 0 0z" fill="url(#bd-flower)" style="stroke:var(--wdw-c1,#3E8F7C);stroke-width:1.4;stroke-linejoin:round;stroke-linecap:round"/><path transform="rotate(144)" d="M0 0C-5-8-4-16 0-20 4-16 5-8 0 0z" fill="url(#bd-flower)" style="stroke:var(--wdw-c1,#3E8F7C);stroke-width:1.4;stroke-linejoin:round;stroke-linecap:round"/><path transform="rotate(216)" d="M0 0C-5-8-4-16 0-20 4-16 5-8 0 0z" fill="url(#bd-flower)" style="stroke:var(--wdw-c1,#3E8F7C);stroke-width:1.4;stroke-linejoin:round;stroke-linecap:round"/><path transform="rotate(288)" d="M0 0C-5-8-4-16 0-20 4-16 5-8 0 0z" fill="url(#bd-flower)" style="stroke:var(--wdw-c1,#3E8F7C);stroke-width:1.4;stroke-linejoin:round;stroke-linecap:round"/>
+<circle r="3" style="fill:var(--wdw-c3,#E2A63C);stroke:var(--wdw-ink,#1B1B22);stroke-width:1.2;stroke-linejoin:round;stroke-linecap:round"/>
+</g>
+<g transform="translate(920 540) scale(1.1)">
+<path transform="rotate(0)" d="M0 0C-5-8-4-16 0-20 4-16 5-8 0 0z" fill="url(#bd-flower)" style="stroke:var(--wdw-c1,#3E8F7C);stroke-width:1.4;stroke-linejoin:round;stroke-linecap:round"/><path transform="rotate(72)" d="M0 0C-5-8-4-16 0-20 4-16 5-8 0 0z" fill="url(#bd-flower)" style="stroke:var(--wdw-c1,#3E8F7C);stroke-width:1.4;stroke-linejoin:round;stroke-linecap:round"/><path transform="rotate(144)" d="M0 0C-5-8-4-16 0-20 4-16 5-8 0 0z" fill="url(#bd-flower)" style="stroke:var(--wdw-c1,#3E8F7C);stroke-width:1.4;stroke-linejoin:round;stroke-linecap:round"/><path transform="rotate(216)" d="M0 0C-5-8-4-16 0-20 4-16 5-8 0 0z" fill="url(#bd-flower)" style="stroke:var(--wdw-c1,#3E8F7C);stroke-width:1.4;stroke-linejoin:round;stroke-linecap:round"/><path transform="rotate(288)" d="M0 0C-5-8-4-16 0-20 4-16 5-8 0 0z" fill="url(#bd-flower)" style="stroke:var(--wdw-c1,#3E8F7C);stroke-width:1.4;stroke-linejoin:round;stroke-linecap:round"/>
+<circle r="3" style="fill:var(--wdw-c3,#E2A63C);stroke:var(--wdw-ink,#1B1B22);stroke-width:1.2;stroke-linejoin:round;stroke-linecap:round"/>
+</g>
+<path d="M640 640c20-40 60-60 100-70M760 640c10-30 40-50 80-60M860 640c10-20 30-40 60-46" style="fill:none;stroke:var(--wdw-c1,#3E8F7C);stroke-width:4;stroke-linecap:round"/>
+<rect width="1024" height="640" filter="url(#backdrop-lighthouse-grain)" style="mix-blend-mode:multiply;pointer-events:none"/>
+</svg>
+
+<figcaption><b>灯塔梦境远景</b><span>backdrop-lighthouse</span></figcaption>
+</figure></div>
+</section>
+<script>
+const PALETTES = {"roles":{"c1":"主色（默认翡翠绿）","c2":"辅色（默认青绿）","c3":"点缀（默认鎏金）","c4":"亮部（默认象牙白）","deep":"暗部（默认靛蓝）","ink":"描边（默认墨黑）"},"units":{"keeper":{"c1":"#3E8F7C","c2":"#5CC9C4","c3":"#E2A63C","c4":"#F4F1E6"},"apprentice":{"c1":"#4FA79B","c2":"#8FE0D8","c3":"#E2A63C","c4":"#F4F1E6"},"ooze":{"c1":"#2E9E9A","c2":"#7FE0D6","c3":"#F6D97A","c4":"#EAFBF7"},"rust":{"c1":"#7A6A5A","c2":"#C98A4B","c3":"#E8742C","c4":"#F1E3BE"},"captain":{"c1":"#16224F","c2":"#3A5FC8","c3":"#E2A63C","c4":"#E8742C"},"stone":{"c1":"#3E8F7C","c2":"#5CC9C4","c3":"#E2A63C","c4":"#F4F1E6"},"gate":{"c1":"#2E4A7A","c2":"#5CC9C4","c3":"#E2A63C","c4":"#F4F1E6"}},"env":{"dawn":{"t-grass":"#9AD6BE","t-sand":"#F1E3BE","t-path":"#DCD6C2","t-water":"#7FC4E8","t-cliff":"#2E4A7A"},"meadow":{"t-grass":"#A6DDA8","t-sand":"#F1E3BE","t-path":"#E3D9BE","t-water":"#86CDE6","t-cliff":"#3A5A8C"},"desert":{"t-grass":"#D8CF9A","t-sand":"#F3DFA8","t-path":"#E6CFA0","t-water":"#7FC4E8","t-cliff":"#8A5A3C"},"harbor":{"t-grass":"#9AD6BE","t-sand":"#F1E3BE","t-path":"#CFCAB8","t-water":"#5CA8DC","t-cliff":"#2E4A7A"},"ruins":{"t-grass":"#8FC7B4","t-sand":"#DCD6C2","t-path":"#C8C4B4","t-water":"#6FA8C8","t-cliff":"#3A4A6A"},"snow":{"t-grass":"#DCEBF0","t-sand":"#F4F7FA","t-path":"#C8D4DC","t-water":"#8FC4E0","t-cliff":"#3E5A86"}}}
+const ALL = ['c1', 'c2', 'c3', 'c4', 'deep', 'ink', 't-grass', 't-sand', 't-path', 't-water', 't-cliff']
+function clear(el) { for (const name of ALL) el.style.removeProperty('--wdw-' + name) }
+document.querySelectorAll('button').forEach((button) => {
+  button.addEventListener('click', () => {
+    document.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b === button))
+    const kind = button.dataset.kind
+    const name = button.dataset.name
+    const set = kind === 'units' ? PALETTES.units[name] : kind === 'env' ? PALETTES.env[name] : null
+    document.querySelectorAll('.card').forEach((card) => {
+      clear(card)
+      if (!set) return
+      const isTile = card.querySelector('.tilemap') !== null
+      if (kind === 'env' ? !isTile : card.dataset.palette !== name) return
+      for (const [key, value] of Object.entries(set)) card.style.setProperty('--wdw-' + key, value)
+    })
+  })
+})
+</script>
+</body>
+</html>

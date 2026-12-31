@@ -1,0 +1,98 @@
+{
+  "roles": {
+    "c1": "主色（默认翡翠绿）",
+    "c2": "辅色（默认青绿）",
+    "c3": "点缀（默认鎏金）",
+    "c4": "亮部（默认象牙白）",
+    "deep": "暗部（默认靛蓝）",
+    "ink": "描边（默认墨黑）"
+  },
+  "units": {
+    "keeper": {
+      "c1": "#3E8F7C",
+      "c2": "#5CC9C4",
+      "c3": "#E2A63C",
+      "c4": "#F4F1E6"
+    },
+    "apprentice": {
+      "c1": "#4FA79B",
+      "c2": "#8FE0D8",
+      "c3": "#E2A63C",
+      "c4": "#F4F1E6"
+    },
+    "ooze": {
+      "c1": "#2E9E9A",
+      "c2": "#7FE0D6",
+      "c3": "#F6D97A",
+      "c4": "#EAFBF7"
+    },
+    "rust": {
+      "c1": "#7A6A5A",
+      "c2": "#C98A4B",
+      "c3": "#E8742C",
+      "c4": "#F1E3BE"
+    },
+    "captain": {
+      "c1": "#16224F",
+      "c2": "#3A5FC8",
+      "c3": "#E2A63C",
+      "c4": "#E8742C"
+    },
+    "stone": {
+      "c1": "#3E8F7C",
+      "c2": "#5CC9C4",
+      "c3": "#E2A63C",
+      "c4": "#F4F1E6"
+    },
+    "gate": {
+      "c1": "#2E4A7A",
+      "c2": "#5CC9C4",
+      "c3": "#E2A63C",
+      "c4": "#F4F1E6"
+    }
+  },
+  "env": {
+    "dawn": {
+      "t-grass": "#9AD6BE",
+      "t-sand": "#F1E3BE",
+      "t-path": "#DCD6C2",
+      "t-water": "#7FC4E8",
+      "t-cliff": "#2E4A7A"
+    },
+    "meadow": {
+      "t-grass": "#A6DDA8",
+      "t-sand": "#F1E3BE",
+      "t-path": "#E3D9BE",
+      "t-water": "#86CDE6",
+      "t-cliff": "#3A5A8C"
+    },
+    "desert": {
+      "t-grass": "#D8CF9A",
+      "t-sand": "#F3DFA8",
+      "t-path": "#E6CFA0",
+      "t-water": "#7FC4E8",
+      "t-cliff": "#8A5A3C"
+    },
+    "harbor": {
+      "t-grass": "#9AD6BE",
+      "t-sand": "#F1E3BE",
+      "t-path": "#CFCAB8",
+      "t-water": "#5CA8DC",
+      "t-cliff": "#2E4A7A"
+    },
+    "ruins": {
+      "t-grass": "#8FC7B4",
+      "t-sand": "#DCD6C2",
+      "t-path": "#C8C4B4",
+      "t-water": "#6FA8C8",
+      "t-cliff": "#3A4A6A"
+    },
+    "snow": {
+      "t-grass": "#DCEBF0",
+      "t-sand": "#F4F7FA",
+      "t-path": "#C8D4DC",
+      "t-water": "#8FC4E0",
+      "t-cliff": "#3E5A86"
+    }
+  }
+}

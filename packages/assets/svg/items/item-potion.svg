@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Lamp-oil Tonic">
+<title>灯油药剂 / Lamp-oil Tonic</title>
+<defs>
+<filter id="item-potion-grain" x="-4%" y="-4%" width="108%" height="108%">
+<feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="11" result="n"/>
+<feColorMatrix in="n" type="matrix" values="0 0 0 0 0.11 0 0 0 0 0.11 0 0 0 0 0.14 0 0 0 0.2 0" result="g"/>
+<feComposite in="g" in2="SourceGraphic" operator="in" result="gc"/>
+<feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="gc"/></feMerge>
+</filter>
+<radialGradient id="p-glow" cx="0.5" cy="0.5" r="0.5">
+<stop offset="0" style="stop-color:var(--wdw-pale,#F6D97A);stop-opacity:0.85"/>
+<stop offset="1" style="stop-color:var(--wdw-pale,#F6D97A);stop-opacity:0"/>
+</radialGradient>
+<linearGradient id="p-glass" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" style="stop-color:var(--wdw-c2,#5CC9C4)"/>
+<stop offset="1" style="stop-color:var(--wdw-mist,#CDEEEA)"/>
+</linearGradient>
+</defs>
+<g filter="url(#item-potion-grain)">
+<ellipse cx="32" cy="57" rx="14" ry="3.5" style="fill:var(--wdw-ink,#1B1B22)" opacity="0.18"/>
+<circle cx="32" cy="40" r="24" fill="url(#p-glow)"/>
+<path d="M26 14h12v12H26z" style="fill:var(--wdw-c2,#5CC9C4);stroke:var(--wdw-ink,#1B1B22);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round"/>
+<circle cx="32" cy="40" r="17" fill="url(#p-glass)" style="stroke:var(--wdw-ink,#1B1B22);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round"/>
+<path d="M16.5 42a15.5 15.5 0 0 0 31 0z" style="fill:var(--wdw-c3,#E2A63C)"/>
+<path d="M22 34h20" style="stroke:var(--wdw-ivory,#F4F1E6);stroke-width:2;stroke-linecap:round" opacity="0.75"/>
+<rect x="24" y="9" width="16" height="6" rx="2" style="fill:var(--wdw-c3,#E2A63C);stroke:var(--wdw-ink,#1B1B22);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round"/>
+<path transform="translate(49 16) scale(0.7)" d="M0-9Q1.2-1.2 9 0 1.2 1.2 0 9-1.2 1.2-9 0-1.2-1.2 0-9Z" style="fill:var(--wdw-lamp,#FFF2B0)"/>
+</g>
+</svg>

@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Glass Lily Cluster">
+<title>琉璃花丛 / Glass Lily Cluster</title>
+<defs>
+<filter id="deco-flower-grain" x="-4%" y="-4%" width="108%" height="108%">
+<feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="11" result="n"/>
+<feColorMatrix in="n" type="matrix" values="0 0 0 0 0.11 0 0 0 0 0.11 0 0 0 0 0.14 0 0 0 0.2 0" result="g"/>
+<feComposite in="g" in2="SourceGraphic" operator="in" result="gc"/>
+<feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="gc"/></feMerge>
+</filter>
+<linearGradient id="df-petal" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" style="stop-color:var(--wdw-ivory,#F4F1E6)"/>
+<stop offset="1" style="stop-color:var(--wdw-c2,#5CC9C4)"/>
+</linearGradient>
+</defs>
+<g filter="url(#deco-flower-grain)">
+<path d="M32 58C24 48 14 44 6 44M32 58c8-10 18-14 26-14" style="fill:none;stroke:var(--wdw-c1,#3E8F7C);stroke-width:2.5;stroke-linecap:round"/>
+<g transform="translate(20 34) scale(1)">
+<path transform="rotate(0)" d="M0 0C-5-8-4-16 0-20 4-16 5-8 0 0z" fill="url(#df-petal)" style="stroke:var(--wdw-c1,#3E8F7C);stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round"/><path transform="rotate(72)" d="M0 0C-5-8-4-16 0-20 4-16 5-8 0 0z" fill="url(#df-petal)" style="stroke:var(--wdw-c1,#3E8F7C);stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round"/><path transform="rotate(144)" d="M0 0C-5-8-4-16 0-20 4-16 5-8 0 0z" fill="url(#df-petal)" style="stroke:var(--wdw-c1,#3E8F7C);stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round"/><path transform="rotate(216)" d="M0 0C-5-8-4-16 0-20 4-16 5-8 0 0z" fill="url(#df-petal)" style="stroke:var(--wdw-c1,#3E8F7C);stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round"/><path transform="rotate(288)" d="M0 0C-5-8-4-16 0-20 4-16 5-8 0 0z" fill="url(#df-petal)" style="stroke:var(--wdw-c1,#3E8F7C);stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round"/>
+<circle r="3" style="fill:var(--wdw-c3,#E2A63C);stroke:var(--wdw-ink,#1B1B22);stroke-width:1.4;stroke-linejoin:round;stroke-linecap:round"/>
+</g>
+<g transform="translate(44 30) scale(0.9)">
+<path transform="rotate(0)" d="M0 0C-5-8-4-16 0-20 4-16 5-8 0 0z" fill="url(#df-petal)" style="stroke:var(--wdw-c1,#3E8F7C);stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round"/><path transform="rotate(72)" d="M0 0C-5-8-4-16 0-20 4-16 5-8 0 0z" fill="url(#df-petal)" style="stroke:var(--wdw-c1,#3E8F7C);stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round"/><path transform="rotate(144)" d="M0 0C-5-8-4-16 0-20 4-16 5-8 0 0z" fill="url(#df-petal)" style="stroke:var(--wdw-c1,#3E8F7C);stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round"/><path transform="rotate(216)" d="M0 0C-5-8-4-16 0-20 4-16 5-8 0 0z" fill="url(#df-petal)" style="stroke:var(--wdw-c1,#3E8F7C);stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round"/><path transform="rotate(288)" d="M0 0C-5-8-4-16 0-20 4-16 5-8 0 0z" fill="url(#df-petal)" style="stroke:var(--wdw-c1,#3E8F7C);stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round"/>
+<circle r="3" style="fill:var(--wdw-c3,#E2A63C);stroke:var(--wdw-ink,#1B1B22);stroke-width:1.4;stroke-linejoin:round;stroke-linecap:round"/>
+</g>
+<g transform="translate(32 20) scale(1.1)">
+<path transform="rotate(0)" d="M0 0C-5-8-4-16 0-20 4-16 5-8 0 0z" fill="url(#df-petal)" style="stroke:var(--wdw-c1,#3E8F7C);stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round"/><path transform="rotate(72)" d="M0 0C-5-8-4-16 0-20 4-16 5-8 0 0z" fill="url(#df-petal)" style="stroke:var(--wdw-c1,#3E8F7C);stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round"/><path transform="rotate(144)" d="M0 0C-5-8-4-16 0-20 4-16 5-8 0 0z" fill="url(#df-petal)" style="stroke:var(--wdw-c1,#3E8F7C);stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round"/><path transform="rotate(216)" d="M0 0C-5-8-4-16 0-20 4-16 5-8 0 0z" fill="url(#df-petal)" style="stroke:var(--wdw-c1,#3E8F7C);stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round"/><path transform="rotate(288)" d="M0 0C-5-8-4-16 0-20 4-16 5-8 0 0z" fill="url(#df-petal)" style="stroke:var(--wdw-c1,#3E8F7C);stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round"/>
+<circle r="3" style="fill:var(--wdw-c3,#E2A63C);stroke:var(--wdw-ink,#1B1B22);stroke-width:1.4;stroke-linejoin:round;stroke-linecap:round"/>
+</g>
+</g>
+</svg>

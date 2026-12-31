@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="The Keeper's Old Blade">
+<title>守灯人的旧剑 / The Keeper's Old Blade</title>
+<defs>
+<filter id="item-blade-grain" x="-4%" y="-4%" width="108%" height="108%">
+<feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="11" result="n"/>
+<feColorMatrix in="n" type="matrix" values="0 0 0 0 0.11 0 0 0 0 0.11 0 0 0 0 0.14 0 0 0 0.2 0" result="g"/>
+<feComposite in="g" in2="SourceGraphic" operator="in" result="gc"/>
+<feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="gc"/></feMerge>
+</filter>
+<linearGradient id="bl-blade" x1="0" y1="0" x2="1" y2="0">
+<stop offset="0" style="stop-color:var(--wdw-c2,#5CC9C4)"/>
+<stop offset="1" style="stop-color:var(--wdw-c4,#F4F1E6)"/>
+</linearGradient>
+</defs>
+<g filter="url(#item-blade-grain)">
+<ellipse cx="32" cy="57" rx="14" ry="3.5" style="fill:var(--wdw-ink,#1B1B22)" opacity="0.18"/>
+<g transform="rotate(-45 32 32)">
+<path d="M32 6l6 8v28H26V14z" fill="url(#bl-blade)" style="stroke:var(--wdw-ink,#1B1B22);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round"/>
+<path d="M32 11v29" style="stroke:var(--wdw-c4,#F4F1E6);stroke-width:1.6" fill="none"/>
+<rect x="20" y="42" width="24" height="6" rx="2" style="fill:var(--wdw-c3,#E2A63C);stroke:var(--wdw-ink,#1B1B22);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round"/>
+<rect x="29" y="48" width="6" height="10" style="fill:var(--wdw-c1,#3E8F7C);stroke:var(--wdw-ink,#1B1B22);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round"/>
+<circle cx="32" cy="60" r="3.5" style="fill:var(--wdw-c3,#E2A63C);stroke:var(--wdw-ink,#1B1B22);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round"/>
+</g>
+</g>
+</svg>

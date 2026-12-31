@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="Tide Ooze">
+<title>潮泥 / Tide Ooze</title>
+<defs>
+<filter id="enemy-ooze-grain" x="-4%" y="-4%" width="108%" height="108%">
+<feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="11" result="n"/>
+<feColorMatrix in="n" type="matrix" values="0 0 0 0 0.11 0 0 0 0 0.11 0 0 0 0 0.14 0 0 0 0.2 0" result="g"/>
+<feComposite in="g" in2="SourceGraphic" operator="in" result="gc"/>
+<feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="gc"/></feMerge>
+</filter>
+<linearGradient id="o-body" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" style="stop-color:var(--wdw-c2,#5CC9C4)"/>
+<stop offset="1" style="stop-color:var(--wdw-c1,#3E8F7C)"/>
+</linearGradient>
+<radialGradient id="o-glow" cx="0.5" cy="0.5" r="0.5">
+<stop offset="0" style="stop-color:var(--wdw-c3,#E2A63C);stop-opacity:0.7"/>
+<stop offset="1" style="stop-color:var(--wdw-c3,#E2A63C);stop-opacity:0"/>
+</radialGradient>
+</defs>
+<g filter="url(#enemy-ooze-grain)">
+<ellipse cx="64" cy="114" rx="38" ry="10" style="fill:none;stroke:var(--wdw-c2,#5CC9C4);stroke-width:2.5" opacity="0.6"/>
+<ellipse cx="64" cy="113" rx="28" ry="7" style="fill:var(--wdw-ink,#1B1B22)" opacity="0.18"/>
+<path d="M64 22C86 46 102 66 102 86c0 18-16 27-38 27s-38-9-38-27c0-20 16-40 38-64z" fill="url(#o-body)" style="stroke:var(--wdw-ink,#1B1B22);stroke-width:3;stroke-linejoin:round;stroke-linecap:round"/>
+
+<g transform="translate(34 62) scale(0.6)" opacity="0.6">
+<path d="M12 46C2 46 0 34 10 30 6 18 20 10 30 17 34 4 58 2 62 16 74 8 90 18 86 32 98 34 98 48 86 48Z" style="fill:var(--wdw-c2,#5CC9C4);stroke:var(--wdw-c4,#F4F1E6);stroke-width:3.3333333333333335;stroke-linejoin:round"/>
+<path d="M34 38q-10-1-10-10 0-10 11-10 10 0 10 10 0 7-7 8" style="fill:none;stroke:var(--wdw-c4,#F4F1E6);stroke-width:3.3333333333333335;stroke-linecap:round"/>
+</g>
+<circle cx="64" cy="90" r="20" fill="url(#o-glow)"/>
+<path d="M64 78l9 12-9 12-9-12z" style="fill:var(--wdw-c3,#E2A63C);stroke:var(--wdw-ink,#1B1B22);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round"/>
+<ellipse cx="50" cy="72" rx="4" ry="6" style="fill:var(--wdw-ink,#1B1B22)"/>
+<ellipse cx="78" cy="72" rx="4" ry="6" style="fill:var(--wdw-ink,#1B1B22)"/>
+<circle cx="51.4" cy="70" r="1.5" style="fill:var(--wdw-ivory,#F4F1E6)"/>
+<circle cx="79.4" cy="70" r="1.5" style="fill:var(--wdw-ivory,#F4F1E6)"/>
+<path d="M64 6c4 6 6 9 6 12a6 6 0 0 1-12 0c0-3 2-6 6-12z" style="fill:var(--wdw-c2,#5CC9C4);stroke:var(--wdw-ink,#1B1B22);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round"/>
+</g>
+</svg>
