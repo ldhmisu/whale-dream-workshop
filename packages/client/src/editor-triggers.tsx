@@ -49,7 +49,7 @@ const QUEST_STATES: { state: QuestState; key: Key }[] = [
 const ACTION_STATES = QUEST_STATES.filter(item => item.state !== 'locked')
 
 /** What a trigger may point at, gathered from the map itself. */
-interface Refs {
+export interface Refs {
   tags: string[]
   dormant: string[]
   regions: string[]
@@ -58,7 +58,7 @@ interface Refs {
   dialogues: string[]
 }
 
-function refsOf(files: MapFiles): Refs {
+export function refsOf(files: MapFiles): Refs {
   const tags = new Set<string>()
   const dormant = new Set<string>()
   for (const unit of Object.values(files.entities?.units ?? {})) {
@@ -433,6 +433,56 @@ function ActionEditor({ t, refs, action, onChange }: ActionEditorProps): React.R
   )
 }
 
+export interface ActionListProps {
+  t: T
+  refs: Refs
+  /** An absent list and an empty one look the same here. */
+  actions: TriggerAction[] | undefined
+  /** The patch path of the list. */
+  path: string
+  save: (ops: PatchOp[]) => void
+}
+
+/** The actions of a trigger, a dialogue node or a dialogue option, with the buttons that add and drop them. */
+export function ActionList({ t, refs, actions, path, save }: ActionListProps): React.ReactElement {
+  const items = actions ?? []
+  const setItem = (at: number, action: TriggerAction): void => {
+    save(actions === undefined
+      ? [{ op: 'set', path, value: [action] }]
+      : [{ op: 'set', path: `${path}.${at}`, value: action }])
+  }
+  const dropItem = (at: number): void => {
+    if (items.length === 0) return
+    // A list with nothing left says so by leaving the field out.
+    save(items.length === 1
+      ? [{ op: 'remove', path }]
+      : [{ op: 'remove', path: `${path}.${at}` }])
+  }
+  return (
+    <>
+      {items.length === 0 ? <p className="wdw-muted">{t('triggerActionsNone')}</p> : (
+        <ul className="wdw-trigger-lines">
+          {items.map((action, at) => (
+            <li key={at}>
+              <ActionEditor t={t} refs={refs} action={action} onChange={next => setItem(at, next)} />
+              <button type="button" className="wdw-button" onClick={() => dropItem(at)}>{t('propsRemove')}</button>
+            </li>
+          ))}
+        </ul>
+      )}
+      <div className="wdw-row">
+        <button
+          type="button"
+          className="wdw-button"
+          onClick={() => setItem(items.length, { kind: 'flag', flag: '', value: true })}
+        >
+          {t('triggerActionAdd')}
+        </button>
+      </div>
+    </>
+  )
+}
+
 export interface TriggerPanelProps {
   t: T
   files: MapFiles
@@ -460,29 +510,24 @@ export function TriggerPanel({ t, files, readOnly, save }: TriggerPanelProps): R
     save([{ op: 'remove', path: `${list}.${index}` }])
   }
 
-  /** Replace one item of a trigger's conditions or actions, adding it when the list has no such slot yet. */
-  const setItem = (
-    index: number, field: 'when' | 'actions', at: number, value: TriggerCondition | TriggerAction,
-  ): void => {
-    const path = `${list}.${index}.${field}`
-    save(triggers[index]?.[field] === undefined
-      ? [{ op: 'set', path, value: [value] }]
-      : [{ op: 'set', path: `${path}.${at}`, value }])
+  /** Replace one condition, adding it when the trigger has none yet. */
+  const setCondition = (index: number, at: number, condition: TriggerCondition): void => {
+    const path = `${list}.${index}.when`
+    save(triggers[index]?.when === undefined
+      ? [{ op: 'set', path, value: [condition] }]
+      : [{ op: 'set', path: `${path}.${at}`, value: condition }])
   }
 
-  const addItem = (index: number, field: 'when' | 'actions'): void => {
-    const fresh: TriggerCondition | TriggerAction = field === 'when'
-      ? { kind: 'flag', flag: '' }
-      : { kind: 'flag', flag: '', value: true }
-    setItem(index, field, (triggers[index]?.[field] ?? []).length, fresh)
+  const addCondition = (index: number): void => {
+    setCondition(index, (triggers[index]?.when ?? []).length, { kind: 'flag', flag: '' })
   }
 
-  const dropItem = (index: number, field: 'when' | 'actions', at: number): void => {
-    const path = `${list}.${index}.${field}`
-    const items = triggers[index]?.[field] ?? []
-    if (items.length === 0) return
+  const dropCondition = (index: number, at: number): void => {
+    const path = `${list}.${index}.when`
+    const when = triggers[index]?.when ?? []
+    if (when.length === 0) return
     // A trigger with no conditions left says so by leaving the field out.
-    save(field === 'when' && items.length === 1
+    save(when.length === 1
       ? [{ op: 'remove', path }]
       : [{ op: 'remove', path: `${path}.${at}` }])
   }
@@ -495,7 +540,6 @@ export function TriggerPanel({ t, files, readOnly, save }: TriggerPanelProps): R
         {triggers.length === 0 && <p className="wdw-muted">{t('triggerNone')}</p>}
         {triggers.map((trigger, index) => {
           const when = trigger.when ?? []
-          const actions = trigger.actions ?? []
           return (
             <div className="wdw-trigger" key={index}>
               <div className="wdw-trigger-line">
@@ -528,9 +572,9 @@ export function TriggerPanel({ t, files, readOnly, save }: TriggerPanelProps): R
                         t={t}
                         refs={refs}
                         condition={condition}
-                        onChange={next => setItem(index, 'when', at, next)}
+                        onChange={next => setCondition(index, at, next)}
                       />
-                      <button type="button" className="wdw-button" onClick={() => dropItem(index, 'when', at)}>
+                      <button type="button" className="wdw-button" onClick={() => dropCondition(index, at)}>
                         {t('propsRemove')}
                       </button>
                     </li>
@@ -538,34 +582,19 @@ export function TriggerPanel({ t, files, readOnly, save }: TriggerPanelProps): R
                 </ul>
               )}
               <div className="wdw-row">
-                <button type="button" className="wdw-button" onClick={() => addItem(index, 'when')}>
+                <button type="button" className="wdw-button" onClick={() => addCondition(index)}>
                   {t('triggerWhenAdd')}
                 </button>
               </div>
 
               <h3>{t('triggerActions')}</h3>
-              {actions.length === 0 ? <p className="wdw-muted">{t('triggerActionsNone')}</p> : (
-                <ul className="wdw-trigger-lines">
-                  {actions.map((action, at) => (
-                    <li key={at}>
-                      <ActionEditor
-                        t={t}
-                        refs={refs}
-                        action={action}
-                        onChange={next => setItem(index, 'actions', at, next)}
-                      />
-                      <button type="button" className="wdw-button" onClick={() => dropItem(index, 'actions', at)}>
-                        {t('propsRemove')}
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              )}
-              <div className="wdw-row">
-                <button type="button" className="wdw-button" onClick={() => addItem(index, 'actions')}>
-                  {t('triggerActionAdd')}
-                </button>
-              </div>
+              <ActionList
+                t={t}
+                refs={refs}
+                actions={trigger.actions}
+                path={`${list}.${index}.actions`}
+                save={save}
+              />
             </div>
           )
         })}

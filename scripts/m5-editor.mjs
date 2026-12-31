@@ -440,7 +440,81 @@ assert.equal(untriggered.error, undefined, untriggered.error)
 assert.deepEqual(untriggered.problems, [])
 assert.equal(untriggered.files.triggers.triggers.length, triggerAt)
 
-// 8. The page hears about a map that changes on disk, whoever wrote it.
+// 8. The dialogue form's paths: a dialogue, its nodes, and their options and actions.
+const opened = await ask({
+  t: 'edit',
+  map: 'editor-map',
+  ops: [{ op: 'set', path: 'dialogues.dialogues."d.test"', value: { nodes: { start: { text: {} } } } }],
+})
+assert.equal(opened.error, undefined, opened.error)
+assert.deepEqual(opened.problems, [])
+
+const spoken = await ask({
+  t: 'edit',
+  map: 'editor-map',
+  ops: [
+    { op: 'set', path: 'dialogues.dialogues."d.test".nodes."start".text', value: { zh: '你好', en: 'Hello' } },
+    { op: 'set', path: 'dialogues.dialogues."d.test".nodes."start".speaker', value: 'u.guide' },
+    { op: 'set', path: 'dialogues.dialogues."d.test".nodes."n1"', value: { text: { zh: '再见' } } },
+    { op: 'set', path: 'dialogues.dialogues."d.test".nodes."start".options', value: [{ text: { zh: '走' }, next: 'n1' }] },
+    { op: 'set', path: 'dialogues.dialogues."d.test".nodes."start".options.0.actions', value: [{ kind: 'give', item: 'item.potion', count: 1 }] },
+    { op: 'set', path: 'dialogues.dialogues."d.test".nodes."n1".actions', value: [{ kind: 'flag', flag: 'talked', value: true }] },
+  ],
+})
+assert.equal(spoken.error, undefined, spoken.error)
+assert.deepEqual(spoken.problems, [])
+assert.equal(spoken.files.dialogues.dialogues['d.test'].nodes.start.text.zh, '你好')
+assert.equal(spoken.files.dialogues.dialogues['d.test'].nodes.start.options[0].actions[0].count, 1)
+
+const second = await ask({
+  t: 'edit',
+  map: 'editor-map',
+  ops: [{ op: 'set', path: 'dialogues.dialogues."d.test".nodes."start".options.1', value: { text: { zh: '留' } } }],
+})
+assert.equal(second.error, undefined, second.error)
+assert.deepEqual(second.problems, [])
+assert.equal(second.files.dialogues.dialogues['d.test'].nodes.start.options.length, 2)
+
+// An option that leads nowhere is a problem the panel shows, not a patch that is refused.
+const dangling = await ask({
+  t: 'edit',
+  map: 'editor-map',
+  ops: [{ op: 'set', path: 'dialogues.dialogues."d.test".nodes."start".options.1.next', value: 'n9' }],
+})
+assert.equal(dangling.error, undefined, dangling.error)
+assert.ok(dangling.problems.some(problem => /leads to unknown node/.test(problem)), dangling.problems.join('; '))
+const mended = await ask({
+  t: 'edit',
+  map: 'editor-map',
+  ops: [{ op: 'remove', path: 'dialogues.dialogues."d.test".nodes."start".options.1.next' }],
+})
+assert.equal(mended.error, undefined, mended.error)
+assert.deepEqual(mended.problems, [])
+
+// Deleting the start node moves the start to a node that is left.
+const unstarted = await ask({
+  t: 'edit',
+  map: 'editor-map',
+  ops: [
+    { op: 'remove', path: 'dialogues.dialogues."d.test".nodes."start".options.0.next' },
+    { op: 'set', path: 'dialogues.dialogues."d.test".start', value: 'n1' },
+    { op: 'remove', path: 'dialogues.dialogues."d.test".nodes."start"' },
+  ],
+})
+assert.equal(unstarted.error, undefined, unstarted.error)
+assert.deepEqual(unstarted.problems, [])
+assert.equal(unstarted.files.dialogues.dialogues['d.test'].start, 'n1')
+
+const closed = await ask({
+  t: 'edit',
+  map: 'editor-map',
+  ops: [{ op: 'remove', path: 'dialogues.dialogues."d.test"' }],
+})
+assert.equal(closed.error, undefined, closed.error)
+assert.deepEqual(closed.problems, [])
+assert.equal(closed.files.dialogues.dialogues['d.test'], undefined)
+
+// 9. The page hears about a map that changes on disk, whoever wrote it.
 page.socket.send(JSON.stringify({ t: 'watch', map: 'editor-map' }))
 await new Promise(resolve => setTimeout(resolve, 200))
 const mapFile = join(userMapsDir(), 'editor-map', 'map.json')
@@ -452,12 +526,12 @@ await ask({ t: 'edit', map: 'editor-map', ops: [{ op: 'set', path: 'map.name.zh'
 await page.next(message => message.t === 'changed')
 assert.equal((await ask({ t: 'map', map: 'editor-map' })).files.map.name.zh, '通道上改的')
 
-// 9. The headless run plays the map to the end.
+// 10. The headless run plays the map to the end.
 const played = await ask({ t: 'playtest', map: 'editor-map', maxMinutes: 10 })
 assert.equal(played.error, undefined, played.error)
 assert.equal(played.report.winnable, true)
 
-// 10. Stopping the watch stops the notices.
+// 11. Stopping the watch stops the notices.
 page.socket.send(JSON.stringify({ t: 'unwatch' }))
 await new Promise(resolve => setTimeout(resolve, 200))
 page.inbox.length = 0

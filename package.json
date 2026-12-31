@@ -15,10 +15,10 @@
     "./icon": "./icon.svg"
   },
   "files": ["lib", "client.js", "cordis.patch.yml", "locale/*.json", "icon.svg", "maps", "skills"],
-  "engines": { "dsh": "^0.3.0-rc.4" },
+  "engines": { "dsh": "^0.4.0-rc.1" },
   "peerDependencies": {
-    "@deepseek-ai/dsh-tools": "^0.3.0-rc.4",
-    "@deepseek-ai/schemastery": "^3.18.1"
+    "@deepseek-ai/dsh-tools": "^0.4.0-rc.1",
+    "@deepseek-ai/schemastery": "^3.21.0"
   },
   "scripts": {
     "build": "node scripts/build.mjs",

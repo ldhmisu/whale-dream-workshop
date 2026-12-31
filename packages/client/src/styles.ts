@@ -150,6 +150,24 @@ export const css = `
 .wdw-trigger-lines > li { display: flex; align-items: flex-end; gap: 8px; flex-wrap: wrap; }
 .wdw-trigger-line > .wdw-field, .wdw-trigger-lines > li > .wdw-field { margin-top: 0; flex: 1 1 140px; }
 .wdw-trigger-line > .wdw-prop-number, .wdw-trigger-lines > li > .wdw-prop-number { flex: 0 0 68px; }
+.wdw-dialogue-graph { max-width: 100%; overflow: auto; margin-top: 8px; padding: 8px; border-radius: 8px; border: 1px solid var(--dsw-alias-border-l1); background: var(--dsw-alias-bg-base); }
+.wdw-dialogue-canvas { position: relative; }
+.wdw-graph-edges { position: absolute; left: 0; top: 0; pointer-events: none; }
+.wdw-graph-edges path { fill: none; stroke: var(--dsw-alias-border-l2); stroke-width: 1.5; }
+.wdw-graph-edges marker path { fill: var(--dsw-alias-border-l2); stroke: none; }
+.wdw-graph-node { position: absolute; display: flex; flex-direction: column; gap: 2px; align-items: flex-start; text-align: left; overflow: hidden; padding: 6px 8px; font: inherit; font-size: 12px; line-height: 1.4; border-radius: 8px; border: 1px solid var(--dsw-alias-border-l2); background: var(--dsw-alias-bg-layer-2); color: var(--dsw-alias-label-primary); cursor: pointer; }
+.wdw-graph-node:hover { border-color: var(--dsw-alias-brand-primary); }
+.wdw-graph-node:focus-visible { outline: 2px solid var(--dsw-alias-brand-primary); outline-offset: 1px; }
+.wdw-graph-node[data-selected="yes"] { border-color: var(--dsw-alias-brand-primary); box-shadow: 0 0 0 1px var(--dsw-alias-brand-primary); }
+.wdw-graph-node[data-unreached="yes"] { border-style: dashed; }
+.wdw-graph-node b { font-weight: 600; }
+.wdw-graph-node span { width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--dsw-alias-label-secondary); }
+.wdw-dialogue-node { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--dsw-alias-border-l1); background: var(--dsw-alias-bg-base); }
+.wdw-dialogue-node h3 { margin: 8px 0 0; }
+.wdw-dialogue-node-id { font-size: 13px; font-weight: 600; margin-right: auto; }
+.wdw-dialogue-options { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; }
+.wdw-dialogue-option { display: flex; flex-direction: column; gap: 6px; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--dsw-alias-border-l1); background: var(--dsw-alias-bg-layer-1); }
+.wdw-dialogue-option h3 { margin: 4px 0 0; }
 @media (max-width: 900px) {
   .wdw-panel { padding: 16px; }
   .wdw-editor { grid-template-columns: minmax(0, 1fr); }

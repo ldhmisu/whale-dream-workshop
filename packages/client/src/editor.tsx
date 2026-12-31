@@ -11,6 +11,7 @@ import {
   EntityPanel, defChoices, entityAt, freshId, placementOf, placementPath, type EntityKind, type Selected,
 } from './editor-entity.tsx'
 import { MapProperties } from './editor-props.tsx'
+import { DialoguePanel } from './editor-dialogues.tsx'
 import { TriggerPanel } from './editor-triggers.tsx'
 import { createEditorView, hex, type EditorTile, type EditorView, type StrokePhase } from './editor-view.ts'
 import { nameOf, type Key, type T } from './i18n.ts'
@@ -560,6 +561,15 @@ export function EditorPanel({ t, link, play }: EditorPanelProps): React.ReactEle
           )}
           {id !== null && files !== null && (
             <TriggerPanel
+              t={t}
+              files={files}
+              readOnly={readOnly}
+              save={ops => { void save(ops) }}
+            />
+          )}
+          {id !== null && files !== null && (
+            <DialoguePanel
+              key={id}
               t={t}
               files={files}
               readOnly={readOnly}
